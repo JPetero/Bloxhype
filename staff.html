@@ -3,148 +3,305 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Staff Desk — Bloxhype</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E14'/%3E%3Cpath d='M8 24 22 6l3 3-14 18z' fill='%23FF2D3A'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0A0A0C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0A0C'/%3E%3Cpath d='M8 24 22 6l3 3-14 18z' fill='%23E8274B'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="portal.css">
 <style>
 html,body{height:100%}
 body{display:flex;flex-direction:column}
-.login{max-width:400px;margin:60px auto;padding:0 16px;width:100%}
-.desk{flex:1;display:grid;grid-template-columns:210px 340px 1fr;min-height:0}
-.q{border-right:1px solid var(--line);padding:12px 8px;overflow-y:auto}
-.q button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;border-radius:9px;padding:9px 10px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:14px;text-align:left}
+.login{max-width:420px;margin:auto;padding:30px 16px;width:100%}
+.login .card{position:relative;overflow:hidden}
+.login .card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--accent),var(--lav))}
+.pw{position:relative}.pw .ib{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;width:30px;height:30px}
+.desk{flex:1;display:grid;grid-template-columns:220px 350px minmax(0,1fr);min-height:0;min-width:0}
+.q{border-right:1px solid var(--line);padding:12px 8px;overflow-y:auto;background:var(--bg2)}
+.q button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;border-radius:9px;padding:9px 10px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:14px;text-align:left;transition:background .2s,color .2s}
+.q button:hover{background:var(--paper)}
 .q button.on{background:var(--paper2);color:var(--ink)}
-.q button i{font-style:normal;font-size:12px;background:var(--paper2);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.q button i{font-style:normal;font-size:12px;background:var(--paper2);border-radius:999px;padding:1px 8px;color:var(--mut);transition:.2s}
 .q button.on i{background:var(--accent);color:#fff}
+.q button i.bump{animation:bump .5s var(--ease)}
+@keyframes bump{40%{transform:scale(1.35);background:var(--lav);color:#120F1C}}
 .q hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.q .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);padding:6px 10px 4px}
 .q .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;background:var(--c)}
 .list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.list .s{padding:10px;border-bottom:1px solid var(--line)}
+.list .s{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kpi div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+.kpi b{display:block;font:800 22px/1.1 var(--serif)}
+.kpi span{font-size:11px;color:var(--mut)}
 .rows{overflow-y:auto;flex:1}
-.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;cursor:pointer}
-.row.on{background:var(--paper)}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;padding:12px 14px;cursor:pointer;transition:background .2s,border-color .2s}
+.row:hover{background:var(--paper)}
+.row.on{background:var(--paper);border-left-color:var(--accent)}
+.row.fresh{animation:fresh 1.6s var(--ease)}
+@keyframes fresh{0%{background:color-mix(in srgb,var(--lav) 28%,transparent)}}
 .row .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.row b{font-family:monospace}
-.row .new{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-left:6px}
+.row b{font-family:ui-monospace,monospace}
+.row .new{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-left:6px;box-shadow:0 0 0 0 var(--accent);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px transparent}}
 .row small{color:var(--mut);font-size:12.5px}
-.det{display:grid;grid-template-columns:1fr 280px;min-height:0}
+.row.unr small:first-of-type{color:var(--ink)}
+.dv{min-height:0;min-width:0;display:flex;flex-direction:column}
+.det>*,.chat,.qr{min-width:0}
+.det{display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0;flex:1;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
 .det .chat{border-right:1px solid var(--line)}
-.side{padding:16px;overflow-y:auto;font-size:14px}
-.side h4{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.side{padding:16px;overflow-y:auto;font-size:14px;background:var(--bg2)}
+.side h4{margin:16px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
 .side h4:first-child{margin-top:0}
 .sts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sts button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 6px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
-.sts button.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.sts button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 6px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2);transition:.2s}
+.sts button:hover{border-color:var(--c)}
+.sts button.on{border-color:var(--c);color:color-mix(in srgb,var(--c) 80%,var(--ink));background:color-mix(in srgb,var(--c) 14%,transparent)}
+.sts kbd{font-size:10px;opacity:.5;margin-left:3px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
 .kv span{color:var(--mut)}
 .kv b{font-weight:600;word-break:break-all}
+.cp{cursor:pointer;border-bottom:1px dashed var(--line)}
 .empty{display:grid;place-items:center;color:var(--mut);height:100%;padding:20px;text-align:center}
-.ihd{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
-.int-t{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap;cursor:pointer}
-.int-t input{width:auto}
-.send.int textarea{border-color:#7a5c1e;background:#1a150a}
+.empty svg{width:48px;height:48px;opacity:.35;margin-bottom:8px}
+.ihd{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qr{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}
+.qr button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--ink2);transition:.2s;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr button:hover{border-color:var(--lav);color:var(--ink)}
+.int-t{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);white-space:nowrap;cursor:pointer}
+.int-t input{width:auto;accent-color:var(--lav)}
+.send.int textarea{border-color:var(--note-line);background:var(--note-bg)}
 .back{display:none}
-dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:440px;width:92%}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+.hctl{display:flex;gap:6px;align-items:center}
+.hctl .ib.off{opacity:.45}
+.who{font-size:13.5px;color:var(--mut);margin-right:4px}
+.who b{color:var(--ink)}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--lav))}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:460px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .3s var(--ease)}
 .team li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
-@media(max-width:1100px){.desk{grid-template-columns:180px 300px 1fr}.det{grid-template-columns:1fr}.det .side{border-top:1px solid var(--line);max-height:40vh}.det{grid-template-rows:1fr auto}}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.set-row:last-of-type{border:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--accent);color:#fff}
+.sw{display:flex;gap:6px}
+.sw i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(128,128,128,.4)}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--bg)}
+.skel{height:62px;margin:8px 12px;border-radius:10px;background:linear-gradient(90deg,var(--paper),var(--paper2),var(--paper));background-size:200%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:1180px){.desk{grid-template-columns:170px 290px minmax(0,1fr)}.det{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.det .chat{border-right:0}.det .side{border-top:1px solid var(--line);max-height:32vh}.sts{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1180px) and (min-width:761px){.q button{font-size:13px;padding:8px}}
 @media(max-width:760px){
  .desk{grid-template-columns:1fr;grid-template-rows:auto 1fr}
  .q{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
- .q button{width:auto;white-space:nowrap;gap:8px}.q hr{display:none}
+ .q button{width:auto;white-space:nowrap;gap:8px}.q hr,.q .lbl{display:none}
  .desk.open .q,.desk.open .list{display:none}
  .desk:not(.open) .dv{display:none}
- .back{display:inline-flex}
+ .back{display:inline-grid}
+ .who span{display:none}
+ .top{padding:0 12px;gap:8px}.top .tag{display:none}
 }
 </style>
-<script src="config.js"></script><script src="db.js"></script>
+<script src="config.js"></script><script src="db.js"></script><script src="notify.js"></script>
 </head><body>
-<header class="top"><a class="logo" href="index.html">Blox<b>hype</b></a><span class="tag">Staff desk</span><span class="sp"></span><span id="who" class="mut" style="font-size:14px"></span></header>
-<div class="demo" id="demo" hidden>Demo mode: data lives only in this browser. Demo staff accounts are listed in ORDER-SYSTEM-SETUP.md.</div>
+<header class="top"><a class="logo" href="index.html">Blox<b>hype</b></a><span class="tag">Staff desk</span><span class="sp"></span><div class="hctl" id="hctl"></div></header>
+<div class="demo" id="demo" hidden>Demo mode: data lives only in this browser.</div>
 <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
-<dialog id="teamD"></dialog>
+<dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const {api,STATUS,LIVE}=BH;if(!LIVE)$('#demo').hidden=false;
+const {api,STATUS,LIVE}=BH,N=BHN;if(!LIVE)$('#demo').hidden=false;
 const usd=n=>'$'+Number(n||0).toFixed(2),when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<45?'just now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':s<604800?Math.round(s/86400)+'d ago':when(t)};
 const OPEN=['new','pending_payment','pending_fulfillment','out_of_stock','for_admin','for_refund'];
-let me=null,team=[],orders=[],Q='open',sel=null,find='',poll,lastSig='';
+const SKEYS=Object.keys(STATUS);
+const I={sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 4 6"/></svg>',
+ out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
+const DEFAULT_QR=['Hi! Thanks for your order 💜 I\'m checking it now.',
+ 'Here\'s how to pay: ',
+ 'Payment received, thank you! Your trader will add you shortly.',
+ 'Please accept the friend request from our trader so we can start the trade.',
+ 'Sorry, this item is out of stock right now. Would you like to wait, swap it, or get a refund?',
+ 'All done! Your items are delivered. Thanks for shopping with Bloxhype 🎉',
+ 'Reminder: we will never ask for your Roblox password.'];
+const qrList=()=>{try{return JSON.parse(N.get('bh-qr',''))||DEFAULT_QR}catch(e){return DEFAULT_QR}};
+let me=null,team=[],orders=[],Q='open',sel=null,find='',poll,lastSig='',prev=null,seenMsg=new Set(),fresh=new Set();
 
+function header(){
+  const h=$('#hctl');if(!me){h.innerHTML='';return}
+  const on=N.get('bh-snd','on')==='on';
+  h.innerHTML=`<span class="who"><span>${esc(me.name)} · ${me.role==='admin'?'Admin':'Agent'}</span></span><span class="av" title="${esc(me.name)}">${esc(me.name[0]||'?').toUpperCase()}</span>
+  <button class="ib${on?'':' off'}" id="hS" title="${on?'Mute sounds':'Turn sounds on'}" aria-label="Toggle sounds">${on?I.sound:I.mute}</button>
+  <button class="ib" id="hG" title="Settings" aria-label="Settings">${I.gear}</button>
+  ${me.role==='admin'?`<button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button>`:''}
+  <button class="ib" id="hO" title="Sign out" aria-label="Sign out">${I.out}</button>`;
+  $('#hS').onclick=()=>{N.set('bh-snd',on?'off':'on');header();if(!on)N.sound('message')};
+  $('#hG').onclick=settings;$('#hO').onclick=async()=>{await api.logout();clearInterval(poll);me=null;prev=null;header();N.badge(0);loginView()};
+  if($('#hT'))$('#hT').onclick=teamView;
+}
 function loginView(msg){
-  $('#who').innerHTML='';
+  header();
   $('#app').innerHTML=`<div class="login"><h1>Staff <em>sign in</em></h1><p class="mut">For Bloxhype staff only.</p>
   <form class="card" id="lf"><label class="fl"><span>Email</span><input name="e" type="email" required autocomplete="username"></label>
-  <label class="fl"><span>Password</span><input name="p" type="password" required autocomplete="current-password"></label>
+  <label class="fl"><span>Password</span><span class="pw"><input name="p" type="password" required autocomplete="current-password"><button type="button" class="ib" id="eye" aria-label="Show password">${I.eye}</button></span></label>
   <p class="err" id="le">${esc(msg||'')}</p><button class="btn" style="width:100%">Sign in</button></form></div>`;
-  $('#lf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
-    try{me=await api.login(e.target.e.value,e.target.p.value);start()}catch(x){$('#le').textContent=x.message;b.disabled=false}};
+  $('#eye').onclick=()=>{const p=$('#lf').p;p.type=p.type==='password'?'text':'password'};
+  $('#lf').e.focus();
+  $('#lf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn');b.disabled=true;b.textContent='Signing in…';
+    try{me=await api.login(e.target.e.value,e.target.p.value);N.sound('login');start()}catch(x){N.sound('error');$('#le').textContent=x.message;b.disabled=false;b.textContent='Sign in'}};
 }
 async function start(){
-  $('#who').innerHTML=`${esc(me.name)} · ${me.role==='admin'?'Admin':'Agent'} &nbsp;${me.role==='admin'?'<button class="btn g" id="tm" style="padding:6px 12px">Team</button> ':''}<button class="btn g" id="lo" style="padding:6px 12px">Sign out</button>`;
-  $('#lo').onclick=async()=>{await api.logout();clearInterval(poll);me=null;loginView()};
-  if($('#tm'))$('#tm').onclick=teamView;
-  $('#app').innerHTML=`<div class="desk" id="desk"><nav class="q" id="q"></nav><section class="list"><div class="s"><input id="find" placeholder="Search order, username, email…" aria-label="Search orders"></div><div class="rows" id="rows"></div></section><section class="dv" id="dv"><div class="empty">Pick an order to see the chat.</div></section></div>`;
+  header();
+  $('#app').innerHTML=`<div class="desk" id="desk"><nav class="q" id="q"></nav><section class="list"><div class="s"><div class="kpi" id="kpi"></div><input id="find" placeholder="Search order, username, email…  ( / )" aria-label="Search orders"></div><div class="rows" id="rows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></section><section class="dv" id="dv"><div class="empty"><div>${I.chat}<br>Pick an order to open its chat.<br><small>Tip: press <kbd>?</kbd> for keyboard shortcuts.</small></div></div></section></div>`;
   $('#find').oninput=e=>{find=e.target.value.toLowerCase();drawList()};
   team=await api.team().catch(()=>[]);
-  await refresh(true);clearInterval(poll);poll=setInterval(()=>refresh(false),5000);
+  if('Notification' in window&&Notification.permission==='default')N.toast('Get alerts when this tab is hidden','Click here to allow desktop notifications.',getComputedStyle(document.documentElement).getPropertyValue('--lav'),()=>N.askDesktop());
+  await refresh(true);clearInterval(poll);poll=setInterval(()=>refresh(false),4000);
+}
+function detect(){
+  const now=new Map(orders.map(o=>[o.ref,o]));
+  if(prev){
+    const newO=orders.filter(o=>!prev.has(o.ref));
+    const newM=orders.filter(o=>{const p=prev.get(o.ref);return p&&o.unread&&o.updated_at!==p.updated_at&&o.status===p.status&&o.assigned===p.assigned});
+    newO.forEach(o=>{fresh.add(o.ref);N.toast('New order '+o.ref,`${o.username} · ${usd(o.total)}`,STATUS.new.c,()=>openOrder(o.ref));N.desktop('New order '+o.ref,`${o.username} · ${usd(o.total)}`,()=>openOrder(o.ref))});
+    newM.forEach(o=>{fresh.add(o.ref);if(!(sel&&sel.ref===o.ref&&!document.hidden)){N.toast('Message from '+o.username,o.ref,getComputedStyle(document.documentElement).getPropertyValue('--lav'),()=>openOrder(o.ref));N.desktop('New message · '+o.ref,'From '+o.username,()=>openOrder(o.ref))}});
+    if(newO.length)N.sound('order');else if(newM.length)N.sound('message');
+  }
+  prev=new Map([...now].map(([k,o])=>[k,{updated_at:o.updated_at,status:o.status,assigned:o.assigned}]));
+  N.badge(orders.filter(o=>o.unread).length);
 }
 async function refresh(force){
   try{orders=await api.orders()}catch(e){if(/sign|jwt|auth/i.test(e.message)){clearInterval(poll);return loginView('Your session ended. Sign in again.')}return}
   const sig=orders.map(o=>o.ref+o.updated_at+o.status+o.unread+o.assigned).join();
-  if(!force&&sig===lastSig){if(sel)drawChat(false);return}lastSig=sig;
-  drawQ();drawList();if(sel){sel=orders.find(o=>o.ref===sel.ref)||null;if(sel)drawSide(),drawChat(false)}
+  if(!force&&sig===lastSig){if(sel)drawChat(false);drawKpi();return}lastSig=sig;
+  detect();drawQ();drawKpi();drawList();if(sel){sel=orders.find(o=>o.ref===sel.ref)||null;if(sel)drawSide(),drawChat(false)}
+  fresh.clear();
 }
-const inQ=(o,q)=>q==='open'?OPEN.includes(o.status):q==='mine'?o.assigned===me.id&&OPEN.includes(o.status):q==='unassigned'?!o.assigned&&OPEN.includes(o.status):q==='all'?true:o.status===q;
+const inQ=(o,q)=>q==='open'?OPEN.includes(o.status):q==='mine'?o.assigned===me.id&&OPEN.includes(o.status):q==='unassigned'?!o.assigned&&OPEN.includes(o.status):q==='unread'?o.unread:q==='all'?true:o.status===q;
+let lastCounts={};
 function drawQ(){
-  const B=(k,l,c)=>`<button data-q="${k}" class="${Q===k?'on':''}"><span>${c?`<span class="dot" style="--c:${c}"></span>`:''}${l}</span><i>${orders.filter(o=>inQ(o,k)).length}</i></button>`;
-  $('#q').innerHTML=B('open','All open')+B('mine','Assigned to me')+B('unassigned','Unassigned')+'<hr>'+Object.entries(STATUS).map(([k,s])=>B(k,s.l,s.c)).join('')+'<hr>'+B('all','Everything');
+  const B=(k,l,c)=>{const n=orders.filter(o=>inQ(o,k)).length,b=lastCounts[k]!==undefined&&n>lastCounts[k];lastCounts[k]=n;return `<button data-q="${k}" class="${Q===k?'on':''}"><span>${c?`<span class="dot" style="--c:${c}"></span>`:''}${l}</span><i${b?' class="bump"':''}>${n}</i></button>`};
+  $('#q').innerHTML=`<div class="lbl">Inbox</div>`+B('open','All open')+B('unread','Unread')+B('mine','Assigned to me')+B('unassigned','Unassigned')+'<hr><div class="lbl">By status</div>'+Object.entries(STATUS).map(([k,s])=>B(k,s.l,s.c)).join('')+'<hr>'+B('all','Everything');
   $$('#q [data-q]').forEach(b=>b.onclick=()=>{Q=b.dataset.q;drawQ();drawList()});
 }
+function drawKpi(){
+  const today=new Date().toDateString(),open=orders.filter(o=>OPEN.includes(o.status)).length,unr=orders.filter(o=>o.unread).length,td=orders.filter(o=>new Date(o.created_at).toDateString()===today);
+  $('#kpi').innerHTML=`<div><b>${open}</b><span>Open</span></div><div><b style="color:${unr?'var(--accent)':'inherit'}">${unr}</b><span>Unread</span></div><div><b>${td.length}</b><span>Today · ${usd(td.reduce((a,o)=>a+Number(o.total||0),0))}</span></div>`;
+}
+const visible=()=>orders.filter(o=>inQ(o,Q)&&(!find||[o.ref,o.username,o.email,o.discord].join(' ').toLowerCase().includes(find)));
 function drawList(){
-  const L=orders.filter(o=>inQ(o,Q)&&(!find||[o.ref,o.username,o.email,o.discord].join(' ').toLowerCase().includes(find)));
-  $('#rows').innerHTML=L.length?L.map(o=>{const s=STATUS[o.status];const a=team.find(t=>t.id===o.assigned);return `<button class="row${sel&&sel.ref===o.ref?' on':''}" data-r="${o.ref}"><div class="t"><span><b>${o.ref}</b>${o.unread?'<span class="new" title="New customer message"></span>':''}</span><span class="pill" style="--c:${s.c}">${s.l}</span></div><small>${esc(o.username)} · ${usd(o.total)} · ${(o.items||[]).length} item${(o.items||[]).length>1?'s':''}</small><br><small>${when(o.updated_at)}${a?' · '+esc(a.name):''}</small></button>`}).join(''):`<div class="empty">No orders here.</div>`;
+  const L=visible(),st=$('#rows').scrollTop;
+  $('#rows').innerHTML=L.length?L.map(o=>{const s=STATUS[o.status];const a=team.find(t=>t.id===o.assigned);const n=(o.items||[]).reduce((x,i)=>x+i.qty,0);return `<button class="row${sel&&sel.ref===o.ref?' on':''}${o.unread?' unr':''}${fresh.has(o.ref)?' fresh':''}" data-r="${o.ref}"><div class="t"><span><b>${o.ref}</b>${o.unread?'<span class="new" title="New customer message"></span>':''}</span><span class="pill" style="--c:${s.c}">${s.l}</span></div><small>${esc(o.username)} · ${usd(o.total)} · ${n} item${n>1?'s':''}</small><br><small>${ago(o.updated_at)}${a?' · '+esc(a.name):' · unassigned'}</small></button>`}).join(''):`<div class="empty">Nothing here. Nice work ✨</div>`;
+  $('#rows').scrollTop=st;
   $$('#rows [data-r]').forEach(b=>b.onclick=()=>openOrder(b.dataset.r));
 }
 function openOrder(ref){
-  sel=orders.find(o=>o.ref===ref);$('#desk').classList.add('open');
-  $('#dv').innerHTML=`<div class="det" style="height:100%"><div class="chat"><div class="ihd"><span><button class="btn g back" id="bk" style="padding:5px 10px;margin-right:8px">←</button><b style="font-family:monospace">${sel.ref}</b> · ${esc(sel.username)}</span></div><div class="msgs" id="msgs"></div>
-  <form class="send" id="sf"><textarea name="b" placeholder="Reply to the customer…" aria-label="Message"></textarea><div style="display:flex;flex-direction:column;gap:6px"><label class="int-t"><input type="checkbox" id="int"> Staff note</label><button class="btn">Send</button></div></form></div><aside class="side" id="side"></aside></div>`;
+  if(sel&&sel.ref===ref&&$('#msgs'))return $('#desk').classList.add('open');
+  sel=orders.find(o=>o.ref===ref);if(!sel)return;$('#desk').classList.add('open');seenMsg=new Set();lastC='';
+  $('#dv').innerHTML=`<div class="det"><div class="chat"><div class="ihd"><span style="display:flex;align-items:center;gap:8px"><button class="ib back" id="bk" aria-label="Back">←</button><b style="font-family:ui-monospace,monospace">${sel.ref}</b><span class="mut">· ${esc(sel.username)}</span></span><span class="mut" style="font-size:12px">Enter to send · Shift+Enter new line</span></div><div class="msgs" id="msgs"></div>
+  <div class="qr" id="qr"></div>
+  <form class="send" id="sf"><textarea name="b" placeholder="Reply to ${esc(sel.username)}…" aria-label="Message"></textarea><div style="display:flex;flex-direction:column;gap:6px"><label class="int-t" title="Only staff can see notes"><input type="checkbox" id="int"> Staff note</label><button class="btn">Send</button></div></form></div><aside class="side" id="side"></aside></div>`;
   $('#bk').onclick=()=>{$('#desk').classList.remove('open')};
   const ta=$('#sf textarea'),it=$('#int');
-  it.onchange=()=>{$('#sf').classList.toggle('int',it.checked);ta.placeholder=it.checked?'Private note — only staff can see this':'Reply to the customer…'};
+  $('#qr').innerHTML=qrList().map((t,i)=>`<button type="button" data-qr="${i}" title="${esc(t)}">${esc(t)}</button>`).join('')+`<button type="button" id="qrE" title="Edit quick replies">✎ Edit</button>`;
+  $$('#qr [data-qr]').forEach(b=>b.onclick=()=>{ta.value=qrList()[b.dataset.qr];ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);grow()});
+  $('#qrE').onclick=editQR;
+  const grow=()=>{ta.style.height='46px';ta.style.height=Math.min(140,ta.scrollHeight+2)+'px'};ta.oninput=grow;
+  it.onchange=()=>{$('#sf').classList.toggle('int',it.checked);ta.placeholder=it.checked?'Private note — only staff can see this':'Reply to '+sel.username+'…'};
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
-  $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';try{await api.staffSend(sel.ref,b,it.checked)}catch(x){alert(x.message)}refresh(true);drawChat(true)};
-  drawSide();drawChat(true);drawList();
+  $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';grow();
+    const box=$('#msgs'),d=document.createElement('div');d.className='m me'+(it.checked?' int':'');d.innerHTML=`<small>${esc(me.name)}${it.checked?' · staff note':''} · sending…</small>`;d.append(b);box.appendChild(d);box.scrollTop=box.scrollHeight;
+    try{await api.staffSend(sel.ref,b,it.checked);N.sound('sent')}catch(x){N.sound('error');d.querySelector('small').textContent='Not sent: '+x.message;return}
+    refresh(true);drawChat(true)};
+  drawSide();drawChat(true);drawList();if(innerWidth>760)ta.focus();
+}
+async function setStatus(s){
+  if(!sel||sel.status===s)return;
+  try{await api.update(sel.ref,{status:s});N.sound('status');N.toast(sel.ref+' moved',STATUS[s].l,STATUS[s].c)}catch(x){N.sound('error');return alert(x.message)}
+  await refresh(true);drawChat(true);
 }
 function drawSide(){
   const o=sel;
-  $('#side').innerHTML=`<h4>Move to</h4><div class="sts">${Object.entries(STATUS).map(([k,s])=>`<button data-s="${k}" class="${o.status===k?'on':''}" style="--c:${s.c}">${s.l}</button>`).join('')}</div>
-  <h4>Assigned to</h4><select id="as"><option value="">Nobody</option>${team.map(t=>`<option value="${t.id}"${o.assigned===t.id?' selected':''}>${esc(t.name)}${t.id===me.id?' (me)':''}</option>`).join('')}</select>
-  <h4>Customer</h4><div class="kv"><span>Roblox</span><b>${esc(o.username)}</b><span>Email</span><b>${esc(o.email)}</b>${o.discord?`<span>Discord</span><b>${esc(o.discord)}</b>`:''}<span>Placed</span><b>${when(o.created_at)}</b></div>
+  $('#side').innerHTML=`<h4>Move to</h4><div class="sts">${SKEYS.map((k,i)=>`<button data-s="${k}" class="${o.status===k?'on':''}" style="--c:${STATUS[k].c}" title="Shortcut: Alt+${i+1}">${STATUS[k].l}<kbd>${i+1}</kbd></button>`).join('')}</div>
+  <h4>Assigned to</h4><div style="display:flex;gap:6px"><select id="as"><option value="">Nobody</option>${team.map(t=>`<option value="${t.id}"${o.assigned===t.id?' selected':''}>${esc(t.name)}${t.id===me.id?' (me)':''}</option>`).join('')}</select>${o.assigned!==me.id?`<button class="btn g" id="take" style="padding:8px 12px;white-space:nowrap">Take it</button>`:''}</div>
+  <h4>Customer</h4><div class="kv"><span>Roblox</span><b class="cp" data-cp="${esc(o.username)}" title="Click to copy">${esc(o.username)}</b><span>Email</span><b class="cp" data-cp="${esc(o.email)}" title="Click to copy">${esc(o.email)}</b>${o.discord?`<span>Discord</span><b class="cp" data-cp="${esc(o.discord)}" title="Click to copy">${esc(o.discord)}</b>`:''}<span>Placed</span><b>${when(o.created_at)}</b><span>Other orders</span><b>${orders.filter(x=>x.username.toLowerCase()===o.username.toLowerCase()&&x.ref!==o.ref).length}</b></div>
   <h4>Items</h4><ul class="items" style="margin:0">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>
   <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>`;
-  $$('#side [data-s]').forEach(b=>b.onclick=async()=>{try{await api.update(sel.ref,{status:b.dataset.s})}catch(x){alert(x.message)}await refresh(true);drawChat(true)});
-  $('#as').onchange=async e=>{try{await api.update(sel.ref,{assigned:e.target.value})}catch(x){alert(x.message)}refresh(true)};
+  $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
+  const assign=async v=>{try{await api.update(sel.ref,{assigned:v});N.sound('status')}catch(x){alert(x.message)}refresh(true)};
+  $('#as').onchange=e=>assign(e.target.value);if($('#take'))$('#take').onclick=()=>assign(me.id);
+  $$('#side [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp)}catch(e){}N.toast('Copied',b.dataset.cp)});
 }
 let lastC='';
 async function drawChat(force){
-  if(!sel||!$('#msgs'))return;let ms;try{ms=await api.staffThread(sel.ref)}catch(e){return}
-  const sig=ms.length+'|'+sel.ref;if(!force&&sig===lastC)return;lastC=sig;
-  const box=$('#msgs');
-  box.innerHTML=ms.map(m=>m.sender==='system'?`<div class="m sys">${m.internal?'🔒 ':''}${esc(m.body)} · ${when(m.created_at)}</div>`:`<div class="m${m.sender==='staff'?' me':''}${m.internal?' int':''}"><small>${m.sender==='customer'?esc(sel.username)+' (customer)':esc(m.staff_name)+(m.internal?' · staff note':'')} · ${when(m.created_at)}</small>${esc(m.body)}</div>`).join('');
-  box.scrollTop=box.scrollHeight;
+  if(!sel||!$('#msgs'))return;const ref=sel.ref;let ms;try{ms=await api.staffThread(ref)}catch(e){return}
+  if(!sel||sel.ref!==ref)return;
+  const sig=ms.length+'|'+ref;if(!force&&sig===lastC)return;lastC=sig;
+  const box=$('#msgs'),atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80||force;
+  box.innerHTML=ms.map(m=>{const old=seenMsg.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${old}">${m.internal?'🔒 ':''}${esc(m.body)} · ${ago(m.created_at)}</div>`:`<div class="m${m.sender==='staff'?' me':''}${m.internal?' int':''}${old}"><small>${m.sender==='customer'?esc(sel.username)+' (customer)':esc(m.staff_name)+(m.internal?' · staff note':'')} · <span title="${when(m.created_at)}">${ago(m.created_at)}</span></small>${esc(m.body)}</div>`}).join('');
+  ms.forEach(m=>seenMsg.add(m.id));
+  if(atBottom)box.scrollTop=box.scrollHeight;
 }
-async function teamView(){
-  team=await api.team().catch(()=>team);const d=$('#teamD');
-  d.innerHTML=`<h2 style="margin:0 0 10px;font:800 28px var(--serif);text-transform:uppercase">Team</h2><ul class="team" style="list-style:none;padding:0;margin:0 0 14px">${team.map(t=>`<li><span>${esc(t.name)}</span><span class="mut">${t.role==='admin'?'Admin':'Agent'}</span></li>`).join('')}</ul>
-  ${LIVE?`<p class="mut" style="font-size:13px">To add staff: in Supabase go to Authentication → Users → Add user, then add a row for them in the <b>staff</b> table (see ORDER-SYSTEM-SETUP.md).</p>`:
-  `<form id="af"><label class="fl"><span>Name</span><input name="n" required></label><label class="fl"><span>Email</span><input name="e" type="email" required></label><label class="fl"><span>Password</span><input name="p" type="password" minlength="8" required autocomplete="new-password"></label><label class="fl"><span>Role</span><select name="r"><option value="agent">Agent</option><option value="admin">Admin</option></select></label><p class="err" id="ae"></p><button class="btn">Add staff member</button></form>`}
-  <button class="btn g" style="margin-top:10px" onclick="this.closest('dialog').close()">Close</button>`;
-  const f=$('#af');if(f)f.onsubmit=async e=>{e.preventDefault();try{await api.addStaff({name:f.n.value.trim(),email:f.e.value.trim(),pw:f.p.value,role:f.r.value});teamView();drawSide&&sel&&drawSide()}catch(x){$('#ae').textContent=x.message}};
+function editQR(){
+  const d=$('#dlg');d.innerHTML=`<h2 style="margin:0 0 6px;font:800 28px var(--serif);text-transform:uppercase">Quick replies</h2><p class="mut" style="margin:0 0 10px;font-size:13px">One reply per line. Saved on this device.</p><textarea id="qrT" rows="10">${esc(qrList().join('\n'))}</textarea><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="qrS">Save</button><button class="btn g" id="qrR">Reset to default</button><button class="btn g" onclick="this.closest('dialog').close()">Cancel</button></div>`;
+  $('#qrS').onclick=()=>{N.set('bh-qr',JSON.stringify($('#qrT').value.split('\n').map(s=>s.trim()).filter(Boolean)));d.close();const r=sel&&sel.ref;sel=null;r&&openOrder(r)};
+  $('#qrR').onclick=()=>{localStorage.removeItem('bh-qr');d.close();const r=sel&&sel.ref;sel=null;r&&openOrder(r)};
+  d.showModal();
+}
+function settings(){
+  const d=$('#dlg'),th=N.theme(),vol=+N.get('bh-vol','0.6'),dk=N.get('bh-desk','on')==='on',perm='Notification' in window?Notification.permission:'unsupported';
+  const sw={jet:['#0A0A0C','#E8274B','#F7F1E3'],ivory:['#F7F1E3','#C8203F','#7B61D9'],lavender:['#1C1730','#E8274B','#C6B4FF']};
+  d.innerHTML=`<h2 style="margin:0 0 8px;font:800 28px var(--serif);text-transform:uppercase">Settings</h2>
+  <div class="set-row"><span>Theme</span><div class="seg">${N.THEMES.map(t=>`<button data-th="${t}" class="${t===th?'on':''}"><span class="sw">${sw[t].map(c=>`<i style="background:${c}"></i>`).join('')}</span> ${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
+  <div class="set-row"><span>Sound volume</span><input type="range" id="vol" min="0" max="1" step=".05" value="${vol}" style="max-width:160px"></div>
+  <div class="set-row"><span>Preview sounds</span><div class="seg">${[['order','New order'],['message','Message'],['sent','Sent'],['status','Status']].map(([k,l])=>`<button data-snd="${k}">${l}</button>`).join('')}</div></div>
+  <div class="set-row"><span>Desktop alerts<br><small class="mut">${perm==='granted'?'Shown when this tab is in the background':perm==='denied'?'Blocked in your browser settings':perm==='unsupported'?'Not supported in this browser':'Needs your permission'}</small></span>${perm==='granted'?`<div class="seg"><button data-dk="on" class="${dk?'on':''}">On</button><button data-dk="off" class="${dk?'':'on'}">Off</button></div>`:perm==='default'?`<button class="btn g" id="askN">Allow</button>`:''}</div>
+  <div class="set-row"><span>Keyboard shortcuts</span><button class="btn g" id="kb">Show</button></div>
+  <button class="btn" style="margin-top:12px" onclick="this.closest('dialog').close()">Done</button>`;
+  $$('#dlg [data-th]').forEach(b=>b.onclick=()=>{N.theme(b.dataset.th);settings()});
+  $('#vol').oninput=e=>N.set('bh-vol',e.target.value);$('#vol').onchange=()=>N.sound('message');
+  $$('#dlg [data-snd]').forEach(b=>b.onclick=()=>N.sound(b.dataset.snd));
+  $$('#dlg [data-dk]').forEach(b=>b.onclick=()=>{N.set('bh-desk',b.dataset.dk);settings()});
+  if($('#askN'))$('#askN').onclick=async()=>{await N.askDesktop();settings()};
+  $('#kb').onclick=keys;
   if(!d.open)d.showModal();
 }
+function keys(){
+  const d=$('#dlg');d.innerHTML=`<h2 style="margin:0 0 12px;font:800 28px var(--serif);text-transform:uppercase">Shortcuts</h2><div class="keys">
+  <span><kbd>J</kbd> / <kbd>K</kbd></span><span>Next / previous order</span><span><kbd>/</kbd></span><span>Search</span><span><kbd>R</kbd></span><span>Reply to open order</span>
+  <span><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>8</kbd></span><span>Move order to a status</span><span><kbd>Esc</kbd></span><span>Leave the text box / go back</span><span><kbd>?</kbd></span><span>This list</span></div>
+  <button class="btn" style="margin-top:16px" onclick="this.closest('dialog').close()">Got it</button>`;if(!d.open)d.showModal();
+}
+async function teamView(){
+  team=await api.team().catch(()=>team);const d=$('#dlg');
+  d.innerHTML=`<h2 style="margin:0 0 10px;font:800 28px var(--serif);text-transform:uppercase">Team</h2><ul class="team" style="list-style:none;padding:0;margin:0 0 14px">${team.map(t=>`<li><span>${esc(t.name)}</span><span class="mut">${t.role==='admin'?'Admin':'Agent'} · ${orders.filter(o=>o.assigned===t.id&&OPEN.includes(o.status)).length} open</span></li>`).join('')}</ul>
+  ${LIVE?`<p class="mut" style="font-size:13px">To add staff: in Supabase go to Authentication → Users → Add user, then run the staff insert in SQL Editor (see ORDER-SYSTEM-SETUP.md).</p>`:
+  `<form id="af"><label class="fl"><span>Name</span><input name="n" required></label><label class="fl"><span>Email</span><input name="e" type="email" required></label><label class="fl"><span>Password</span><input name="p" type="password" minlength="8" required autocomplete="new-password"></label><label class="fl"><span>Role</span><select name="r"><option value="agent">Agent</option><option value="admin">Admin</option></select></label><p class="err" id="ae"></p><button class="btn">Add staff member</button></form>`}
+  <button class="btn g" style="margin-top:10px" onclick="this.closest('dialog').close()">Close</button>`;
+  const f=$('#af');if(f)f.onsubmit=async e=>{e.preventDefault();try{await api.addStaff({name:f.n.value.trim(),email:f.e.value.trim(),pw:f.p.value,role:f.r.value});teamView()}catch(x){$('#ae').textContent=x.message}};
+  if(!d.open)d.showModal();
+}
+addEventListener('keydown',e=>{
+  if(!me||$('#dlg').open)return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if(e.key==='Escape'){if(typing)document.activeElement.blur();else $('#desk')&&$('#desk').classList.remove('open');return}
+  if(e.altKey&&/^[1-8]$/.test(e.key)&&sel){e.preventDefault();setStatus(SKEYS[+e.key-1]);return}
+  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();$('#find').focus()}
+  else if(e.key==='?')keys();
+  else if(e.key==='r'&&$('#sf textarea')){e.preventDefault();$('#sf textarea').focus()}
+  else if(e.key==='j'||e.key==='k'){const L=visible();if(!L.length)return;let i=sel?L.findIndex(o=>o.ref===sel.ref):-1;i=e.key==='j'?Math.min(L.length-1,i+1):Math.max(0,i-1);openOrder(L[i].ref);const r=$(`#rows [data-r="${L[i].ref}"]`);r&&r.scrollIntoView({block:'nearest'})}
+});
+setInterval(()=>{if(me&&$('#rows')&&!document.hidden)drawList()},60000);
 (async()=>{try{me=await api.me()}catch(e){}me?start():loginView()})();
 </script>
 </body></html>
