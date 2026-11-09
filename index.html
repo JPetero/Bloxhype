@@ -306,6 +306,19 @@ img.gi{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:
 .done h2{font:800 36px var(--serif);text-transform:uppercase;margin:0}
 .done .ref{font:700 26px monospace;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 18px;color:var(--ink);cursor:pointer;margin:4px 0 8px}
 .co.fin{display:block}
+.doc{padding-bottom:60px}
+.doc>*{max-width:760px}
+.doc .lede{font-size:18px;color:var(--ink);margin:0 0 8px}
+.doc h2{font:800 26px/1.1 var(--serif);text-transform:uppercase;margin:30px 0 8px;letter-spacing:.3px}
+.doc p,.doc li{color:var(--ink2);line-height:1.7}
+.doc ul{padding-left:20px}
+.doc li{margin:4px 0}
+.doc b{color:var(--ink)}
+.doc .btn{display:inline-block;margin-top:6px}
+.doc .codes{margin-top:10px}
+.doc-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.doc-nav a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink2);text-decoration:none;transition:.2s}
+.doc-nav a:hover{border-color:var(--lav);color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pmeta .dl{margin-left:auto;font-size:11px;color:var(--ok,#3ddc84);font-weight:600;white-space:nowrap}
 .pmeta .rr{display:flex;align-items:center;gap:6px;width:100%}
@@ -664,6 +677,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 @media(max-width:560px){.codes{grid-template-columns:1fr}.assure{grid-template-columns:1fr}.qa{transform:none;height:38px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Bloxhype","url":"https://bloxhype.netlify.app/","description":"Curated Roblox game items for Murder Mystery 2 and Steal a Brainrot, delivered by real in-game trade. We never ask for your password.","currenciesAccepted":"USD"}</script>
 </head>
 <body>
 
@@ -705,7 +719,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 <div class="ft">
 <div><p style="max-width:36ch;margin:0;font-size:15px;color:#CFCAC2">A curated store for Roblox game items. Every order is delivered by a real person through an in-game trade. We never ask for your password.</p></div>
 <div><h4>Shop</h4><ul><li><a href="#/shop/mm2">Murder Mystery 2</a></li><li><a href="#/shop/sab">Steal a Brainrot</a></li><li><a href="#/shop/all/all/new">New in</a></li><li><a href="#/shop/all/all/sale">On sale</a></li></ul></div>
-<div><h4>Help</h4><ul><li><a href="#/">How delivery works</a></li><li><a href="orders.html">Track my order</a></li><li><a href="#/">Refunds</a></li><li><a href="#/">Contact</a></li></ul></div>
+<div><h4>Help</h4><ul><li><a href="#/delivery">How delivery works</a></li><li><a href="orders.html">Track my order</a></li><li><a href="#/refunds">Refunds</a></li><li><a href="#/contact">Contact</a></li><li><a href="#/terms">Terms</a></li><li><a href="#/privacy">Privacy</a></li></ul></div>
 <div><h4>New drops, first</h4><form class="nl" id="nl"><input type="email" required placeholder="Email address" aria-label="Email address"><button type="submit">Join</button></form><p id="nlmsg" role="status"></p></div>
 </div>
 <div class="fb"><span>© 2026 Bloxhype</span><span>Not affiliated with Roblox Corporation or the game creators. Game names are trademarks of their owners. Item artwork is illustrative.</span></div>
@@ -860,11 +874,52 @@ return `<a class="pc ${p.r}" href="#/item/${p.id}" style="--rc:var(--${p.r});ani
 <button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button></div>
 <div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.n)}</h3><span class="pp">${p.was?`<s>${money(p.was)}</s>`:''}${money(p.p)}</span><span class="rr">${dot(p.r)}<span>${R[p.r]}</span><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
 
+
+/* ---------- info pages ---------- */
+const UPDATED='November 2026';
+const PAGES={
+delivery:{t:'How delivery works',h:`<p class="lede">Every Bloxhype order is delivered by a real person through a normal in-game trade. It usually takes about 5–15 minutes once payment is confirmed.</p>
+<h2>1. Place your order</h2><p>Add items to your bag and check out with your Roblox username and email. You get an order number straight away, plus a private chat with our staff.</p>
+<h2>2. Confirm payment</h2><p>A staff member replies in your order chat with how to pay. Once it is confirmed, your order moves to <b>Pending fulfillment</b>.</p>
+<h2>3. Join and trade</h2><p>Our trader sends you a friend request on Roblox or tells you which server to join. Accept the trade only when it shows exactly the items you ordered. Your order is then marked <b>Delivered</b>.</p>
+<h2>Stay safe</h2><ul><li>We will <b>never</b> ask for your Roblox password, cookies, or 2-step codes.</li><li>We never ask you to trade items <i>to</i> us first.</li><li>Only trust messages inside your Bloxhype order chat. Anyone else using our name is not us.</li></ul>
+<p><a class="btn" href="orders.html">Track my order</a></p>`},
+refunds:{t:'Refund policy',h:`<p class="lede">We want every order to arrive. If it does not, you get your money back.</p>
+<h2>You can get a full refund if</h2><ul><li>Your item is out of stock and you would rather not wait or swap it.</li><li>We cannot deliver within 48 hours of confirming your payment.</li><li>You cancel before the trade has started.</li></ul>
+<h2>We cannot refund</h2><ul><li>Items that were already delivered to the Roblox username you gave us.</li><li>Orders sent to a wrong username you entered, once the trade is done.</li><li>Items later lost through your own trades, scams by other players, or account actions by Roblox.</li></ul>
+<h2>How to ask</h2><p>Open your order on <a class="ulink" href="orders.html">Track my order</a> and message our staff. Refunds go back to the way you paid, usually within 1–5 business days after approval.</p>
+<h2>Chargebacks</h2><p>Please talk to us first. Opening a chargeback on a delivered order may lead to your account being blocked from future orders.</p>`},
+terms:{t:'Terms of service',h:`<p class="lede">By ordering from Bloxhype you agree to these terms.</p>
+<h2>Who we are</h2><p>Bloxhype is an independent store. We are <b>not affiliated with, endorsed by, or connected to Roblox Corporation</b> or the creators of the games we sell items for. All game names and trademarks belong to their owners.</p>
+<h2>What you are buying</h2><p>You are paying for our service of delivering virtual in-game items by trade. Virtual items have no cash value inside the games, and game creators can change, remove or rebalance them at any time.</p>
+<h2>Your account</h2><ul><li>You must give a correct Roblox username. You are responsible for your own account and its security.</li><li>Trading may be limited by Roblox or the game (for example age or trade-lock rules). You are responsible for making sure your account can trade.</li><li>If you are under 18, please get a parent or guardian's permission before buying.</li></ul>
+<h2>Prices and payment</h2><p>Prices are charged in US dollars. Prices shown in other currencies are estimates. We may cancel and refund an order if an item was priced wrongly.</p>
+<h2>Our rights</h2><p>We may refuse or cancel any order, for example if we suspect fraud or abuse.</p>
+<h2>Liability</h2><p>As far as the law allows, our responsibility for any order is limited to the amount you paid for it.</p>
+<h2>Changes</h2><p>We may update these terms. The version on this page applies to new orders.</p>`},
+privacy:{t:'Privacy policy',h:`<p class="lede">We only collect what we need to deliver your order.</p>
+<h2>What we collect</h2><ul><li>Your Roblox username, email, and Discord name if you give it.</li><li>Your order details and the messages you send in your order chat.</li><li>Your bag, saved items and currency choice, stored only in your own browser.</li></ul>
+<h2>What we do with it</h2><p>We use it to deliver your order, reply to you, prevent fraud, and keep order records. We <b>never</b> sell your information, and we never ask for your password.</p>
+<h2>Who else handles it</h2><p>Our order system runs on Supabase (database) and Shopify (order records). They store data for us under their own security and privacy terms.</p>
+<h2>How long we keep it</h2><p>We keep order records for as long as needed for support, refunds and our own records.</p>
+<h2>Your choices</h2><p>You can ask us to show, correct or delete your information by messaging us through your order chat or our contact channels.</p>`},
+contact:{t:'Contact us',h:`<p class="lede">The fastest way to reach us about an order is your order chat. Our staff see it right away.</p>
+<p><a class="btn" href="orders.html">Open my order chat</a></p>
+<h2>Our channels</h2><div class="codes">${SOCIAL.map(s=>`<a class="code soc" href="${s.url}" target="_blank" rel="noopener" style="--sc:${s.c}"><span class="si">${s.i}</span><b>${s.n}</b><span>Message us</span></a>`).join('')}</div>
+<h2>Watch out for fakes</h2><p>We only talk to customers through the order chat on this website and the channels above. We will never ask for your password or ask you to trade items to us first.</p>`}
+};
+function page(k){const d=PAGES[k];
+$('#app').innerHTML=`<div class="wrap shop-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><span>${d.t}</span></nav><h1>${d.t.replace(/(\S+)$/,'<em style="font-style:normal;color:var(--accent)">$1</em>')}</h1></div>
+<article class="wrap doc">${d.h}${['refunds','terms','privacy'].includes(k)?`<p class="fine">Last updated ${UPDATED}.</p>`:''}
+<nav class="doc-nav">${Object.keys(PAGES).filter(x=>x!==k).map(x=>`<a href="#/${x}">${PAGES[x].t}</a>`).join('')}</nav></article>`;
+scrollTo(0,0)}
+
 /* ---------- router ---------- */
 function parse(){const h=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
 if(h[0]==='item'&&byId(h[1]))return{v:'item',id:+h[1]};
 if(h[0]==='saved')return{v:'saved'};
 if(h[0]==='checkout')return{v:'checkout'};
+if(PAGES[h[0]]&&h.length===1)return{v:'page',k:h[0]};
 if(h.length&&!['shop','item'].includes(h[0])||h[0]==='item')return{v:'404'};
 if(h[0]==='shop')return{v:'shop',g:G[h[1]]?h[1]:'all',k:K[h[2]]?h[2]:'all',x:['new','sale','chroma'].includes(h[3])?h[3]:''};
 return{v:'home'}}
@@ -875,8 +930,8 @@ if(prev&&!(prev.v==='shop'&&r.v==='shop')){const np=$('#np');np.classList.remove
 const sameShop=prev&&prev.v==='shop'&&r.v==='shop';
 const doRender=()=>{
 if(window.__r!==r)return;
-if(r.v==='home')home();else if(r.v==='shop')shop(r,sameShop);else if(r.v==='saved')saved();else if(r.v==='checkout')checkout();else if(r.v==='404')notFound();else item(r.id);
-document.title=(r.v==='item'?byId(r.id).n+' · '+G[byId(r.id).g].n:r.v==='shop'?(r.k!=='all'?K[r.k]+' · ':'')+(r.g!=='all'?G[r.g].n:'Shop all'):r.v==='saved'?'Saved items':r.v==='checkout'?'Checkout':r.v==='404'?'Page not found':'Curated items for Roblox games')+' — Bloxhype';
+if(r.v==='home')home();else if(r.v==='shop')shop(r,sameShop);else if(r.v==='saved')saved();else if(r.v==='checkout')checkout();else if(r.v==='page')page(r.k);else if(r.v==='404')notFound();else item(r.id);
+document.title=(r.v==='item'?byId(r.id).n+' · '+G[byId(r.id).g].n:r.v==='shop'?(r.k!=='all'?K[r.k]+' · ':'')+(r.g!=='all'?G[r.g].n:'Shop all'):r.v==='saved'?'Saved items':r.v==='checkout'?'Checkout':r.v==='page'?PAGES[r.k].t:r.v==='404'?'Page not found':'Curated items for Roblox games')+' — Bloxhype';
 $$('.hnav [data-nav]').forEach(a=>a.classList.toggle('cur',r.v==='shop'&&(a.dataset.nav==='shop'?r.g==='all':a.dataset.nav===r.g)));
 if(!sameShop){const se=document.documentElement;se.style.scrollBehavior='auto';se.scrollTop=0;document.body.scrollTop=0;se.style.scrollBehavior=''}
 reveal();closeAll(true)};
