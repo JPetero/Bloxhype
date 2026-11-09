@@ -87,6 +87,11 @@ const demo = {
     localStorage.setItem('bh-demo-cat', JSON.stringify([...m.values()]));
   },
   async shopifyRetry(){ throw new Error('Shopify sync only works once the live database is connected.'); },
+  async staffCatalog(){ return demo.catalog(); },
+  async stockMoves(){ return []; },
+  async stockMove(){ throw new Error('The stock tracker needs the live database.'); },
+  async setLow(){ throw new Error('The stock tracker needs the live database.'); },
+  async deliver(){ throw new Error('Delivery logging needs the live database.'); },
   async addStaff(s){
     const me = await demo.me(); if(!me || me.role !== 'admin') throw new Error('Admins only');
     const d = load(); if(d.staff.some(x => x.email.toLowerCase() === s.email.toLowerCase())) throw new Error('That email already has an account');
@@ -117,9 +122,14 @@ const live = {
   async team(){ return q((await client()).from('staff').select('id,name,role')); },
   async catalog(){
     // plain fetch so the shop doesn't need to load the Supabase library just to read prices
-    const r = await fetch(`${C.supabaseUrl}/rest/v1/catalog?select=id,price,was,stock,hidden`, {headers:{apikey:C.supabaseKey}});
+    const r = await fetch(`${C.supabaseUrl}/rest/v1/catalog_public?select=id,price,was,stock,hidden,left_qty`, {headers:{apikey:C.supabaseKey}});
     if(!r.ok) throw new Error('Could not load catalog'); return r.json();
   },
+  async staffCatalog(){ return q((await client()).from('catalog').select('*')); },
+  async stockMoves(f={}){ let x = (await client()).from('stock_moves').select('*').order('id', {ascending:false}).limit(1000); if(f.item) x = x.eq('item_id', f.item); if(f.ref) x = x.eq('ref', f.ref); return q(x); },
+  async stockMove(item, name, amount, reason, note){ return q((await client()).rpc('staff_stock', {p_item:item, p_name:name, p_amount:amount, p_reason:reason, p_note:note || ''})); },
+  async setLow(item, name, low){ return q((await client()).rpc('staff_set_low', {p_item:item, p_name:name, p_low:low})); },
+  async deliver(ref, items, note){ return q((await client()).rpc('staff_deliver', {p_ref:ref, p_items:items, p_note:note || ''})); },
   async saveCatalog(rows){ const me = await live.me(); return q((await client()).from('catalog').upsert(rows.map(r => ({...r, updated_at:new Date().toISOString(), updated_by:me && me.name})))); },
   async shopifyRetry(ref){ return q((await client()).rpc('staff_shopify_retry', {p_ref:ref})); },
   async addStaff(){ throw new Error('In live mode, add staff in Supabase (see ORDER-SYSTEM-SETUP.md).'); }

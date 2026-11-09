@@ -326,6 +326,10 @@ img.gi{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:
 .trk{font:600 13px var(--sans);color:var(--ink2);text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:999px;margin-right:6px;white-space:nowrap;transition:.2s}
 .trk:hover{border-color:var(--lav);color:var(--ink)}
 @media(max-width:980px){.trk{display:none}}
+.pp s,.price s{position:relative;text-decoration:none}
+.pp s::after,.price s::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:var(--accent);transform:rotate(-12deg)}
+.pp.on,.price.on{color:var(--accent)}
+.left{margin:8px 0 0;font:600 14px var(--sans);color:var(--accent)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pmeta .dl{margin-left:auto;font-size:11px;color:var(--ok,#3ddc84);font-weight:600;white-space:nowrap}
 .pmeta .rr{display:flex;align-items:center;gap:6px;width:100%}
@@ -877,9 +881,9 @@ const sale=p.was?Math.round((1-p.p/p.was)*100):0;
 return `<a class="pc ${p.r}${p.out?' out':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
 <div class="pimg" style="--pbg:${bgOf(p)}"><div class="vt"${vt?` style="view-transition-name:p${p.id}"`:''}><div class="a1">${pic(p)}</div>${p.svg?`<div class="a2">${pic(p,1)}</div>`:''}</div><span class="glow"></span>
 <button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}">${HEART}</button>
-<div class="badges">${p.out?'<span class="bdg so">Sold out</span>':p.low?'<span class="bdg lo">Almost gone</span>':''}${p.t&&!p.out?`<span class="bdg">${p.t}</span>`:''}${sale&&!p.out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
+<div class="badges">${p.out?'<span class="bdg so">Sold out</span>':p.low?`<span class="bdg lo">${p.left?'Only '+p.left+' left':'Almost gone'}</span>`:''}${p.t&&!p.out?`<span class="bdg">${p.t}</span>`:''}${sale&&!p.out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
 ${p.out?'':`<button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button>`}</div>
-<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.n)}</h3><span class="pp">${p.was?`<s>${money(p.was)}</s>`:''}${money(p.p)}</span><span class="rr">${dot(p.r)}<span>${R[p.r]}</span><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
+<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.n)}</h3><span class="pp${p.was?' on':''}">${p.was?`<s>${money(p.was)}</s>`:''}${money(p.p)}</span><span class="rr">${dot(p.r)}<span>${R[p.r]}</span><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
 
 
 /* ---------- info pages ---------- */
@@ -1109,7 +1113,7 @@ $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crum
 <span class="eyebrow">${G[p.g].n} · ${K[p.k].replace(/s$/,'')}</span>
 <h1>${esc(p.n)}</h1>
 <div class="rr">${dot(p.r)}<span class="rtx ${p.r}">${R[p.r]} rarity</span></div>
-<div class="price">${money(p.p)}${p.was?`<s>${money(p.was)}</s><em>Save ${sale}%</em>`:''}</div>
+<div class="price${p.was?' on':''}">${money(p.p)}${p.was?`<s>${money(p.was)}</s><em>Save ${sale}% · ${money(p.was-p.p)} off</em>`:''}</div>${p.low&&!p.out?`<p class="left">🔥 ${p.left?`Only <b>${p.left}</b> left`:'Almost gone'}. Order now to secure yours.</p>`:''}
 <p class="hint">Save more with codes from our <a href="#/" data-goto="deals" style="color:var(--accent);text-decoration:underline">TikTok and YouTube videos</a></p>
 <div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Sold out</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div><button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
 <div class="assure">
@@ -1290,7 +1294,7 @@ drawFavc();drawBag();go();
 const m=new Map(rows.map(r=>[r.id,r]));
 for(let i=P.length-1;i>=0;i--){const p=P[i],r=m.get(p.id);if(!r)continue;
 if(r.hidden){P.splice(i,1);continue}
-if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=r.stock==='out';p.low=r.stock==='low'}
+if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=r.stock==='out';p.low=r.stock==='low';p.left=r.left_qty||0}
 for(const k in cart)if(!byId(k))delete cart[k];drawBag();window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}})();
 </script>
 </body>

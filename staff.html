@@ -84,6 +84,13 @@ table.cat input[type=number]{width:86px;padding:6px 8px}
 table.cat select{padding:6px 8px;width:auto}
 table.cat input[type=checkbox]{width:auto;accent-color:var(--accent)}
 table.cat tr.dirty td{background:color-mix(in srgb,var(--lav) 10%,transparent)}
+.tabs{display:flex;gap:4px;background:var(--paper2);padding:4px;border-radius:999px;border:1px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--mut);font:600 13px var(--sans);padding:7px 14px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff}
+#dlg .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#dlg .kpi>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#dlg .kpi b{display:block;font:800 24px var(--sans)}#dlg .kpi span{font-size:12px;color:var(--mut)}
+table.cat a{color:var(--lav)}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 dialog[open]{animation:pop .3s var(--ease)}
 .team li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -132,6 +139,7 @@ const I={sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg>',
+ box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
 const DEFAULT_QR=['Hi! Thanks for your order 💜 I\'m checking it now.',
  'Here\'s how to pay: ',
@@ -148,12 +156,13 @@ function header(){
   const on=N.get('bh-snd','on')==='on';
   h.innerHTML=`<span class="who"><span>${esc(me.name)} · ${me.role==='admin'?'Admin':'Agent'}</span></span><span class="av" title="${esc(me.name)}">${esc(me.name[0]||'?').toUpperCase()}</span>
   <button class="ib${on?'':' off'}" id="hS" title="${on?'Mute sounds':'Turn sounds on'}" aria-label="Toggle sounds">${on?I.sound:I.mute}</button>
+  <button class="ib" id="hK" title="Stock tracker" aria-label="Stock tracker">${I.box}</button>
   <button class="ib" id="hG" title="Settings" aria-label="Settings">${I.gear}</button>
   ${me.role==='admin'?`<button class="ib" id="hC" title="Catalog: prices and stock" aria-label="Catalog">${I.tag}</button><button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button>`:''}
   <button class="ib" id="hO" title="Sign out" aria-label="Sign out">${I.out}</button>`;
   $('#hS').onclick=()=>{N.set('bh-snd',on?'off':'on');header();if(!on)N.sound('message')};
   $('#hG').onclick=settings;$('#hO').onclick=async()=>{await api.logout();clearInterval(poll);me=null;prev=null;header();N.badge(0);loginView()};
-  if($('#hT'))$('#hT').onclick=teamView;if($('#hC'))$('#hC').onclick=catalogView;
+  $('#hK').onclick=()=>stockView();if($('#hT'))$('#hT').onclick=teamView;if($('#hC'))$('#hC').onclick=catalogView;
 }
 function loginView(msg){
   header();
@@ -245,7 +254,10 @@ function drawSide(){
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>${o.currency&&o.currency!=='USD'?`<p class="mut" style="font-size:12.5px;margin:4px 0 0">Shopper viewed prices in ${o.currency}${loc(o)}</p>`:''}
   <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>
+  <h4>Delivery</h4>${o.delivered_at?`<div class="kv"><span>By</span><b>${esc(o.delivered_by||'')}</b><span>When</span><b>${when(o.delivered_at)}</b><span>To</span><b>${esc(o.username)}</b></div>`:o.status==='cancelled'?'<p class="mut" style="font-size:13px;margin:0">Cancelled, nothing to deliver.</p>':`<button class="btn" id="dlv" style="padding:8px 14px;width:100%">Log delivery</button>`}
+  <button class="btn g" id="dsp" style="padding:8px 14px;width:100%;margin-top:6px" title="Order, chat and delivery log on one printable page">Dispute record</button>
   ${LIVE?`<h4>Shopify</h4>${shopifyBox(o)}`:''}`;
+  if($('#dlv'))$('#dlv').onclick=logDelivery;$('#dsp').onclick=disputeRecord;
   if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};
   $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
   const assign=async v=>{try{await api.update(sel.ref,{assigned:v});N.sound('status')}catch(x){alert(x.message)}refresh(true)};
@@ -334,7 +346,7 @@ async function catalogView(){
   const [items,rows]=await Promise.all([loadItems(),api.catalog().catch(()=>[])]);
   const ov=new Map(rows.map(r=>[r.id,r]));
   const G={mm2:'MM2',sab:'SAB'};
-  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Catalog</h2><input id="cf" placeholder="Search items…" style="max-width:240px"></div>
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Catalog</h2><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="cf" placeholder="Search items…" style="max-width:220px"><input id="cpo" type="number" min="1" max="90" placeholder="% off" style="width:80px"><button class="btn g" id="cpa" style="padding:6px 12px" title="Put every item shown into a sale">Apply sale to shown</button><button class="btn g" id="cpr" style="padding:6px 12px">Remove sale from shown</button></div></div>
   <p class="mut" style="font-size:13px;margin:6px 0 10px">Changes show on the shop within a minute for new visitors. Leave price blank to use the default. "Was" shows a crossed-out sale price.</p>
   <div style="max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>Item</th><th>Default</th><th>Price $</th><th>Was $</th><th>Stock</th><th>Hide</th></tr></thead><tbody>
   ${items.map(it=>{const o=ov.get(it.id)||{};return `<tr data-id="${it.id}" data-q="${esc((it.n+' '+G[it.g]+' '+it.k+' '+it.r).toLowerCase())}"><td><b>${esc(it.n)}</b><br><small class="mut">${G[it.g]||it.g} · ${it.k} · ${it.r}</small></td><td class="mut">$${it.p.toFixed(2)}${it.was?` <s>$${it.was.toFixed(2)}</s>`:''}</td>
@@ -345,12 +357,91 @@ async function catalogView(){
   const dirty=new Set();
   $$('#dlg tr[data-id]').forEach(tr=>tr.oninput=tr.onchange=()=>{dirty.add(+tr.dataset.id);tr.classList.add('dirty');$('#cn').textContent=dirty.size+' unsaved'});
   $('#cf').oninput=e=>{const q=e.target.value.toLowerCase();$$('#dlg tr[data-id]').forEach(tr=>tr.hidden=q&&!tr.dataset.q.includes(q))};
+  const shown=()=>$$('#dlg tr[data-id]').filter(tr=>!tr.hidden),mark=tr=>{dirty.add(+tr.dataset.id);tr.classList.add('dirty')};
+  $('#cpa').onclick=()=>{const x=+$('#cpo').value;if(!(x>0&&x<91))return $('#cpo').focus();shown().forEach(tr=>{const it=CAT.find(i=>i.id===+tr.dataset.id),f=k=>tr.querySelector(`[data-f="${k}"]`);const base=+(f('was').value||it.was||f('price').value||it.p);f('was').value=base.toFixed(2);f('price').value=(Math.floor(base*(100-x))/100).toFixed(2);mark(tr)});$('#cn').textContent=dirty.size+' unsaved'};
+  $('#cpr').onclick=()=>{shown().forEach(tr=>{const it=CAT.find(i=>i.id===+tr.dataset.id),f=k=>tr.querySelector(`[data-f="${k}"]`);if(f('was').value){f('price').value=f('was').value;f('was').value='0'}else if(it.was){f('price').value=it.was;f('was').value='0'}mark(tr)});$('#cn').textContent=dirty.size+' unsaved'};
   $('#cx').onclick=()=>{if(dirty.size&&!confirm('Discard unsaved changes?'))return;d.close();d.style.maxWidth=''};
   $('#cs').onclick=async()=>{if(!dirty.size)return;const b=$('#cs');b.disabled=true;
     const num=v=>v===''?null:Math.max(0,+(+v).toFixed(2));
     const out=[...dirty].map(id=>{const tr=$(`#dlg tr[data-id="${id}"]`),f=k=>tr.querySelector(`[data-f="${k}"]`);return{id,price:num(f('price').value),was:num(f('was').value),stock:f('stock').value,hidden:f('hidden').checked}});
     try{await api.saveCatalog(out);N.sound('sent');N.toast('Catalog saved',out.length+' item'+(out.length>1?'s':'')+' updated');dirty.clear();$('#cn').textContent='';$$('#dlg tr.dirty').forEach(t=>t.classList.remove('dirty'))}
     catch(x){N.sound('error');$('#ce').textContent=x.message}b.disabled=false};
+}
+const fmtD=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+const REASONS={restock:'Restock',delivery:'Delivered',missing:'Missing / stolen',damaged:'Damaged / lost',correction:'Correction',return:'Returned',count:'Recount'};
+function itemFor(i){const n=(i.n||'').toLowerCase();return CAT.find(c=>c.id===i.id)||CAT.find(c=>c.n.toLowerCase()===n)||CAT.find(c=>n&&(c.n.toLowerCase().includes(n)||n.includes(c.n.toLowerCase())))}
+async function logDelivery(){
+  const o=sel,d=$('#dlg');await loadItems();
+  const opts=id=>`<option value="">— not a shop item —</option>`+CAT.map(c=>`<option value="${c.id}"${c.id===id?' selected':''}>${esc(c.n)}</option>`).join('');
+  d.innerHTML=`<h2 style="margin:0 0 4px;font:800 28px var(--serif);text-transform:uppercase">Log delivery</h2>
+  <p class="mut" style="font-size:13px;margin:0 0 10px">${o.ref} to Roblox user <b>${esc(o.username)}</b>. This takes the items out of stock, marks the order fulfilled, and saves who delivered it and when.</p>
+  ${(o.items||[]).map((i,k)=>{const m=itemFor(i);return `<div class="dl" style="display:grid;grid-template-columns:1fr 70px;gap:6px;margin-bottom:6px"><select data-k="${k}">${opts(m&&m.id)}</select><input type="number" min="1" value="${i.qty}" aria-label="Quantity"></div>`}).join('')}
+  <label class="fl"><span>Note (optional): trade server, proof link, anything useful later</span><input id="dn" maxlength="400"></label>
+  <p class="err" id="de"></p><div style="display:flex;gap:8px"><button class="btn" id="dg">Confirm delivered</button><button class="btn g" id="dc">Cancel</button></div>`;
+  if(!d.open)d.showModal();$('#dc').onclick=()=>d.close();
+  $('#dg').onclick=async()=>{const items=[];$$('#dlg .dl').forEach(r=>{const s=r.querySelector('select'),c=CAT.find(x=>x.id===+s.value);if(c)items.push({id:c.id,n:c.n,qty:Math.max(1,+r.querySelector('input').value||1)})});
+    if(!items.length)return $('#de').textContent='Match at least one shop item.';$('#dg').disabled=true;
+    try{await api.deliver(o.ref,items,$('#dn').value.trim());d.close();N.sound('status');N.toast('Delivery logged',o.ref+' · fulfilled',STATUS.fulfilled.c);await refresh(true);drawChat(true)}
+    catch(x){N.sound('error');$('#de').textContent=x.message;$('#dg').disabled=false}};
+}
+async function disputeRecord(){
+  const o=sel;const [msgs,moves]=await Promise.all([api.staffThread(o.ref).catch(()=>[]),api.stockMoves({ref:o.ref}).catch(()=>[])]);
+  const w=open('','_blank');if(!w)return alert('Allow pop-ups to open the record.');
+  const row=(a,b)=>`<tr><th>${a}</th><td>${b}</td></tr>`;
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Dispute record ${o.ref}</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:820px;margin:30px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}h2{font-size:15px;margin:26px 0 8px;border-bottom:2px solid #111;padding-bottom:4px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #ddd;vertical-align:top}th{width:170px;color:#555;font-weight:600}.m{padding:8px 10px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px;white-space:pre-wrap}.m small{display:block;color:#666;font-size:12px}.int{background:#f6f3ff}.c{background:#fff6f6}button{margin-top:20px}@media print{button{display:none}}</style>
+  <h1>Bloxhype order record: ${o.ref}</h1><p style="color:#555">Generated ${fmtD(Date.now())} by ${esc(me.name)}. Times are in the viewer's local time zone.</p>
+  <h2>Order</h2><table>${row('Order number',o.ref)}${row('Status',STATUS[o.status].l)}${row('Placed',fmtD(o.created_at))}${row('Roblox username',esc(o.username))}${row('Email',esc(o.email))}${o.discord?row('Discord',esc(o.discord)):''}${row('Total',usd(o.total)+(o.currency&&o.currency!=='USD'?' (shopper saw '+o.currency+')':''))}${o.shopify_name?row('Shopify order',esc(o.shopify_name)):''}</table>
+  <h2>Items</h2><table>${(o.items||[]).map(i=>row(esc(i.n)+' ×'+i.qty,usd(i.price*i.qty))).join('')}</table>
+  <h2>Delivery</h2><table>${o.delivered_at?row('Delivered by',esc(o.delivered_by||''))+row('Delivered at',fmtD(o.delivered_at))+row('Delivered to','Roblox user '+esc(o.username)):row('Delivered','Not logged')}</table>
+  ${moves.length?`<table style="margin-top:8px"><tr><th>When</th><th>Item</th><th>Qty</th><th>Staff</th><th>Note</th></tr>${moves.map(m=>`<tr><td>${fmtD(m.created_at)}</td><td>${esc(m.item_name||'#'+m.item_id)}</td><td>${m.delta}</td><td>${esc(m.staff_name||'')}</td><td>${esc(m.note||'')}</td></tr>`).join('')}</table>`:''}
+  <h2>Full conversation (${msgs.length} messages, staff notes shaded purple)</h2>${msgs.map(m=>`<div class="m ${m.internal?'int':m.sender==='customer'?'c':''}"><small>${fmtD(m.created_at)} · ${m.sender==='customer'?'Customer ('+esc(o.username)+')':m.sender==='system'?'System':esc(m.staff_name||'Staff')}${m.internal?' · internal note':''}</small>${esc(m.body)}</div>`).join('')||'<p>No messages.</p>'}
+  <button onclick="print()">Print or save as PDF</button>`);w.document.close();
+}
+let STK=null,SM=[];
+async function stockView(tab='inv'){
+  const d=$('#dlg');d.style.maxWidth='1080px';if(!d.open){d.innerHTML='<p class="mut">Loading stock…</p>';d.showModal()}
+  const [items,rows,moves]=await Promise.all([loadItems(),api.staffCatalog().catch(()=>[]),api.stockMoves().catch(()=>[])]);SM=moves;
+  const ov=new Map(rows.map(r=>[r.id,r]));const G={mm2:'MM2',sab:'SAB'};
+  STK=items.map(it=>{const r=ov.get(it.id)||{},q=r.qty??null,low=r.low_at??5;return{...it,q,low,st:q==null?'untracked':q<=0?'out':q<=low?'low':'in'}});
+  const since=Date.now()-30*864e5,lost=moves.filter(m=>(m.reason==='missing'||m.reason==='damaged')&&new Date(m.created_at)>since).reduce((a,m)=>a-m.delta,0);
+  const sold=moves.filter(m=>m.reason==='delivery'&&new Date(m.created_at)>since).reduce((a,m)=>a-m.delta,0);
+  const cnt=k=>STK.filter(s=>s.st===k).length;
+  const SL={in:['In stock','#3DDC97'],low:['Running low','#F5B83D'],out:['Out','#E8274B'],untracked:['Not counted','#8a8594']};
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Stock tracker</h2><div class="tabs"><button data-t="inv" class="${tab==='inv'?'on':''}">Inventory</button><button data-t="log" class="${tab==='log'?'on':''}">Activity log</button></div></div>
+  <div class="kpi" style="margin:10px 0"><div><b>${cnt('in')}</b><span>In stock</span></div><div><b style="color:#F5B83D">${cnt('low')}</b><span>Running low</span></div><div><b style="color:var(--accent)">${cnt('out')}</b><span>Out</span></div><div><b>${sold}</b><span>Delivered · 30 days</span></div><div><b style="color:${lost?'var(--accent)':'inherit'}">${lost}</b><span>Missing or damaged · 30 days</span></div></div>
+  <div id="stb"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" id="sx">Close</button></div>`;
+  $$('#dlg [data-t]').forEach(b=>b.onclick=()=>stockView(b.dataset.t));$('#sx').onclick=()=>{d.close();d.style.maxWidth=''};
+  if(tab==='log')return stockLog();
+  $('#stb').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><input id="sf2" placeholder="Search items…" style="max-width:240px"><select id="sfs" style="width:auto"><option value="">All</option><option value="low">Running low</option><option value="out">Out</option><option value="in">In stock</option><option value="untracked">Not counted</option></select></div>
+  <p class="mut" style="font-size:12.5px;margin:0 0 8px">Shoppers never see your full count. When an item is at or below its "Low at" number, the shop shows the real number left ("Only 3 left"). Not counted = the shop uses the Catalog setting instead.</p>
+  <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>Item</th><th>Status</th><th>On hand</th><th>Low at</th><th>Change stock</th><th></th></tr></thead><tbody>
+  ${STK.sort((a,b)=>({out:0,low:1,in:2,untracked:3}[a.st]-{out:0,low:1,in:2,untracked:3}[b.st])).map(s=>`<tr data-id="${s.id}" data-st="${s.st}" data-q="${esc((s.n+' '+G[s.g]+' '+s.k).toLowerCase())}"><td><b>${esc(s.n)}</b><br><small class="mut">${G[s.g]||s.g} · ${s.k}</small></td><td><span class="pill" style="--c:${SL[s.st][1]}">${SL[s.st][0]}</span></td><td style="font:700 18px var(--sans)">${s.q??'—'}</td>
+  <td><input type="number" min="0" value="${s.low}" data-low style="width:64px"></td>
+  <td><div style="display:flex;gap:4px"><input type="number" data-amt placeholder="Qty" style="width:70px"><select data-why style="width:auto"><option value="restock">+ Restock</option><option value="return">+ Returned</option><option value="missing">− Missing / stolen</option><option value="damaged">− Damaged / lost</option><option value="correction">± Correction</option><option value="count">= Recount (set total)</option></select><input data-note placeholder="Note" style="width:120px"><button class="btn" data-go style="padding:6px 12px">Save</button></div></td>
+  <td><button class="ib" data-h title="History">${I.clock||'⏱'}</button></td></tr>`).join('')}</tbody></table></div><p class="err" id="se"></p>`;
+  const filt=()=>{const q=$('#sf2').value.toLowerCase(),f=$('#sfs').value;$$('#stb tr[data-id]').forEach(tr=>tr.hidden=(q&&!tr.dataset.q.includes(q))||(f&&tr.dataset.st!==f))};$('#sf2').oninput=$('#sfs').onchange=filt;
+  $$('#stb tr[data-id]').forEach(tr=>{const s=STK.find(x=>x.id===+tr.dataset.id),f=k=>tr.querySelector(`[data-${k}]`);
+    f('low').onchange=async e=>{try{await api.setLow(s.id,s.n,+e.target.value||0);N.toast('Low alert set',s.n+' at '+e.target.value)}catch(x){$('#se').textContent=x.message}};
+    f('h').onclick=()=>stockLog(s.id);
+    f('go').onclick=async()=>{let a=Math.round(+f('amt').value);const why=f('why').value;if(!f('amt').value||(!a&&why!=='count'))return f('amt').focus();
+      if(why==='missing'||why==='damaged')a=-Math.abs(a);else if(why==='restock'||why==='return')a=Math.abs(a);
+      if((why==='missing'||why==='damaged')&&!f('note').value.trim()){$('#se').textContent='Add a note saying what happened for missing or damaged stock.';return f('note').focus()}
+      f('go').disabled=true;try{const n=await api.stockMove(s.id,s.n,a,why,f('note').value.trim());N.sound('sent');N.toast(s.n,REASONS[why]+' · now '+n);stockView('inv')}catch(x){N.sound('error');$('#se').textContent=x.message;f('go').disabled=false}};
+  });
+}
+function stockLog(item){
+  if(!$('#stb')){return stockView('log')}
+  $$('#dlg [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='log'));
+  $('#stb').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><input id="lf2" placeholder="Search item, order, customer, staff…" style="max-width:300px" value="${item?esc((STK.find(s=>s.id===item)||{}).n||''):''}"><select id="lfr" style="width:auto"><option value="">All reasons</option>${Object.entries(REASONS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn g" id="csv" style="padding:6px 12px">Export CSV</button></div>
+  <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>When</th><th>Item</th><th>Change</th><th>After</th><th>Reason</th><th>By</th><th>Order / customer</th><th>Note</th></tr></thead><tbody id="lb"></tbody></table></div>`;
+  const draw=()=>{const q=$('#lf2').value.toLowerCase(),r=$('#lfr').value;
+    const L=SM.filter(m=>(!r||m.reason===r)&&(!q||[m.item_name,m.ref,m.customer,m.staff_name,m.note].join(' ').toLowerCase().includes(q)));
+    $('#lb').innerHTML=L.map(m=>`<tr><td style="white-space:nowrap">${fmtD(m.created_at)}</td><td>${esc(m.item_name||'#'+m.item_id)}</td><td style="font-weight:700;color:${m.delta>0?'#3DDC97':m.delta<0?'var(--accent)':'inherit'}">${m.delta>0?'+':''}${m.delta}</td><td>${m.qty_after??'—'}</td><td>${REASONS[m.reason]||m.reason}</td><td>${esc(m.staff_name||'')}</td><td>${m.ref?`<a href="#" data-o="${m.ref}">${m.ref}</a>`:''}${m.customer?' · '+esc(m.customer):''}</td><td>${esc(m.note||'')}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">No stock activity yet.</td></tr>';
+    $$('#lb [data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#dlg').close();$('#dlg').style.maxWidth='';Q='all';drawQ();drawList();openOrder(a.dataset.o)});return L};
+  $('#lf2').oninput=$('#lfr').onchange=draw;let L=draw();
+  $('#csv').onclick=()=>{L=draw();const cv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const t=[['When','Item','Change','After','Reason','Staff','Order','Customer','Note'],...L.map(m=>[new Date(m.created_at).toISOString(),m.item_name,m.delta,m.qty_after,REASONS[m.reason]||m.reason,m.staff_name,m.ref,m.customer,m.note])].map(r=>r.map(cv).join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='bloxhype-stock-log.csv';a.click()};
 }
 async function teamView(){
   team=await api.team().catch(()=>team);const d=$('#dlg');

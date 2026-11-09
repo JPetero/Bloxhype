@@ -31,3 +31,15 @@ Demo staff accounts (demo only, delete once live):
 
 ## Prices and stock (admins)
 In the staff desk, admins click the **tag icon** (Catalog) at the top. Change a price, set a crossed-out "Was" price, mark an item **In stock / Almost gone / Sold out**, or hide it, then **Save changes**. The shop picks it up on next page load. Sold-out items cannot be added to the bag.
+
+**Sales:** in the Catalog, search or filter the items, type a % in "% off", and click **Apply sale to shown**. The shop shows the old price slashed through in red plus a "Save X%" tag. **Remove sale from shown** puts prices back.
+
+## Stock tracker (all staff)
+Click the **box icon** at the top of the staff desk (`supabase-stock.sql` must have been run once).
+- **Inventory:** each item's real count, its "Low at" alert number, and status (In stock, Running low, Out, Not counted). Use **+ Restock**, **− Missing / stolen**, **− Damaged / lost**, **± Correction**, or **= Recount** (type the total you actually have). Missing and damaged need a note.
+- **Activity log:** every change with who did it, when, why, and the order and customer for deliveries. Filter it, or **Export CSV**. The top tiles show what was delivered and what went missing in the last 30 days; if "missing" keeps growing, recount and check the log by staff name.
+- **Shop:** shoppers never see your full count. When an item is at or below its "Low at" number, the shop shows the real number left ("Only 3 left"). At 0 it shows Sold out.
+
+## Deliveries and chargebacks
+In an order, click **Log delivery**, check the items, add a note (trade server, proof link), and confirm. Stock goes down, the order is marked Fulfilled, and a staff-only note records who delivered what to which Roblox user and when.
+**Dispute record** opens one printable page with the order, customer details, delivery record and the full chat with timestamps. Save it as a PDF and send it with any chargeback response.
