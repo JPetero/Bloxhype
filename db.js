@@ -1,0 +1,114 @@
+/* Bloxhype order backend: Supabase when configured, otherwise a browser-only demo. */
+(function(){
+const C = window.BH_CONFIG || {};
+const LIVE = !!(C.supabaseUrl && C.supabaseKey);
+
+const STATUS = {
+  new:                 {l:'New',                 c:'#4fd2ff', cust:'Received — a staff member will reply soon'},
+  pending_payment:     {l:'Awaiting payment',    c:'#ffb020', cust:'Waiting for your payment'},
+  pending_fulfillment: {l:'Pending fulfillment', c:'#a78bfa', cust:'Paid — waiting for your trade'},
+  out_of_stock:        {l:'Out of stock',        c:'#ff7a45', cust:'Waiting for stock'},
+  for_admin:           {l:'For admin',           c:'#f472b6', cust:'Being reviewed'},
+  for_refund:          {l:'For refund',          c:'#facc15', cust:'Refund in progress'},
+  fulfilled:           {l:'Fulfilled',           c:'#3ddc84', cust:'Delivered'},
+  cancelled:           {l:'Cancelled',           c:'#8a8f98', cust:'Cancelled'}
+};
+const USER_RE = /^[A-Za-z0-9_]{3,20}$/;
+const newRef = () => 'BH-' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('') + Date.now().toString(36).toUpperCase().slice(-2);
+const clean = s => String(s||'').trim();
+
+/* ---------------- demo (localStorage) ---------------- */
+const DK = 'bh-demo-db', SK = 'bh-demo-staff';
+const seed = () => ({orders:[], messages:[], staff:[
+  {id:'s1', email:'admin@bloxhype.test', pw:'demo1234', name:'Admin', role:'admin'},
+  {id:'s2', email:'agent@bloxhype.test', pw:'demo1234', name:'Agent Kai', role:'agent'}]});
+const load = () => { try { return JSON.parse(localStorage.getItem(DK)) || seed(); } catch(e) { return seed(); } };
+const save = d => localStorage.setItem(DK, JSON.stringify(d));
+const pub = s => s && ({id:s.id, email:s.email, name:s.name, role:s.role});
+const match = (o, user, key) => o.username.toLowerCase() === clean(user).toLowerCase() &&
+  (o.ref.toUpperCase() === clean(key).toUpperCase() || o.email.toLowerCase() === clean(key).toLowerCase());
+
+const demo = {
+  async placeOrder(o){
+    if(!USER_RE.test(o.username)) throw new Error('Invalid Roblox username');
+    const d = load(), ref = newRef(), now = new Date().toISOString();
+    d.orders.push({ref, username:o.username, email:o.email, discord:o.discord||'', items:o.items, subtotal:o.subtotal, discount:o.discount, code:o.code||'', total:o.total, status:'new', assigned:null, created_at:now, updated_at:now, unread:true});
+    d.messages.push({id:Date.now(), ref, sender:'system', body:'Order placed. A staff member will reply here soon.', internal:false, created_at:now});
+    save(d); return ref;
+  },
+  async claim(user, key){
+    return load().orders.filter(o => match(o, user, key)).map(({assigned, unread, ...o}) => o)
+      .sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+  async thread(ref, user){
+    const d = load(), o = d.orders.find(o => o.ref === ref && o.username.toLowerCase() === clean(user).toLowerCase());
+    if(!o) throw new Error('Order not found');
+    return d.messages.filter(m => m.ref === ref && !m.internal).map(({staff_id, ...m}) => m);
+  },
+  async customerSend(ref, user, body){
+    body = clean(body).slice(0, 2000); if(!body) return;
+    const d = load(), o = d.orders.find(o => o.ref === ref && o.username.toLowerCase() === clean(user).toLowerCase());
+    if(!o) throw new Error('Order not found');
+    d.messages.push({id:Date.now(), ref, sender:'customer', body, internal:false, created_at:new Date().toISOString()});
+    o.updated_at = new Date().toISOString(); o.unread = true; save(d);
+  },
+  async login(email, pw){
+    const s = load().staff.find(s => s.email.toLowerCase() === clean(email).toLowerCase() && s.pw === pw);
+    if(!s) throw new Error('Wrong email or password');
+    sessionStorage.setItem(SK, s.id); return pub(s);
+  },
+  async logout(){ sessionStorage.removeItem(SK); },
+  async me(){ const id = sessionStorage.getItem(SK); return pub(load().staff.find(s => s.id === id)); },
+  async orders(){ return load().orders.slice().sort((a,b) => b.updated_at.localeCompare(a.updated_at)); },
+  async staffThread(ref){ const d = load(); const o = d.orders.find(o => o.ref === ref); if(o && o.unread){ o.unread = false; save(d); } return d.messages.filter(m => m.ref === ref); },
+  async staffSend(ref, body, internal){
+    const me = await demo.me(); if(!me) throw new Error('Signed out');
+    body = clean(body).slice(0, 4000); if(!body) return;
+    const d = load(), o = d.orders.find(o => o.ref === ref);
+    d.messages.push({id:Date.now(), ref, sender:'staff', staff_id:me.id, staff_name:me.name, body, internal:!!internal, created_at:new Date().toISOString()});
+    o.updated_at = new Date().toISOString(); save(d);
+  },
+  async update(ref, patch){
+    const me = await demo.me(); if(!me) throw new Error('Signed out');
+    const d = load(), o = d.orders.find(o => o.ref === ref);
+    if('status' in patch && patch.status !== o.status){
+      d.messages.push({id:Date.now(), ref, sender:'system', body:`${me.name} moved this to “${STATUS[patch.status].l}”`, internal:true, created_at:new Date().toISOString()});
+      o.status = patch.status;
+    }
+    if('assigned' in patch) o.assigned = patch.assigned;
+    o.updated_at = new Date().toISOString(); save(d);
+  },
+  async team(){ return load().staff.map(pub); },
+  async addStaff(s){
+    const me = await demo.me(); if(!me || me.role !== 'admin') throw new Error('Admins only');
+    const d = load(); if(d.staff.some(x => x.email.toLowerCase() === s.email.toLowerCase())) throw new Error('That email already has an account');
+    d.staff.push({id:'s'+Date.now(), email:s.email, pw:s.pw, name:s.name, role:s.role}); save(d);
+  }
+};
+
+/* ---------------- live (Supabase) ---------------- */
+let sb = null;
+const client = async () => {
+  if(sb) return sb;
+  if(!window.supabase) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'; s.onload = ok; s.onerror = () => no(new Error('Could not load Supabase')); document.head.appendChild(s); });
+  sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey); return sb;
+};
+const q = async p => { const {data, error} = await p; if(error) throw new Error(error.message); return data; };
+const live = {
+  async placeOrder(o){ return q((await client()).rpc('place_order', {p:o})); },
+  async claim(user, key){ return (await q((await client()).rpc('claim_orders', {p_user:user, p_key:key}))) || []; },
+  async thread(ref, user){ return (await q((await client()).rpc('customer_thread', {p_ref:ref, p_user:user}))) || []; },
+  async customerSend(ref, user, body){ return q((await client()).rpc('customer_send', {p_ref:ref, p_user:user, p_body:body})); },
+  async login(email, pw){ const c = await client(); await q(c.auth.signInWithPassword({email, password:pw})); const m = await live.me(); if(!m){ await c.auth.signOut(); throw new Error('This account is not on the staff list'); } return m; },
+  async logout(){ await (await client()).auth.signOut(); },
+  async me(){ const c = await client(); const {data:{user}} = await c.auth.getUser(); if(!user) return null; const r = await q(c.from('staff').select('id,name,role').eq('id', user.id).maybeSingle()); return r && {...r, email:user.email}; },
+  async orders(){ return q((await client()).from('orders').select('*').order('updated_at', {ascending:false}).limit(500)); },
+  async staffThread(ref){ const c = await client(); c.from('orders').update({unread:false}).eq('ref', ref).then(()=>{}); return q(c.from('messages').select('*').eq('ref', ref).order('id')); },
+  async staffSend(ref, body, internal){ return q((await client()).rpc('staff_send', {p_ref:ref, p_body:body, p_internal:!!internal})); },
+  async update(ref, patch){ return q((await client()).rpc('staff_update', {p_ref:ref, p_status:patch.status ?? null, p_assigned:'assigned' in patch ? (patch.assigned || '') : null})); },
+  async team(){ return q((await client()).from('staff').select('id,name,role')); },
+  async addStaff(){ throw new Error('In live mode, add staff in Supabase (see ORDER-SYSTEM-SETUP.md).'); }
+};
+
+window.BH = {LIVE, STATUS, USER_RE, api: LIVE ? live : demo};
+})();

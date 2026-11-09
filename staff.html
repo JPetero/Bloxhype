@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Desk — Bloxhype</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E14'/%3E%3Cpath d='M8 24 22 6l3 3-14 18z' fill='%23FF2D3A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="portal.css">
+<style>
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.login{max-width:400px;margin:60px auto;padding:0 16px;width:100%}
+.desk{flex:1;display:grid;grid-template-columns:210px 340px 1fr;min-height:0}
+.q{border-right:1px solid var(--line);padding:12px 8px;overflow-y:auto}
+.q button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;border-radius:9px;padding:9px 10px;cursor:pointer;color:var(--ink2);font-weight:600;font-size:14px;text-align:left}
+.q button.on{background:var(--paper2);color:var(--ink)}
+.q button i{font-style:normal;font-size:12px;background:var(--paper2);border-radius:999px;padding:1px 8px;color:var(--mut)}
+.q button.on i{background:var(--accent);color:#fff}
+.q hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.q .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px;background:var(--c)}
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.list .s{padding:10px;border-bottom:1px solid var(--line)}
+.rows{overflow-y:auto;flex:1}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;cursor:pointer}
+.row.on{background:var(--paper)}
+.row .t{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.row b{font-family:monospace}
+.row .new{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-left:6px}
+.row small{color:var(--mut);font-size:12.5px}
+.det{display:grid;grid-template-columns:1fr 280px;min-height:0}
+.det .chat{border-right:1px solid var(--line)}
+.side{padding:16px;overflow-y:auto;font-size:14px}
+.side h4{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.side h4:first-child{margin-top:0}
+.sts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sts button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 6px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.sts button.on{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.kv span{color:var(--mut)}
+.kv b{font-weight:600;word-break:break-all}
+.empty{display:grid;place-items:center;color:var(--mut);height:100%;padding:20px;text-align:center}
+.ihd{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.int-t{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);white-space:nowrap;cursor:pointer}
+.int-t input{width:auto}
+.send.int textarea{border-color:#7a5c1e;background:#1a150a}
+.back{display:none}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:440px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.team li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+@media(max-width:1100px){.desk{grid-template-columns:180px 300px 1fr}.det{grid-template-columns:1fr}.det .side{border-top:1px solid var(--line);max-height:40vh}.det{grid-template-rows:1fr auto}}
+@media(max-width:760px){
+ .desk{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .q{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ .q button{width:auto;white-space:nowrap;gap:8px}.q hr{display:none}
+ .desk.open .q,.desk.open .list{display:none}
+ .desk:not(.open) .dv{display:none}
+ .back{display:inline-flex}
+}
+</style>
+<script src="config.js"></script><script src="db.js"></script>
+</head><body>
+<header class="top"><a class="logo" href="index.html">Blox<b>hype</b></a><span class="tag">Staff desk</span><span class="sp"></span><span id="who" class="mut" style="font-size:14px"></span></header>
+<div class="demo" id="demo" hidden>Demo mode: data lives only in this browser. Demo staff accounts are listed in ORDER-SYSTEM-SETUP.md.</div>
+<div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+<dialog id="teamD"></dialog>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {api,STATUS,LIVE}=BH;if(!LIVE)$('#demo').hidden=false;
+const usd=n=>'$'+Number(n||0).toFixed(2),when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const OPEN=['new','pending_payment','pending_fulfillment','out_of_stock','for_admin','for_refund'];
+let me=null,team=[],orders=[],Q='open',sel=null,find='',poll,lastSig='';
+
+function loginView(msg){
+  $('#who').innerHTML='';
+  $('#app').innerHTML=`<div class="login"><h1>Staff <em>sign in</em></h1><p class="mut">For Bloxhype staff only.</p>
+  <form class="card" id="lf"><label class="fl"><span>Email</span><input name="e" type="email" required autocomplete="username"></label>
+  <label class="fl"><span>Password</span><input name="p" type="password" required autocomplete="current-password"></label>
+  <p class="err" id="le">${esc(msg||'')}</p><button class="btn" style="width:100%">Sign in</button></form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+    try{me=await api.login(e.target.e.value,e.target.p.value);start()}catch(x){$('#le').textContent=x.message;b.disabled=false}};
+}
+async function start(){
+  $('#who').innerHTML=`${esc(me.name)} · ${me.role==='admin'?'Admin':'Agent'} &nbsp;${me.role==='admin'?'<button class="btn g" id="tm" style="padding:6px 12px">Team</button> ':''}<button class="btn g" id="lo" style="padding:6px 12px">Sign out</button>`;
+  $('#lo').onclick=async()=>{await api.logout();clearInterval(poll);me=null;loginView()};
+  if($('#tm'))$('#tm').onclick=teamView;
+  $('#app').innerHTML=`<div class="desk" id="desk"><nav class="q" id="q"></nav><section class="list"><div class="s"><input id="find" placeholder="Search order, username, email…" aria-label="Search orders"></div><div class="rows" id="rows"></div></section><section class="dv" id="dv"><div class="empty">Pick an order to see the chat.</div></section></div>`;
+  $('#find').oninput=e=>{find=e.target.value.toLowerCase();drawList()};
+  team=await api.team().catch(()=>[]);
+  await refresh(true);clearInterval(poll);poll=setInterval(()=>refresh(false),5000);
+}
+async function refresh(force){
+  try{orders=await api.orders()}catch(e){if(/sign|jwt|auth/i.test(e.message)){clearInterval(poll);return loginView('Your session ended. Sign in again.')}return}
+  const sig=orders.map(o=>o.ref+o.updated_at+o.status+o.unread+o.assigned).join();
+  if(!force&&sig===lastSig){if(sel)drawChat(false);return}lastSig=sig;
+  drawQ();drawList();if(sel){sel=orders.find(o=>o.ref===sel.ref)||null;if(sel)drawSide(),drawChat(false)}
+}
+const inQ=(o,q)=>q==='open'?OPEN.includes(o.status):q==='mine'?o.assigned===me.id&&OPEN.includes(o.status):q==='unassigned'?!o.assigned&&OPEN.includes(o.status):q==='all'?true:o.status===q;
+function drawQ(){
+  const B=(k,l,c)=>`<button data-q="${k}" class="${Q===k?'on':''}"><span>${c?`<span class="dot" style="--c:${c}"></span>`:''}${l}</span><i>${orders.filter(o=>inQ(o,k)).length}</i></button>`;
+  $('#q').innerHTML=B('open','All open')+B('mine','Assigned to me')+B('unassigned','Unassigned')+'<hr>'+Object.entries(STATUS).map(([k,s])=>B(k,s.l,s.c)).join('')+'<hr>'+B('all','Everything');
+  $$('#q [data-q]').forEach(b=>b.onclick=()=>{Q=b.dataset.q;drawQ();drawList()});
+}
+function drawList(){
+  const L=orders.filter(o=>inQ(o,Q)&&(!find||[o.ref,o.username,o.email,o.discord].join(' ').toLowerCase().includes(find)));
+  $('#rows').innerHTML=L.length?L.map(o=>{const s=STATUS[o.status];const a=team.find(t=>t.id===o.assigned);return `<button class="row${sel&&sel.ref===o.ref?' on':''}" data-r="${o.ref}"><div class="t"><span><b>${o.ref}</b>${o.unread?'<span class="new" title="New customer message"></span>':''}</span><span class="pill" style="--c:${s.c}">${s.l}</span></div><small>${esc(o.username)} · ${usd(o.total)} · ${(o.items||[]).length} item${(o.items||[]).length>1?'s':''}</small><br><small>${when(o.updated_at)}${a?' · '+esc(a.name):''}</small></button>`}).join(''):`<div class="empty">No orders here.</div>`;
+  $$('#rows [data-r]').forEach(b=>b.onclick=()=>openOrder(b.dataset.r));
+}
+function openOrder(ref){
+  sel=orders.find(o=>o.ref===ref);$('#desk').classList.add('open');
+  $('#dv').innerHTML=`<div class="det" style="height:100%"><div class="chat"><div class="ihd"><span><button class="btn g back" id="bk" style="padding:5px 10px;margin-right:8px">←</button><b style="font-family:monospace">${sel.ref}</b> · ${esc(sel.username)}</span></div><div class="msgs" id="msgs"></div>
+  <form class="send" id="sf"><textarea name="b" placeholder="Reply to the customer…" aria-label="Message"></textarea><div style="display:flex;flex-direction:column;gap:6px"><label class="int-t"><input type="checkbox" id="int"> Staff note</label><button class="btn">Send</button></div></form></div><aside class="side" id="side"></aside></div>`;
+  $('#bk').onclick=()=>{$('#desk').classList.remove('open')};
+  const ta=$('#sf textarea'),it=$('#int');
+  it.onchange=()=>{$('#sf').classList.toggle('int',it.checked);ta.placeholder=it.checked?'Private note — only staff can see this':'Reply to the customer…'};
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
+  $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';try{await api.staffSend(sel.ref,b,it.checked)}catch(x){alert(x.message)}refresh(true);drawChat(true)};
+  drawSide();drawChat(true);drawList();
+}
+function drawSide(){
+  const o=sel;
+  $('#side').innerHTML=`<h4>Move to</h4><div class="sts">${Object.entries(STATUS).map(([k,s])=>`<button data-s="${k}" class="${o.status===k?'on':''}" style="--c:${s.c}">${s.l}</button>`).join('')}</div>
+  <h4>Assigned to</h4><select id="as"><option value="">Nobody</option>${team.map(t=>`<option value="${t.id}"${o.assigned===t.id?' selected':''}>${esc(t.name)}${t.id===me.id?' (me)':''}</option>`).join('')}</select>
+  <h4>Customer</h4><div class="kv"><span>Roblox</span><b>${esc(o.username)}</b><span>Email</span><b>${esc(o.email)}</b>${o.discord?`<span>Discord</span><b>${esc(o.discord)}</b>`:''}<span>Placed</span><b>${when(o.created_at)}</b></div>
+  <h4>Items</h4><ul class="items" style="margin:0">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
+  ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
+  <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>
+  <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>`;
+  $$('#side [data-s]').forEach(b=>b.onclick=async()=>{try{await api.update(sel.ref,{status:b.dataset.s})}catch(x){alert(x.message)}await refresh(true);drawChat(true)});
+  $('#as').onchange=async e=>{try{await api.update(sel.ref,{assigned:e.target.value})}catch(x){alert(x.message)}refresh(true)};
+}
+let lastC='';
+async function drawChat(force){
+  if(!sel||!$('#msgs'))return;let ms;try{ms=await api.staffThread(sel.ref)}catch(e){return}
+  const sig=ms.length+'|'+sel.ref;if(!force&&sig===lastC)return;lastC=sig;
+  const box=$('#msgs');
+  box.innerHTML=ms.map(m=>m.sender==='system'?`<div class="m sys">${m.internal?'🔒 ':''}${esc(m.body)} · ${when(m.created_at)}</div>`:`<div class="m${m.sender==='staff'?' me':''}${m.internal?' int':''}"><small>${m.sender==='customer'?esc(sel.username)+' (customer)':esc(m.staff_name)+(m.internal?' · staff note':'')} · ${when(m.created_at)}</small>${esc(m.body)}</div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+async function teamView(){
+  team=await api.team().catch(()=>team);const d=$('#teamD');
+  d.innerHTML=`<h2 style="margin:0 0 10px;font:800 28px var(--serif);text-transform:uppercase">Team</h2><ul class="team" style="list-style:none;padding:0;margin:0 0 14px">${team.map(t=>`<li><span>${esc(t.name)}</span><span class="mut">${t.role==='admin'?'Admin':'Agent'}</span></li>`).join('')}</ul>
+  ${LIVE?`<p class="mut" style="font-size:13px">To add staff: in Supabase go to Authentication → Users → Add user, then add a row for them in the <b>staff</b> table (see ORDER-SYSTEM-SETUP.md).</p>`:
+  `<form id="af"><label class="fl"><span>Name</span><input name="n" required></label><label class="fl"><span>Email</span><input name="e" type="email" required></label><label class="fl"><span>Password</span><input name="p" type="password" minlength="8" required autocomplete="new-password"></label><label class="fl"><span>Role</span><select name="r"><option value="agent">Agent</option><option value="admin">Admin</option></select></label><p class="err" id="ae"></p><button class="btn">Add staff member</button></form>`}
+  <button class="btn g" style="margin-top:10px" onclick="this.closest('dialog').close()">Close</button>`;
+  const f=$('#af');if(f)f.onsubmit=async e=>{e.preventDefault();try{await api.addStaff({name:f.n.value.trim(),email:f.e.value.trim(),pw:f.p.value,role:f.r.value});teamView();drawSide&&sel&&drawSide()}catch(x){$('#ae').textContent=x.message}};
+  if(!d.open)d.showModal();
+}
+(async()=>{try{me=await api.me()}catch(e){}me?start():loginView()})();
+</script>
+</body></html>

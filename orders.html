@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Order — Bloxhype</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0E14'/%3E%3Cpath d='M8 24 22 6l3 3-14 18z' fill='%23FF2D3A'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="portal.css">
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:36px 16px 60px}
+.claim{max-width:440px;margin:30px auto}
+.lay{display:grid;grid-template-columns:320px 1fr;gap:18px;margin-top:22px}
+.ol{display:flex;flex-direction:column;gap:8px}
+.oi{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.oi.on{border-color:var(--accent)}
+.oi b{display:block;font-family:monospace;font-size:15px}
+.oi .mut{font-size:13px}
+.det .chat{height:440px;border:1px solid var(--line);border-radius:14px;margin-top:16px;background:var(--bg)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){.lay{grid-template-columns:1fr}h1{font-size:36px}.det .chat{height:60vh}}
+</style>
+<script src="config.js"></script><script src="db.js"></script>
+</head><body>
+<header class="top"><a class="logo" href="index.html">Blox<b>hype</b></a><span class="sp"></span><a class="tag" href="index.html#/shop" style="text-decoration:none">Back to shop</a></header>
+<div class="demo" id="demo" hidden>Demo mode: orders are only saved in this browser until the live database is connected.</div>
+<main class="wrap" id="app"></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {api,STATUS,USER_RE,LIVE}=BH;if(!LIVE)$('#demo').hidden=false;
+const usd=n=>'$'+Number(n||0).toFixed(2),when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let S={user:'',key:'',orders:[],sel:null},poll;
+
+function claimView(msg){
+  $('#app').innerHTML=`<div class="claim"><h1>Find my <em>order</em></h1>
+  <p class="mut">Enter the Roblox username you ordered with, plus your order number or email. You can then chat with our staff about your order.</p>
+  <form class="card" id="cf" novalidate>
+    <label class="fl"><span>Roblox username</span><input name="user" required autocomplete="off" placeholder="e.g. Builderman" value="${esc(S.user)}"></label>
+    <label class="fl"><span>Order number or email</span><input name="key" required autocomplete="off" placeholder="BH-XXXXXXXX or you@example.com" value="${esc(S.key)}"></label>
+    <p class="err" id="ce">${esc(msg||'')}</p>
+    <button class="btn" style="width:100%">Open my order</button>
+  </form></div>`;
+  $('#cf').onsubmit=async e=>{e.preventDefault();const f=e.target,u=f.user.value.trim(),k=f.key.value.trim();
+    if(!USER_RE.test(u))return $('#ce').textContent='Enter your Roblox username (3–20 letters, numbers or underscores).';
+    if(!k)return $('#ce').textContent='Enter your order number or the email you used.';
+    S.user=u;S.key=k;await claim()};
+}
+async function claim(){
+  try{S.orders=await api.claim(S.user,S.key)}catch(e){return claimView(e.message)}
+  if(!S.orders.length)return claimView('No order matches that username and order number or email. Check the spelling and try again.');
+  try{sessionStorage.setItem('bh-claim',JSON.stringify({user:S.user,key:S.key}))}catch(e){}
+  S.sel=S.orders.find(o=>o.ref.toUpperCase()===S.key.toUpperCase())||S.orders[0];view();
+}
+function view(){
+  const o=S.sel,st=STATUS[o.status]||STATUS.new;
+  $('#app').innerHTML=`<div class="hd"><h1>My <em>orders</em></h1><button class="btn g" id="out">Not ${esc(S.user)}? Switch</button></div>
+  <div class="lay"><div class="ol">${S.orders.map(x=>{const s=STATUS[x.status]||STATUS.new;return `<button class="oi${x.ref===o.ref?' on':''}" data-r="${x.ref}"><b>${x.ref}</b><span class="mut">${when(x.created_at)} · ${usd(x.total)}</span><br><span class="pill" style="--c:${s.c}">${esc(s.cust)}</span></button>`}).join('')}</div>
+  <section class="card det"><div class="hd"><div><b style="font-family:monospace;font-size:18px">${o.ref}</b><div class="mut" style="font-size:13px">Placed ${when(o.created_at)} for ${esc(o.username)}</div></div><span class="pill" style="--c:${st.c}">${esc(st.cust)}</span></div>
+  <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
+  ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
+  <div class="tot"><span>Total</span><span>${usd(o.total)} USD</span></div>
+  <div class="chat"><div class="msgs" id="msgs"></div>
+  <form class="send" id="sf"><textarea name="b" placeholder="Message our staff about this order…" maxlength="2000" aria-label="Message"></textarea><button class="btn">Send</button></form></div>
+  <p class="mut" style="font-size:12px;margin:10px 0 0">Staff will never ask for your Roblox password. Keep this page's link private.</p></section></div>`;
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.sel=S.orders.find(x=>x.ref===b.dataset.r);view()});
+  $('#out').onclick=()=>{sessionStorage.removeItem('bh-claim');S={user:'',key:'',orders:[],sel:null};clearInterval(poll);claimView()};
+  const ta=$('#sf textarea');
+  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
+  $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';try{await api.customerSend(o.ref,S.user,b)}catch(x){alert(x.message)}draw(true)};
+  draw(true);clearInterval(poll);poll=setInterval(()=>draw(false),5000);
+}
+let lastN=-1;
+async function draw(force){
+  let ms;try{ms=await api.thread(S.sel.ref,S.user)}catch(e){return}
+  if(!force&&ms.length===lastN)return;lastN=ms.length;
+  const box=$('#msgs');if(!box)return;
+  box.innerHTML=ms.map(m=>m.sender==='system'?`<div class="m sys">${esc(m.body)}</div>`:`<div class="m${m.sender==='customer'?' me':''}"><small>${m.sender==='customer'?'You':esc(m.staff_name||'Bloxhype staff')+' · Staff'} · ${when(m.created_at)}</small>${esc(m.body)}</div>`).join('');
+  box.scrollTop=box.scrollHeight;
+  try{const fresh=await api.claim(S.user,S.key);const n=fresh.find(x=>x.ref===S.sel.ref);if(n&&n.status!==S.sel.status){S.orders=fresh;S.sel=n;view()}}catch(e){}
+}
+(function(){const p=new URLSearchParams(location.search);let c={};try{c=JSON.parse(sessionStorage.getItem('bh-claim')||'{}')}catch(e){}
+  S.user=p.get('user')||c.user||'';S.key=p.get('ref')||c.key||'';
+  if(S.user&&S.key)claim();else claimView()})();
+</script>
+</body></html>
