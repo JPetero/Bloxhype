@@ -160,8 +160,8 @@ function loginView(msg){
 }
 async function start(){
   header();
-  $('#app').innerHTML=`<div class="desk" id="desk"><nav class="q" id="q"></nav><section class="list"><div class="s"><div class="kpi" id="kpi"></div><input id="find" placeholder="Search order, username, email…  ( / )" aria-label="Search orders"></div><div class="rows" id="rows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></section><section class="dv" id="dv"><div class="empty"><div>${I.chat}<br>Pick an order to open its chat.<br><small>Tip: press <kbd>?</kbd> for keyboard shortcuts.</small></div></div></section></div>`;
-  $('#find').oninput=e=>{find=e.target.value.toLowerCase();drawList()};
+  $('#app').innerHTML=`<div class="desk" id="desk"><nav class="q" id="q"></nav><section class="list"><div class="s"><div class="kpi" id="kpi"></div><div style="display:flex;gap:6px"><input id="find" placeholder="Search order, username, email…  ( / )" aria-label="Search orders"><button class="btn" id="newO" title="Create an order for a customer" style="padding:0 14px;white-space:nowrap">+ Order</button></div></div><div class="rows" id="rows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></section><section class="dv" id="dv"><div class="empty"><div>${I.chat}<br>Pick an order to open its chat.<br><small>Tip: press <kbd>?</kbd> for keyboard shortcuts.</small></div></div></section></div>`;
+  $('#find').oninput=e=>{find=e.target.value.toLowerCase();drawList()};$('#newO').onclick=newOrder;
   team=await api.team().catch(()=>[]);
   if('Notification' in window&&Notification.permission==='default')N.toast('Get alerts when this tab is hidden','Click here to allow desktop notifications.',getComputedStyle(document.documentElement).getPropertyValue('--lav'),()=>N.askDesktop());
   await refresh(true);clearInterval(poll);poll=setInterval(()=>refresh(false),4000);
@@ -236,11 +236,42 @@ function drawSide(){
   <h4>Items</h4><ul class="items" style="margin:0">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>
-  <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>`;
+  <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>
+  ${LIVE?`<h4>Shopify</h4>${shopifyBox(o)}`:''}`;
+  if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};
   $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
   const assign=async v=>{try{await api.update(sel.ref,{assigned:v});N.sound('status')}catch(x){alert(x.message)}refresh(true)};
   $('#as').onchange=e=>assign(e.target.value);if($('#take'))$('#take').onclick=()=>assign(me.id);
   $$('#side [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp)}catch(e){}N.toast('Copied',b.dataset.cp)});
+}
+function shopifyBox(o){
+  const store=(window.BH_CONFIG||{}).shopifyStore,num=(o.shopify_id||'').split('/').pop();
+  if(o.shopify_id&&o.shopify_id.startsWith('gid://'))return `<div class="kv"><span>Order</span><b>${store?`<a href="https://admin.shopify.com/store/${encodeURIComponent(store)}/orders/${num}" target="_blank" rel="noopener">${esc(o.shopify_name||num)} ↗</a>`:esc(o.shopify_name||num)}</b><span>Tag</span><b>${esc(STATUS[o.status].l)}</b></div>${o.shopify_error?`<p class="err">Last update failed: ${esc(o.shopify_error)}</p><button class="btn g" id="shR" style="padding:6px 12px">Retry</button>`:''}`;
+  if(o.shopify_id==='error'||o.shopify_error)return `<p class="err">Not in Shopify yet: ${esc(o.shopify_error||'unknown error')}</p><button class="btn g" id="shR" style="padding:6px 12px">Retry</button>`;
+  return `<p class="mut" style="font-size:13px;margin:0">Sending to Shopify…</p>`;
+}
+function newOrder(){
+  const d=$('#dlg');
+  const line=()=>`<div class="nl" style="display:grid;grid-template-columns:1fr 60px 90px 34px;gap:6px;margin-bottom:6px"><input placeholder="Item name" required><input type="number" min="1" value="1" required aria-label="Quantity"><input type="number" min="0" step="0.01" placeholder="Price $" required aria-label="Price in USD"><button type="button" class="ib" aria-label="Remove line">×</button></div>`;
+  d.innerHTML=`<h2 style="margin:0 0 6px;font:800 28px var(--serif);text-transform:uppercase">New order</h2><p class="mut" style="margin:0 0 6px;font-size:13px">For orders taken on Discord, TikTok and so on. It goes into the desk${LIVE?' and Shopify':''} like any other order.</p>
+  <form id="nf"><label class="fl"><span>Roblox username</span><input name="u" required pattern="[A-Za-z0-9_]{3,20}"></label>
+  <label class="fl"><span>Customer email</span><input name="e" type="email" required></label>
+  <label class="fl"><span>Discord (optional)</span><input name="dc" maxlength="40"></label>
+  <span class="mut" style="font-size:13px;font-weight:600">Items</span><div id="nls" style="margin-top:5px">${line()}</div>
+  <button type="button" class="btn g" id="nlA" style="padding:6px 12px">+ Add item</button>
+  <div class="tot"><span>Total</span><span id="nT">$0.00</span></div>
+  <p class="err" id="nE"></p><div style="display:flex;gap:8px"><button class="btn" id="nGo">Create order</button><button type="button" class="btn g" onclick="this.closest('dialog').close()">Cancel</button></div></form>`;
+  const tot=()=>{let t=0;$$('#nls .nl').forEach(r=>{const i=r.querySelectorAll('input');t+=(+i[1].value||0)*(+i[2].value||0)});$('#nT').textContent=usd(t);return t};
+  const wire=()=>$$('#nls .nl').forEach(r=>{r.querySelector('.ib').onclick=()=>{if($$('#nls .nl').length>1){r.parentNode.removeChild(r);tot()}};r.oninput=tot});
+  wire();$('#nlA').onclick=()=>{$('#nls').insertAdjacentHTML('beforeend',line());wire()};
+  $('#nf').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('#nGo');
+    const items=$$('#nls .nl').map(r=>{const i=r.querySelectorAll('input');return{n:i[0].value.trim(),qty:Math.max(1,+i[1].value|0),price:+(+i[2].value).toFixed(2)}});
+    const t=+tot().toFixed(2);b.disabled=true;
+    try{const ref=await api.placeOrder({username:f.u.value.trim(),email:f.e.value.trim(),discord:f.dc.value.trim(),items,subtotal:t,discount:0,code:'',total:t});
+      await api.staffSend(ref,'Order created by '+me.name+' in the staff desk.',true).catch(()=>{});
+      d.close();N.sound('order');N.toast('Order created',ref);if(prev)prev.set(ref,{});await refresh(true);openOrder(ref)}
+    catch(x){N.sound('error');$('#nE').textContent=x.message;b.disabled=false}};
+  d.showModal();$('#nf').u.focus();
 }
 let lastC='';
 async function drawChat(force){

@@ -79,6 +79,7 @@ const demo = {
     o.updated_at = new Date().toISOString(); save(d);
   },
   async team(){ return load().staff.map(pub); },
+  async shopifyRetry(){ throw new Error('Shopify sync only works once the live database is connected.'); },
   async addStaff(s){
     const me = await demo.me(); if(!me || me.role !== 'admin') throw new Error('Admins only');
     const d = load(); if(d.staff.some(x => x.email.toLowerCase() === s.email.toLowerCase())) throw new Error('That email already has an account');
@@ -107,6 +108,7 @@ const live = {
   async staffSend(ref, body, internal){ return q((await client()).rpc('staff_send', {p_ref:ref, p_body:body, p_internal:!!internal})); },
   async update(ref, patch){ return q((await client()).rpc('staff_update', {p_ref:ref, p_status:patch.status ?? null, p_assigned:'assigned' in patch ? (patch.assigned || '') : null})); },
   async team(){ return q((await client()).from('staff').select('id,name,role')); },
+  async shopifyRetry(ref){ return q((await client()).rpc('staff_shopify_retry', {p_ref:ref})); },
   async addStaff(){ throw new Error('In live mode, add staff in Supabase (see ORDER-SYSTEM-SETUP.md).'); }
 };
 

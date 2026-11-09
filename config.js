@@ -4,5 +4,7 @@
    See ORDER-SYSTEM-SETUP.md. */
 window.BH_CONFIG = {
   supabaseUrl: 'https://dlsqhkenhbzkttfkxbcp.supabase.co',
+  // Shopify store handle: the part after /store/ in your Shopify admin address, e.g. 'bloxhype'
+  shopifyStore: '',
   supabaseKey: 'sb_publishable_avm6jEw-NFZsgMuu2dYd1A_MjeH-zaq'
 };
