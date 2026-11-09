@@ -54,10 +54,26 @@ const db = (path: string, init: RequestInit = {}) => fetch(`${SB}/rest/v1/${path
 const getOrder = async (ref: string) => (await db(`orders?ref=eq.${encodeURIComponent(ref)}&select=*`))[0];
 const patch = (ref: string, body: unknown, extra = "") => db(`orders?ref=eq.${encodeURIComponent(ref)}${extra}`, { method: "PATCH", body: JSON.stringify(body) });
 
+let shopCur = "";
+async function shopCurrency() {
+  if (!shopCur) shopCur = (await gql(`{ shop { currencyCode } }`, {}))?.shop?.currencyCode || "USD";
+  return shopCur;
+}
+async function usdTo(cur: string) {
+  if (cur === "USD") return 1;
+  const j = await fetch("https://open.er-api.com/v6/latest/USD").then(r => r.json()).catch(() => ({}));
+  const x = j?.rates?.[cur]; if (!x) throw new Error("No exchange rate for " + cur);
+  return x;
+}
 async function create(o: any) {
-  const money = (n: number) => ({ shopMoney: { amount: Number(n || 0).toFixed(2), currencyCode: "USD" } });
+  const sc = await shopCurrency(), k = await usdTo(sc);
+  const money = (n: number) => ({ shopMoney: { amount: (Number(n || 0) * k).toFixed(2), currencyCode: sc }, presentmentMoney: { amount: Number(n || 0).toFixed(2), currencyCode: "USD" } });
+  const found = await gql(`query($q: String!) { customers(first: 1, query: $q) { nodes { id } } }`, { q: `email:${o.email}` }).catch(() => null);
+  const cid = found?.customers?.nodes?.[0]?.id;
   const order: any = {
-    email: o.email,
+    currency: sc,
+    presentmentCurrency: "USD",
+    customer: cid ? { toAssociate: { id: cid } } : { toUpsert: { email: o.email } },
     note: `Bloxhype order ${o.ref}\nRoblox username: ${o.username}` + (o.discord ? `\nDiscord: ${o.discord}` : ""),
     tags: ["Bloxhype", LABEL[o.status] || "New", `Roblox: ${o.username}`],
     financialStatus: "PENDING",
