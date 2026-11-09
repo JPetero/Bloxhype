@@ -79,6 +79,13 @@ const demo = {
     o.updated_at = new Date().toISOString(); save(d);
   },
   async team(){ return load().staff.map(pub); },
+  async catalog(){ try { return JSON.parse(localStorage.getItem('bh-demo-cat')) || []; } catch(e) { return []; } },
+  async saveCatalog(rows){
+    const me = await demo.me(); if(!me || me.role !== 'admin') throw new Error('Admins only');
+    const m = new Map((await demo.catalog()).map(r => [r.id, r]));
+    rows.forEach(r => m.set(r.id, {...r, updated_by: me.name}));
+    localStorage.setItem('bh-demo-cat', JSON.stringify([...m.values()]));
+  },
   async shopifyRetry(){ throw new Error('Shopify sync only works once the live database is connected.'); },
   async addStaff(s){
     const me = await demo.me(); if(!me || me.role !== 'admin') throw new Error('Admins only');
@@ -108,6 +115,12 @@ const live = {
   async staffSend(ref, body, internal){ return q((await client()).rpc('staff_send', {p_ref:ref, p_body:body, p_internal:!!internal})); },
   async update(ref, patch){ return q((await client()).rpc('staff_update', {p_ref:ref, p_status:patch.status ?? null, p_assigned:'assigned' in patch ? (patch.assigned || '') : null})); },
   async team(){ return q((await client()).from('staff').select('id,name,role')); },
+  async catalog(){
+    // plain fetch so the shop doesn't need to load the Supabase library just to read prices
+    const r = await fetch(`${C.supabaseUrl}/rest/v1/catalog?select=id,price,was,stock,hidden`, {headers:{apikey:C.supabaseKey}});
+    if(!r.ok) throw new Error('Could not load catalog'); return r.json();
+  },
+  async saveCatalog(rows){ const me = await live.me(); return q((await client()).from('catalog').upsert(rows.map(r => ({...r, updated_at:new Date().toISOString(), updated_by:me && me.name})))); },
   async shopifyRetry(ref){ return q((await client()).rpc('staff_shopify_retry', {p_ref:ref})); },
   async addStaff(){ throw new Error('In live mode, add staff in Supabase (see ORDER-SYSTEM-SETUP.md).'); }
 };

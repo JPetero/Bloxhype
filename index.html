@@ -319,6 +319,13 @@ img.gi{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:
 .doc-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
 .doc-nav a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink2);text-decoration:none;transition:.2s}
 .doc-nav a:hover{border-color:var(--lav);color:var(--ink)}
+.pc.out .pimg{filter:grayscale(.75) brightness(.8)}
+.bdg.so{background:#3a3640;color:#F7F1E3}
+.bdg.lo{background:var(--lav);color:#120F1C}
+#addMain:disabled,.sbuy .btn:disabled{background:var(--line);color:var(--mut);cursor:not-allowed}
+.trk{font:600 13px var(--sans);color:var(--ink2);text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:999px;margin-right:6px;white-space:nowrap;transition:.2s}
+.trk:hover{border-color:var(--lav);color:var(--ink)}
+@media(max-width:980px){.trk{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pmeta .dl{margin-left:auto;font-size:11px;color:var(--ok,#3ddc84);font-weight:600;white-space:nowrap}
 .pmeta .rr{display:flex;align-items:center;gap:6px;width:100%}
@@ -698,7 +705,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 </nav>
 <button class="ib burger" id="burger" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
 <a class="logo" href="#/" aria-label="Bloxhype home">Bloxhype<i></i></a>
-<div class="hact"><label class="cur" title="Prices shown in your currency (approximate). Checkout is in USD."><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
+<div class="hact"><a class="trk" href="orders.html">Track order</a><label class="cur" title="Prices shown in your currency (approximate). Checkout is in USD."><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
 <button class="ib" id="sOpen" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
 <a class="ib" href="#/saved" id="favBtn" aria-label="Saved items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><span class="favc" id="favc">0</span></a>
 <button class="ib" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="bagc" id="bagc">0</span></button>
@@ -867,11 +874,11 @@ const save=()=>{try{localStorage.setItem('bh-cart2',JSON.stringify(cart));code?l
 /* ---------- product card ---------- */
 function card(p,i=0,vt=true){
 const sale=p.was?Math.round((1-p.p/p.was)*100):0;
-return `<a class="pc ${p.r}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
+return `<a class="pc ${p.r}${p.out?' out':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
 <div class="pimg" style="--pbg:${bgOf(p)}"><div class="vt"${vt?` style="view-transition-name:p${p.id}"`:''}><div class="a1">${pic(p)}</div>${p.svg?`<div class="a2">${pic(p,1)}</div>`:''}</div><span class="glow"></span>
 <button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}">${HEART}</button>
-<div class="badges">${p.t?`<span class="bdg">${p.t}</span>`:''}${sale?`<span class="bdg sale">−${sale}%</span>`:''}</div>
-<button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button></div>
+<div class="badges">${p.out?'<span class="bdg so">Sold out</span>':p.low?'<span class="bdg lo">Almost gone</span>':''}${p.t&&!p.out?`<span class="bdg">${p.t}</span>`:''}${sale&&!p.out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
+${p.out?'':`<button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button>`}</div>
 <div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.n)}</h3><span class="pp">${p.was?`<s>${money(p.was)}</s>`:''}${money(p.p)}</span><span class="rr">${dot(p.r)}<span>${R[p.r]}</span><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
 
 
@@ -1104,7 +1111,7 @@ $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crum
 <div class="rr">${dot(p.r)}<span class="rtx ${p.r}">${R[p.r]} rarity</span></div>
 <div class="price">${money(p.p)}${p.was?`<s>${money(p.was)}</s><em>Save ${sale}%</em>`:''}</div>
 <p class="hint">Save more with codes from our <a href="#/" data-goto="deals" style="color:var(--accent);text-decoration:underline">TikTok and YouTube videos</a></p>
-<div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div><button class="btn" id="addMain">Add to bag — ${money(p.p)}</button></div><button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
+<div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Sold out</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div><button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
 <div class="assure">
 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b style="color:var(--ink)">No password, ever.</b><br>Username only.</span></div>
 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b style="color:var(--ink)">Traded in minutes.</b><br>By a real person.</span></div>
@@ -1125,7 +1132,7 @@ $$('[data-qd]').forEach(b=>b.onclick=()=>{qty=Math.max(1,Math.min(9,qty+ +b.data
 $('#addMain').onclick=()=>{add(p.id,qty)};
 $('#shareBtn').onclick=async()=>{const u=location.href;try{if(navigator.share){await navigator.share({title:p.n+' — Bloxhype',url:u});return}await navigator.clipboard.writeText(u);toast('<span>Link copied</span>')}catch(e){}};
 recent=[p.id,...recent.filter(x=>x!==p.id)].slice(0,8);saveFavs();
-$('#app').insertAdjacentHTML('beforeend',`<div class="sbuy" id="sbuy"><div class="th" style="--pbg:${bgOf(p)}">${pic(p)}</div><div><b>${esc(p.n)}</b><small>${money(p.p)}</small></div><button class="btn" data-add="${p.id}">Add to bag</button></div>`);
+$('#app').insertAdjacentHTML('beforeend',`<div class="sbuy" id="sbuy"><div class="th" style="--pbg:${bgOf(p)}">${pic(p)}</div><div><b>${esc(p.n)}</b><small>${money(p.p)}</small></div>${p.out?'<button class="btn" disabled>Sold out</button>':`<button class="btn" data-add="${p.id}">Add to bag</button>`}</div>`);
 sbuyCheck();
 $('.info h1').insertAdjacentHTML('afterend',`<button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}" style="position:static;margin-top:14px;background:var(--paper);border:1px solid var(--line)">${HEART}</button>`)}
 
@@ -1206,7 +1213,7 @@ const m=$('#dcmsg');
 if(code){const c=CODES[code];if(c.min&&sub<c.min){m.className='bad';m.textContent=`${code} applies to orders over ${money(c.min)}. Add ${money(c.min-sub)} more.`}else{m.className='ok';m.textContent=`${c.label}, applied.`}}else if(m.className==='ok'){m.textContent=''}
 $('#tot').textContent=money(sub-d);
 save()}
-function add(id,q=1){cart[id]=Math.min(9,(cart[id]||0)+q);drawBag();const b=$('#bagc');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const p=byId(id);toast(`<span class="tth" style="--pbg:${bgOf(p)}">${pic(p)}</span><span><b>${esc(p.n)}</b><br><span style="opacity:.7">Added to your bag</span></span><button data-openbag>View bag</button>`)}
+function add(id,q=1){if(byId(id)&&byId(id).out){toast('<span>Sorry, that item is sold out right now.</span>');return}cart[id]=Math.min(9,(cart[id]||0)+q);drawBag();const b=$('#bagc');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const p=byId(id);toast(`<span class="tth" style="--pbg:${bgOf(p)}">${pic(p)}</span><span><b>${esc(p.n)}</b><br><span style="opacity:.7">Added to your bag</span></span><button data-openbag>View bag</button>`)}
 function change(id,d){cart[id]=Math.min(9,(cart[id]||0)+d);if(cart[id]<=0)delete cart[id];drawBag()}
 function apply(raw){const c=raw.trim().toUpperCase(),m=$('#dcmsg');if(!c){m.className='bad';m.textContent='Enter a code.';return false}if(!CODES[c]){m.className='bad';m.textContent=`“${c}” isn’t a valid code.`;return false}code=c;m.className='ok';drawBag();return true}
 
@@ -1279,6 +1286,12 @@ function reveal(){$$('.rv:not(.in)').forEach(el=>still?el.classList.add('in'):io
 document.addEventListener('pointermove',e=>{const pi=e.target.closest&&e.target.closest('.pimg');if(!pi)return;const r=pi.getBoundingClientRect();pi.style.setProperty('--mx',(e.clientX-r.left)+'px');pi.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 
 drawFavc();drawBag();go();
+(async()=>{try{if(!window.BH)return;const rows=await BH.api.catalog();if(!rows.length)return;
+const m=new Map(rows.map(r=>[r.id,r]));
+for(let i=P.length-1;i>=0;i--){const p=P[i],r=m.get(p.id);if(!r)continue;
+if(r.hidden){P.splice(i,1);continue}
+if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=r.stock==='out';p.low=r.stock==='low'}
+for(const k in cart)if(!byId(k))delete cart[k];drawBag();window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}})();
 </script>
 </body>
 </html>

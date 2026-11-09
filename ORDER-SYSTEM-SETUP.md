@@ -28,3 +28,6 @@ Demo staff accounts (demo only, delete once live):
 - Item prices are sent from the customer's browser. Staff should check the total against the shop before taking payment.
 - Anyone who knows a customer's username plus their order number or email can open that chat, so tell customers to keep their order number private.
 - Chats refresh every 5 seconds.
+
+## Prices and stock (admins)
+In the staff desk, admins click the **tag icon** (Catalog) at the top. Change a price, set a crossed-out "Was" price, mark an item **In stock / Almost gone / Sold out**, or hide it, then **Save changes**. The shop picks it up on next page load. Sold-out items cannot be added to the bag.

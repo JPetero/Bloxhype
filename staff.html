@@ -77,6 +77,13 @@ body{display:flex;flex-direction:column}
 .who b{color:var(--ink)}
 .av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--lav))}
 dialog{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:460px;width:92%}
+table.cat{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cat th{position:sticky;top:0;background:var(--paper2);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px}
+table.cat td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle}
+table.cat input[type=number]{width:86px;padding:6px 8px}
+table.cat select{padding:6px 8px;width:auto}
+table.cat input[type=checkbox]{width:auto;accent-color:var(--accent)}
+table.cat tr.dirty td{background:color-mix(in srgb,var(--lav) 10%,transparent)}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 dialog[open]{animation:pop .3s var(--ease)}
 .team li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -124,6 +131,7 @@ const I={sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 4 6"/></svg>',
  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/></svg>',
  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v11H9l-5 4z"/></svg>'};
 const DEFAULT_QR=['Hi! Thanks for your order 💜 I\'m checking it now.',
  'Here\'s how to pay: ',
@@ -141,11 +149,11 @@ function header(){
   h.innerHTML=`<span class="who"><span>${esc(me.name)} · ${me.role==='admin'?'Admin':'Agent'}</span></span><span class="av" title="${esc(me.name)}">${esc(me.name[0]||'?').toUpperCase()}</span>
   <button class="ib${on?'':' off'}" id="hS" title="${on?'Mute sounds':'Turn sounds on'}" aria-label="Toggle sounds">${on?I.sound:I.mute}</button>
   <button class="ib" id="hG" title="Settings" aria-label="Settings">${I.gear}</button>
-  ${me.role==='admin'?`<button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button>`:''}
+  ${me.role==='admin'?`<button class="ib" id="hC" title="Catalog: prices and stock" aria-label="Catalog">${I.tag}</button><button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button>`:''}
   <button class="ib" id="hO" title="Sign out" aria-label="Sign out">${I.out}</button>`;
   $('#hS').onclick=()=>{N.set('bh-snd',on?'off':'on');header();if(!on)N.sound('message')};
   $('#hG').onclick=settings;$('#hO').onclick=async()=>{await api.logout();clearInterval(poll);me=null;prev=null;header();N.badge(0);loginView()};
-  if($('#hT'))$('#hT').onclick=teamView;
+  if($('#hT'))$('#hT').onclick=teamView;if($('#hC'))$('#hC').onclick=catalogView;
 }
 function loginView(msg){
   header();
@@ -312,6 +320,37 @@ function keys(){
   <span><kbd>J</kbd> / <kbd>K</kbd></span><span>Next / previous order</span><span><kbd>/</kbd></span><span>Search</span><span><kbd>R</kbd></span><span>Reply to open order</span>
   <span><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>8</kbd></span><span>Move order to a status</span><span><kbd>Esc</kbd></span><span>Leave the text box / go back</span><span><kbd>?</kbd></span><span>This list</span></div>
   <button class="btn" style="margin-top:16px" onclick="this.closest('dialog').close()">Got it</button>`;if(!d.open)d.showModal();
+}
+let CAT=null;
+async function loadItems(){
+  if(CAT)return CAT;
+  const src=await fetch('index.html',{cache:'no-store'}).then(r=>r.text());
+  const re=/\{id:(\d+),n:'((?:[^'\\]|\\.)*)',(?:img:'[^']*',)?p:([\d.]+)(?:,was:([\d.]+))?,g:'(\w+)',k:'(\w+)',r:'(\w+)'/g;let m;CAT=[];
+  while((m=re.exec(src)))CAT.push({id:+m[1],n:m[2].replace(/\\'/g,"'"),p:+m[3],was:m[4]?+m[4]:null,g:m[5],k:m[6],r:m[7]});
+  return CAT;
+}
+async function catalogView(){
+  const d=$('#dlg');d.style.maxWidth='980px';d.innerHTML='<p class="mut">Loading items…</p>';if(!d.open)d.showModal();
+  const [items,rows]=await Promise.all([loadItems(),api.catalog().catch(()=>[])]);
+  const ov=new Map(rows.map(r=>[r.id,r]));
+  const G={mm2:'MM2',sab:'SAB'};
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Catalog</h2><input id="cf" placeholder="Search items…" style="max-width:240px"></div>
+  <p class="mut" style="font-size:13px;margin:6px 0 10px">Changes show on the shop within a minute for new visitors. Leave price blank to use the default. "Was" shows a crossed-out sale price.</p>
+  <div style="max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>Item</th><th>Default</th><th>Price $</th><th>Was $</th><th>Stock</th><th>Hide</th></tr></thead><tbody>
+  ${items.map(it=>{const o=ov.get(it.id)||{};return `<tr data-id="${it.id}" data-q="${esc((it.n+' '+G[it.g]+' '+it.k+' '+it.r).toLowerCase())}"><td><b>${esc(it.n)}</b><br><small class="mut">${G[it.g]||it.g} · ${it.k} · ${it.r}</small></td><td class="mut">$${it.p.toFixed(2)}${it.was?` <s>$${it.was.toFixed(2)}</s>`:''}</td>
+  <td><input type="number" min="0" step="0.01" data-f="price" value="${o.price??''}" placeholder="${it.p}"></td><td><input type="number" min="0" step="0.01" data-f="was" value="${o.was??''}" placeholder="${it.was??''}"></td>
+  <td><select data-f="stock">${[['in','In stock'],['low','Almost gone'],['out','Sold out']].map(([v,l])=>`<option value="${v}"${(o.stock||'in')===v?' selected':''}>${l}</option>`).join('')}</select></td><td style="text-align:center"><input type="checkbox" data-f="hidden"${o.hidden?' checked':''}></td></tr>`}).join('')}
+  </tbody></table></div>
+  <p class="err" id="ce"></p><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="cs">Save changes</button><button class="btn g" id="cx">Close</button><span class="mut" id="cn" style="font-size:13px"></span></div>`;
+  const dirty=new Set();
+  $$('#dlg tr[data-id]').forEach(tr=>tr.oninput=tr.onchange=()=>{dirty.add(+tr.dataset.id);tr.classList.add('dirty');$('#cn').textContent=dirty.size+' unsaved'});
+  $('#cf').oninput=e=>{const q=e.target.value.toLowerCase();$$('#dlg tr[data-id]').forEach(tr=>tr.hidden=q&&!tr.dataset.q.includes(q))};
+  $('#cx').onclick=()=>{if(dirty.size&&!confirm('Discard unsaved changes?'))return;d.close();d.style.maxWidth=''};
+  $('#cs').onclick=async()=>{if(!dirty.size)return;const b=$('#cs');b.disabled=true;
+    const num=v=>v===''?null:Math.max(0,+(+v).toFixed(2));
+    const out=[...dirty].map(id=>{const tr=$(`#dlg tr[data-id="${id}"]`),f=k=>tr.querySelector(`[data-f="${k}"]`);return{id,price:num(f('price').value),was:num(f('was').value),stock:f('stock').value,hidden:f('hidden').checked}});
+    try{await api.saveCatalog(out);N.sound('sent');N.toast('Catalog saved',out.length+' item'+(out.length>1?'s':'')+' updated');dirty.clear();$('#cn').textContent='';$$('#dlg tr.dirty').forEach(t=>t.classList.remove('dirty'))}
+    catch(x){N.sound('error');$('#ce').textContent=x.message}b.disabled=false};
 }
 async function teamView(){
   team=await api.team().catch(()=>team);const d=$('#dlg');
