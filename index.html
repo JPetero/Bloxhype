@@ -1121,7 +1121,7 @@ if(!ok)return;
 const v={user:f.user.value.trim(),email:f.email.value.trim(),discord:f.discord.value.trim()};
 try{localStorage.setItem('bh-buyer',JSON.stringify(v))}catch(e){}
 const btn=$('#coGo');btn.disabled=true;btn.textContent='Placing order…';$('#coErr').hidden=true;
-const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s}, ${R[p.r]})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2)};
+const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s}, ${R[p.r]})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2),currency:curr,fx:CUR[curr].r};
 BH.api.placeOrder(order).then(ref=>{
 for(const k in cart)delete cart[k];code='';save();drawBag();
 const link=`orders.html?user=${encodeURIComponent(v.user)}&ref=${encodeURIComponent(ref)}`;

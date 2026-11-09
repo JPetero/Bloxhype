@@ -66,15 +66,21 @@ async function usdTo(cur: string) {
   return x;
 }
 async function create(o: any) {
+  const pc = /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : "USD";
+  if (pc === "USD") return createIn(o, "USD", 1);
+  try { return await createIn(o, pc, Number(o.fx) || 1); }
+  catch (_) { return await createIn(o, "USD", 1); } // store not set up for that currency: fall back to USD
+}
+async function createIn(o: any, pc: string, pf: number) {
   const sc = await shopCurrency(), k = await usdTo(sc);
-  const money = (n: number) => ({ shopMoney: { amount: (Number(n || 0) * k).toFixed(2), currencyCode: sc }, presentmentMoney: { amount: Number(n || 0).toFixed(2), currencyCode: "USD" } });
+  const money = (n: number) => ({ shopMoney: { amount: (Number(n || 0) * k).toFixed(2), currencyCode: sc }, presentmentMoney: { amount: (Number(n || 0) * pf).toFixed(2), currencyCode: pc } });
   const found = await gql(`query($q: String!) { customers(first: 1, query: $q) { nodes { id } } }`, { q: `email:${o.email}` }).catch(() => null);
   const cid = found?.customers?.nodes?.[0]?.id;
   const order: any = {
     currency: sc,
-    presentmentCurrency: "USD",
+    presentmentCurrency: pc,
     customer: cid ? { toAssociate: { id: cid } } : { toUpsert: { email: o.email } },
-    note: `Bloxhype order ${o.ref}\nRoblox username: ${o.username}` + (o.discord ? `\nDiscord: ${o.discord}` : ""),
+    note: `Bloxhype order ${o.ref}\nRoblox username: ${o.username}\nCharged in USD: $${Number(o.total || 0).toFixed(2)}` + (pc !== "USD" ? `\nShopper currency: ${pc} (rate ${pf})` : "") + (o.discord ? `\nDiscord: ${o.discord}` : ""),
     tags: ["Bloxhype", LABEL[o.status] || "New", `Roblox: ${o.username}`],
     financialStatus: "PENDING",
     customAttributes: [{ key: "Bloxhype order", value: o.ref }, { key: "Roblox username", value: o.username }, ...(o.discord ? [{ key: "Discord", value: o.discord }] : [])],

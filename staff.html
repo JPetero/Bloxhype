@@ -114,7 +114,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bot
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {api,STATUS,LIVE}=BH,N=BHN;if(!LIVE)$('#demo').hidden=false;
-const usd=n=>'$'+Number(n||0).toFixed(2),when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const SYM={USD:'$',PHP:'₱',EUR:'€',GBP:'£',AUD:'A$',CAD:'C$',SGD:'S$'};const loc=o=>o&&o.currency&&o.currency!=='USD'?` (≈ ${SYM[o.currency]||o.currency+' '}${(Number(o.total||0)*Number(o.fx||1)).toLocaleString('en-US',{maximumFractionDigits:2})})`:'';const usd=n=>'$'+Number(n||0).toFixed(2),when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<45?'just now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':s<604800?Math.round(s/86400)+'d ago':when(t)};
 const OPEN=['new','pending_payment','pending_fulfillment','out_of_stock','for_admin','for_refund'];
 const SKEYS=Object.keys(STATUS);
@@ -235,7 +235,7 @@ function drawSide(){
   <h4>Customer</h4><div class="kv"><span>Roblox</span><b class="cp" data-cp="${esc(o.username)}" title="Click to copy">${esc(o.username)}</b><span>Email</span><b class="cp" data-cp="${esc(o.email)}" title="Click to copy">${esc(o.email)}</b>${o.discord?`<span>Discord</span><b class="cp" data-cp="${esc(o.discord)}" title="Click to copy">${esc(o.discord)}</b>`:''}<span>Placed</span><b>${when(o.created_at)}</b><span>Other orders</span><b>${orders.filter(x=>x.username.toLowerCase()===o.username.toLowerCase()&&x.ref!==o.ref).length}</b></div>
   <h4>Items</h4><ul class="items" style="margin:0">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
-  <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>
+  <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>${o.currency&&o.currency!=='USD'?`<p class="mut" style="font-size:12.5px;margin:4px 0 0">Shopper viewed prices in ${o.currency}${loc(o)}</p>`:''}
   <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>
   ${LIVE?`<h4>Shopify</h4>${shopifyBox(o)}`:''}`;
   if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};

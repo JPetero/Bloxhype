@@ -27,7 +27,7 @@
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {api,STATUS,USER_RE,LIVE}=BH;if(!LIVE)$('#demo').hidden=false;
-const usd=n=>'$'+Number(n||0).toFixed(2),when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const SYM={USD:'$',PHP:'₱',EUR:'€',GBP:'£',AUD:'A$',CAD:'C$',SGD:'S$'};const loc=o=>o&&o.currency&&o.currency!=='USD'?` (≈ ${SYM[o.currency]||o.currency+' '}${(Number(o.total||0)*Number(o.fx||1)).toLocaleString('en-US',{maximumFractionDigits:2})})`:'';const usd=n=>'$'+Number(n||0).toFixed(2),when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 let S={user:'',key:'',orders:[],sel:null},poll;
 
 function claimView(msg){
@@ -57,7 +57,7 @@ function view(){
   <section class="card det"><div class="hd"><div><b style="font-family:monospace;font-size:18px">${o.ref}</b><div class="mut" style="font-size:13px">Placed ${when(o.created_at)} for ${esc(o.username)}</div></div><span class="pill" style="--c:${st.c}">${esc(st.cust)}</span></div>
   <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
-  <div class="tot"><span>Total</span><span>${usd(o.total)} USD</span></div>
+  <div class="tot"><span>Total</span><span>${usd(o.total)} USD${loc(o)}</span></div>
   <div class="chat"><div class="msgs" id="msgs"></div>
   <form class="send" id="sf"><textarea name="b" placeholder="Message our staff about this order…" maxlength="2000" aria-label="Message"></textarea><button class="btn">Send</button></form></div>
   <p class="mut" style="font-size:12px;margin:10px 0 0">Staff will never ask for your Roblox password. Keep this page's link private.</p></section></div>`;
