@@ -3,6 +3,6 @@
    To go live, create a free Supabase project, run supabase-setup.sql, and paste the project URL and anon public key here.
    See ORDER-SYSTEM-SETUP.md. */
 window.BH_CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://dlsqhkenhbzkttfkxbcp.supabase.co',
+  supabaseKey: 'sb_publishable_avm6jEw-NFZsgMuu2dYd1A_MjeH-zaq'
 };
