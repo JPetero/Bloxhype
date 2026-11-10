@@ -89,6 +89,8 @@ const demo = {
   async shopifyRetry(){ throw new Error('Shopify sync only works once the live database is connected.'); },
   async staffCatalog(){ return demo.catalog(); },
   async stockMoves(){ return []; },
+  async proofs(){ return []; },
+  async uploadProof(){ throw new Error('Screenshots need the live database.'); },
   async stockMove(){ throw new Error('The stock tracker needs the live database.'); },
   async setLow(){ throw new Error('The stock tracker needs the live database.'); },
   async deliver(){ throw new Error('Delivery logging needs the live database.'); },
@@ -126,6 +128,18 @@ const live = {
     if(!r.ok) throw new Error('Could not load catalog'); return r.json();
   },
   async staffCatalog(){ return q((await client()).from('catalog').select('*')); },
+  async proofs(f={}){
+    const c = await client(); let x = c.from('proofs').select('*').order('id', {ascending:false}).limit(300); if(f.ref) x = x.eq('ref', f.ref);
+    const rows = await q(x); if(!rows.length) return rows;
+    const {data} = await c.storage.from('proofs').createSignedUrls(rows.map(r => r.path), 3600);
+    const m = new Map((data || []).map(d => [d.path, d.signedUrl])); return rows.map(r => ({...r, url: m.get(r.path)}));
+  },
+  async uploadProof(ref, file, caption){
+    const c = await client(), me = await live.me(); if(!me) throw new Error('Signed out');
+    const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), path = `${(ref || 'general').replace(/[^\w-]/g, '')}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const up = await c.storage.from('proofs').upload(path, file, {contentType: file.type}); if(up.error) throw new Error(up.error.message);
+    return q(c.from('proofs').insert({ref: ref || null, path, caption: caption || null, staff_id: me.id, staff_name: me.name}));
+  },
   async stockMoves(f={}){ let x = (await client()).from('stock_moves').select('*').order('id', {ascending:false}).limit(1000); if(f.item) x = x.eq('item_id', f.item); if(f.ref) x = x.eq('ref', f.ref); return q(x); },
   async stockMove(item, name, amount, reason, note){ return q((await client()).rpc('staff_stock', {p_item:item, p_name:name, p_amount:amount, p_reason:reason, p_note:note || ''})); },
   async setLow(item, name, low){ return q((await client()).rpc('staff_set_low', {p_item:item, p_name:name, p_low:low})); },

@@ -42,5 +42,6 @@ Click the **box icon** at the top of the staff desk (`supabase-stock.sql` must h
 - **Automatic:** a placed order takes its items off the count right away; cancelling the order puts them back. Run `supabase-stock2.sql` once for this.
 
 ## Deliveries and chargebacks
-In an order, click **Log delivery**, check the items, add a note (trade server, proof link), and confirm. The order is marked Fulfilled (stock already came off when it was placed), and a staff-only note records who delivered what to which Roblox user and when.
+In an order, click **Log delivery**. For each item, type how many you actually **gave** (or use All given / None given), add a note, and drop in trade screenshots (click, drag, or Ctrl+V). If everything was given the order becomes Fulfilled; if anything is short it stays Pending fulfillment, the missing units go back into stock, and you log the rest later.
+**Screenshots:** every order has a Screenshots section, and the Stock tracker has a Screenshots tab listing all of them. They are private to staff and appear in the Dispute record. The order is marked Fulfilled (stock already came off when it was placed), and a staff-only note records who delivered what to which Roblox user and when.
 **Dispute record** opens one printable page with the order, customer details, delivery record and the full chat with timestamps. Save it as a PDF and send it with any chargeback response.

@@ -91,6 +91,16 @@ table.cat tr.dirty td{background:color-mix(in srgb,var(--lav) 10%,transparent)}
 #dlg .kpi>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 #dlg .kpi b{display:block;font:800 24px var(--sans)}#dlg .kpi span{font-size:12px;color:var(--mut)}
 table.cat a{color:var(--lav)}
+.dlh,.dl{display:grid;grid-template-columns:1fr 70px 80px 90px;gap:8px;align-items:center;margin-bottom:6px}
+.dlh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.dl small{display:block;font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl .oq{text-align:center;font-size:16px}.dst{font:600 12.5px var(--sans)}.dst.ok{color:#3DDC97}.dst.no{color:var(--accent)}.dst.pt{color:#F5B83D}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--mut);cursor:pointer;margin-top:8px}
+.drop.on,.drop:hover{border-color:var(--lav);color:var(--ink)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;max-height:52vh;overflow:auto}
+.pgrid figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.pgrid img{width:100%;height:130px;object-fit:cover;display:block}
+.pgrid figcaption{padding:8px 10px;font-size:12px;color:var(--mut)}.pgrid a{color:var(--lav)}
 dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 dialog[open]{animation:pop .3s var(--ease)}
 .team li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -254,10 +264,11 @@ function drawSide(){
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>${o.currency&&o.currency!=='USD'?`<p class="mut" style="font-size:12.5px;margin:4px 0 0">Shopper viewed prices in ${o.currency}${loc(o)}</p>`:''}
   <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>
-  <h4>Delivery</h4>${o.delivered_at?`<div class="kv"><span>By</span><b>${esc(o.delivered_by||'')}</b><span>When</span><b>${when(o.delivered_at)}</b><span>To</span><b>${esc(o.username)}</b></div>`:o.status==='cancelled'?'<p class="mut" style="font-size:13px;margin:0">Cancelled, nothing to deliver.</p>':`<button class="btn" id="dlv" style="padding:8px 14px;width:100%">Log delivery</button>`}
+  <h4>Delivery</h4>${o.delivered_at&&o.status!=='pending_fulfillment'?`<div class="kv"><span>By</span><b>${esc(o.delivered_by||'')}</b><span>When</span><b>${when(o.delivered_at)}</b><span>To</span><b>${esc(o.username)}</b></div>`:o.status==='cancelled'?'<p class="mut" style="font-size:13px;margin:0">Cancelled, nothing to deliver.</p>':`${o.delivered_by?`<p class="mut" style="font-size:12.5px;margin:0 0 6px">Partly delivered by ${esc(o.delivered_by)}. Log the rest when it's given.</p>`:''}<button class="btn" id="dlv" style="padding:8px 14px;width:100%">Log delivery</button>`}
+  <h4>Screenshots</h4><div id="pf"><p class="mut" style="font-size:13px;margin:0">Loading…</p></div>
   <button class="btn g" id="dsp" style="padding:8px 14px;width:100%;margin-top:6px" title="Order, chat and delivery log on one printable page">Dispute record</button>
   ${LIVE?`<h4>Shopify</h4>${shopifyBox(o)}`:''}`;
-  if($('#dlv'))$('#dlv').onclick=logDelivery;$('#dsp').onclick=disputeRecord;
+  if($('#dlv'))$('#dlv').onclick=logDelivery;$('#dsp').onclick=disputeRecord;drawProofs();
   if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};
   $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
   const assign=async v=>{try{await api.update(sel.ref,{assigned:v});N.sound('status')}catch(x){alert(x.message)}refresh(true)};
@@ -368,24 +379,49 @@ async function catalogView(){
     catch(x){N.sound('error');$('#ce').textContent=x.message}b.disabled=false};
 }
 const fmtD=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-const REASONS={order:'Ordered (auto)',cancel:'Cancelled (auto)',restock:'Restock',delivery:'Delivered',missing:'Missing / stolen',damaged:'Damaged / lost',correction:'Correction',return:'Returned',count:'Recount'};
+const REASONS={order:'Ordered (auto)',cancel:'Cancelled (auto)',restock:'Restock',delivery:'Delivered',missing:'Missing / stolen',damaged:'Damaged / lost',correction:'Correction',return:'Returned',count:'Recount',undelivered:'Not given (back in stock)'};
 function itemFor(i){const n=(i.n||'').toLowerCase();return CAT.find(c=>c.id===i.id)||CAT.find(c=>c.n.toLowerCase()===n)||CAT.find(c=>n&&(c.n.toLowerCase().includes(n)||n.includes(c.n.toLowerCase())))}
 async function logDelivery(){
-  const o=sel,d=$('#dlg');await loadItems();
+  const o=sel,d=$('#dlg');await loadItems();let shots=[];
   const opts=id=>`<option value="">— not a shop item —</option>`+CAT.map(c=>`<option value="${c.id}"${c.id===id?' selected':''}>${esc(c.n)}</option>`).join('');
+  d.style.maxWidth='720px';
   d.innerHTML=`<h2 style="margin:0 0 4px;font:800 28px var(--serif);text-transform:uppercase">Log delivery</h2>
-  <p class="mut" style="font-size:13px;margin:0 0 10px">${o.ref} to Roblox user <b>${esc(o.username)}</b>. This takes the items out of stock, marks the order fulfilled, and saves who delivered it and when.</p>
-  ${(o.items||[]).map((i,k)=>{const m=itemFor(i);return `<div class="dl" style="display:grid;grid-template-columns:1fr 70px;gap:6px;margin-bottom:6px"><select data-k="${k}">${opts(m&&m.id)}</select><input type="number" min="1" value="${i.qty}" aria-label="Quantity"></div>`}).join('')}
-  <label class="fl"><span>Note (optional): trade server, proof link, anything useful later</span><input id="dn" maxlength="400"></label>
-  <p class="err" id="de"></p><div style="display:flex;gap:8px"><button class="btn" id="dg">Confirm delivered</button><button class="btn g" id="dc">Cancel</button></div>`;
-  if(!d.open)d.showModal();$('#dc').onclick=()=>d.close();
-  $('#dg').onclick=async()=>{const items=[];$$('#dlg .dl').forEach(r=>{const s=r.querySelector('select'),c=CAT.find(x=>x.id===+s.value);if(c)items.push({id:c.id,n:c.n,qty:Math.max(1,+r.querySelector('input').value||1)})});
-    if(!items.length)return $('#de').textContent='Match at least one shop item.';$('#dg').disabled=true;
-    try{await api.deliver(o.ref,items,$('#dn').value.trim());d.close();N.sound('status');N.toast('Delivery logged',o.ref+' · fulfilled',STATUS.fulfilled.c);await refresh(true);drawChat(true)}
-    catch(x){N.sound('error');$('#de').textContent=x.message;$('#dg').disabled=false}};
+  <p class="mut" style="font-size:13px;margin:0 0 10px">${o.ref} to Roblox user <b>${esc(o.username)}</b>. Tick what you actually gave. Anything not given goes back into stock and the order stays in Pending fulfillment.</p>
+  <div class="dlh"><span>Item</span><span>Ordered</span><span>Given</span><span></span></div>
+  ${(o.items||[]).map((i,k)=>{const m=itemFor(i);return `<div class="dl"><div><select data-k="${k}">${opts(m&&m.id)}</select><small class="mut">${esc(i.n)}</small></div><b class="oq">${i.qty}</b><input type="number" min="0" max="${i.qty}" value="${i.qty}" data-g aria-label="Quantity given"><span class="dst"></span></div>`}).join('')}
+  <div style="display:flex;gap:6px;margin:4px 0 10px"><button type="button" class="btn g" id="dAll" style="padding:6px 12px">All given</button><button type="button" class="btn g" id="dNone" style="padding:6px 12px">None given</button></div>
+  <label class="fl"><span>Note (optional): trade server, why something wasn't given…</span><input id="dn" maxlength="400"></label>
+  <div class="drop" id="drop" tabindex="0">📸 Add screenshots of the trade: click, drag in, or paste (Ctrl+V)<input type="file" id="dfile" accept="image/*" multiple hidden></div><div class="thumbs" id="dth"></div>
+  <p class="err" id="de"></p><div style="display:flex;gap:8px"><button class="btn" id="dg">Save delivery</button><button class="btn g" id="dc">Cancel</button></div>`;
+  if(!d.open)d.showModal();$('#dc').onclick=()=>{d.close();d.style.maxWidth=''};
+  const upd=()=>{let short=0;$$('#dlg .dl').forEach(r=>{const q=+r.querySelector('.oq').textContent,g=Math.min(q,Math.max(0,+r.querySelector('[data-g]').value||0)),s=r.querySelector('.dst');s.textContent=g===q?'✓ All':g===0?'✗ None':'⚠ '+(q-g)+' short';s.className='dst '+(g===q?'ok':g===0?'no':'pt');if(g<q)short++});
+    $('#dg').textContent=short?'Save partial delivery':'Save — fully delivered'};
+  $$('#dlg [data-g]').forEach(i=>i.oninput=upd);upd();
+  $('#dAll').onclick=()=>{$$('#dlg .dl').forEach(r=>r.querySelector('[data-g]').value=r.querySelector('.oq').textContent);upd()};
+  $('#dNone').onclick=()=>{$$('#dlg [data-g]').forEach(i=>i.value=0);upd()};
+  const addF=fs=>{[...fs].filter(f=>f.type.startsWith('image/')).forEach(f=>{shots.push(f);const u=URL.createObjectURL(f);$('#dth').insertAdjacentHTML('beforeend',`<img src="${u}" alt="">`)})};
+  $('#drop').onclick=()=>$('#dfile').click();$('#dfile').onchange=e=>addF(e.target.files);
+  $('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};$('#drop').ondragleave=()=>$('#drop').classList.remove('on');
+  $('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('on');addF(e.dataTransfer.files)};
+  d.onpaste=e=>addF([...e.clipboardData.items].filter(i=>i.kind==='file').map(i=>i.getAsFile()));
+  $('#dg').onclick=async()=>{const items=[];$$('#dlg .dl').forEach(r=>{const s=r.querySelector('select'),c=CAT.find(x=>x.id===+s.value),q=+r.querySelector('.oq').textContent;items.push({id:c?c.id:null,n:c?c.n:r.querySelector('small').textContent,qty:q,given:Math.min(q,Math.max(0,+r.querySelector('[data-g]').value||0))})});
+    $('#dg').disabled=true;$('#de').textContent='';
+    try{for(const f of shots){$('#dg').textContent='Uploading screenshots…';await api.uploadProof(o.ref,f,'Delivery proof')}
+      const st=await api.deliver(o.ref,items,$('#dn').value.trim());d.close();d.style.maxWidth='';N.sound('status');
+      N.toast(st==='fulfilled'?'Delivered':'Partial delivery saved',o.ref+' · '+STATUS[st].l,STATUS[st].c);await refresh(true);drawChat(true)}
+    catch(x){N.sound('error');$('#de').textContent=x.message;$('#dg').disabled=false;upd()}};
+}
+async function addProof(ref){
+  const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;
+  i.onchange=async()=>{try{for(const f of i.files)await api.uploadProof(ref,f,'');N.sound('sent');N.toast('Screenshot saved',ref||'');if(sel&&sel.ref===ref)drawProofs();if($('#pgrid'))proofTab()}catch(x){N.sound('error');alert(x.message)}};i.click();
+}
+async function drawProofs(){
+  const box=$('#pf');if(!box||!sel)return;const ref=sel.ref,ps=await api.proofs({ref}).catch(()=>[]);if(!sel||sel.ref!==ref)return;
+  box.innerHTML=(ps.length?`<div class="thumbs">${ps.map(p=>`<a href="${p.url}" target="_blank" rel="noopener" title="${esc(p.staff_name||'')} · ${fmtD(p.created_at)}"><img src="${p.url}" alt="Screenshot"></a>`).join('')}</div>`:'<p class="mut" style="font-size:13px;margin:0 0 6px">No screenshots yet.</p>')+`<button class="btn g" id="pfA" style="padding:6px 12px">+ Add screenshot</button>`;
+  $('#pfA').onclick=()=>addProof(ref);
 }
 async function disputeRecord(){
-  const o=sel;const [msgs,moves]=await Promise.all([api.staffThread(o.ref).catch(()=>[]),api.stockMoves({ref:o.ref}).catch(()=>[])]);
+  const o=sel;const [msgs,moves,ps]=await Promise.all([api.staffThread(o.ref).catch(()=>[]),api.stockMoves({ref:o.ref}).catch(()=>[]),api.proofs({ref:o.ref}).catch(()=>[])]);
   const w=open('','_blank');if(!w)return alert('Allow pop-ups to open the record.');
   const row=(a,b)=>`<tr><th>${a}</th><td>${b}</td></tr>`;
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Dispute record ${o.ref}</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:820px;margin:30px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}h2{font-size:15px;margin:26px 0 8px;border-bottom:2px solid #111;padding-bottom:4px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #ddd;vertical-align:top}th{width:170px;color:#555;font-weight:600}.m{padding:8px 10px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px;white-space:pre-wrap}.m small{display:block;color:#666;font-size:12px}.int{background:#f6f3ff}.c{background:#fff6f6}button{margin-top:20px}@media print{button{display:none}}</style>
@@ -393,7 +429,8 @@ async function disputeRecord(){
   <h2>Order</h2><table>${row('Order number',o.ref)}${row('Status',STATUS[o.status].l)}${row('Placed',fmtD(o.created_at))}${row('Roblox username',esc(o.username))}${row('Email',esc(o.email))}${o.discord?row('Discord',esc(o.discord)):''}${row('Total',usd(o.total)+(o.currency&&o.currency!=='USD'?' (shopper saw '+o.currency+')':''))}${o.shopify_name?row('Shopify order',esc(o.shopify_name)):''}</table>
   <h2>Items</h2><table>${(o.items||[]).map(i=>row(esc(i.n)+' ×'+i.qty,usd(i.price*i.qty))).join('')}</table>
   <h2>Delivery</h2><table>${o.delivered_at?row('Delivered by',esc(o.delivered_by||''))+row('Delivered at',fmtD(o.delivered_at))+row('Delivered to','Roblox user '+esc(o.username)):row('Delivered','Not logged')}</table>
-  ${moves.length?`<table style="margin-top:8px"><tr><th>When</th><th>Item</th><th>Qty</th><th>Staff</th><th>Note</th></tr>${moves.map(m=>`<tr><td>${fmtD(m.created_at)}</td><td>${esc(m.item_name||'#'+m.item_id)}</td><td>${m.delta}</td><td>${esc(m.staff_name||'')}</td><td>${esc(m.note||'')}</td></tr>`).join('')}</table>`:''}
+  ${moves.length?`<table style="margin-top:8px"><tr><th>When</th><th>Item</th><th>What happened</th><th>Staff</th><th>Note</th></tr>${moves.map(m=>`<tr><td>${fmtD(m.created_at)}</td><td>${esc(m.item_name||'#'+m.item_id)}</td><td>${REASONS[m.reason]||m.reason}${m.delta?' ('+(m.delta>0?'+':'')+m.delta+')':''}</td><td>${esc(m.staff_name||'')}</td><td>${esc(m.note||'')}</td></tr>`).join('')}</table>`:''}
+  <h2>Screenshots (${ps.length})</h2>${ps.map(p=>`<figure style="margin:0 0 14px"><img src="${p.url}" style="max-width:100%;border:1px solid #ddd;border-radius:8px"><figcaption style="color:#666;font-size:12px">Uploaded by ${esc(p.staff_name||'')} on ${fmtD(p.created_at)}${p.caption?' · '+esc(p.caption):''}</figcaption></figure>`).join('')||'<p>None uploaded.</p>'}
   <h2>Full conversation (${msgs.length} messages, staff notes shaded purple)</h2>${msgs.map(m=>`<div class="m ${m.internal?'int':m.sender==='customer'?'c':''}"><small>${fmtD(m.created_at)} · ${m.sender==='customer'?'Customer ('+esc(o.username)+')':m.sender==='system'?'System':esc(m.staff_name||'Staff')}${m.internal?' · internal note':''}</small>${esc(m.body)}</div>`).join('')||'<p>No messages.</p>'}
   <button onclick="print()">Print or save as PDF</button>`);w.document.close();
 }
@@ -407,11 +444,11 @@ async function stockView(tab='inv'){
   const sold=moves.filter(m=>m.reason==='delivery'&&new Date(m.created_at)>since).reduce((a,m)=>a-m.delta,0);
   const cnt=k=>STK.filter(s=>s.st===k).length;
   const SL={in:['In stock','#3DDC97'],low:['Running low','#F5B83D'],out:['Out','#E8274B'],untracked:['Not counted','#8a8594']};
-  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Stock tracker</h2><div class="tabs"><button data-t="inv" class="${tab==='inv'?'on':''}">Inventory</button><button data-t="log" class="${tab==='log'?'on':''}">Activity log</button></div></div>
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Stock tracker</h2><div class="tabs"><button data-t="inv" class="${tab==='inv'?'on':''}">Inventory</button><button data-t="log" class="${tab==='log'?'on':''}">Activity log</button><button data-t="pic" class="${tab==='pic'?'on':''}">Screenshots</button></div></div>
   <div class="kpi" style="margin:10px 0"><div><b>${cnt('in')}</b><span>In stock</span></div><div><b style="color:#F5B83D">${cnt('low')}</b><span>Running low</span></div><div><b style="color:var(--accent)">${cnt('out')}</b><span>Out</span></div><div><b>${sold}</b><span>Delivered · 30 days</span></div><div><b style="color:${lost?'var(--accent)':'inherit'}">${lost}</b><span>Missing or damaged · 30 days</span></div></div>
   <div id="stb"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" id="sx">Close</button></div>`;
   $$('#dlg [data-t]').forEach(b=>b.onclick=()=>stockView(b.dataset.t));$('#sx').onclick=()=>{d.close();d.style.maxWidth=''};
-  if(tab==='log')return stockLog();
+  if(tab==='log')return stockLog();if(tab==='pic')return proofTab();
   $('#stb').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><input id="sf2" placeholder="Search items…" style="max-width:240px"><select id="sfs" style="width:auto"><option value="">All</option><option value="low">Running low</option><option value="out">Out</option><option value="in">In stock</option><option value="untracked">Not counted</option></select></div>
   <p class="mut" style="font-size:12.5px;margin:0 0 8px">The shop shows 1 for every 5 you have (3 here = 1 on the shop, 10 = 2). Orders take stock off automatically and cancelling puts it back. Running low = at or below "Low at", time to restock. Not counted = the shop uses the Catalog setting.</p>
   <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>Item</th><th>Status</th><th>On hand</th><th>Shop shows</th><th>Low at</th><th>Change stock</th><th></th></tr></thead><tbody>
@@ -428,6 +465,17 @@ async function stockView(tab='inv'){
       if((why==='missing'||why==='damaged')&&!f('note').value.trim()){$('#se').textContent='Add a note saying what happened for missing or damaged stock.';return f('note').focus()}
       f('go').disabled=true;try{const n=await api.stockMove(s.id,s.n,a,why,f('note').value.trim());N.sound('sent');N.toast(s.n,REASONS[why]+' · now '+n);stockView('inv')}catch(x){N.sound('error');$('#se').textContent=x.message;f('go').disabled=false}};
   });
+}
+async function proofTab(){
+  $$('#dlg [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='pic'));
+  $('#stb').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><input id="pq" placeholder="Search order number or staff…" style="max-width:260px"><input id="pr" placeholder="Order number for upload (optional)" style="max-width:240px"><button class="btn" id="pu" style="padding:6px 14px">+ Upload screenshot</button></div>
+  <div id="pgrid" class="pgrid"><p class="mut">Loading…</p></div>`;
+  $('#pu').onclick=()=>addProof($('#pr').value.trim().toUpperCase());
+  const ps=await api.proofs().catch(()=>[]);
+  const draw=()=>{const q=$('#pq').value.toLowerCase(),L=ps.filter(p=>!q||[p.ref,p.staff_name,p.caption].join(' ').toLowerCase().includes(q));
+    $('#pgrid').innerHTML=L.map(p=>`<figure><a href="${p.url}" target="_blank" rel="noopener"><img src="${p.url}" alt="Screenshot" loading="lazy"></a><figcaption><b>${p.ref?`<a href="#" data-o="${p.ref}">${p.ref}</a>`:'No order'}</b><br>${esc(p.staff_name||'')} · ${fmtD(p.created_at)}</figcaption></figure>`).join('')||'<p class="mut">No screenshots yet. Staff can add them when logging a delivery, from an order, or here.</p>';
+    $$('#pgrid [data-o]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#dlg').close();$('#dlg').style.maxWidth='';Q='all';drawQ();drawList();openOrder(a.dataset.o)})};
+  $('#pq').oninput=draw;draw();
 }
 function stockLog(item){
   if(!$('#stb')){return stockView('log')}
