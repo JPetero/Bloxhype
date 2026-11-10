@@ -5,13 +5,13 @@ const LIVE = !!(C.supabaseUrl && C.supabaseKey);
 
 const STATUS = {
   new:                 {l:'New',                 c:'#4fd2ff', cust:'Received — a staff member will reply soon'},
-  pending_payment:     {l:'Awaiting payment',    c:'#ffb020', cust:'Waiting for your payment'},
+  pending_payment:     {l:'Awaiting verification', c:'#ffb020', cust:'Verifying your payment'},
   pending_fulfillment: {l:'Pending fulfillment', c:'#a78bfa', cust:'Paid — waiting for your trade'},
   out_of_stock:        {l:'Out of stock',        c:'#ff7a45', cust:'Waiting for stock'},
   for_admin:           {l:'For admin',           c:'#f472b6', cust:'Being reviewed'},
   for_refund:          {l:'For refund',          c:'#facc15', cust:'Refund in progress'},
-  fulfilled:           {l:'Fulfilled',           c:'#3ddc84', cust:'Delivered'},
-  cancelled:           {l:'Cancelled',           c:'#8a8f98', cust:'Cancelled'}
+  fulfilled:           {l:'Fulfilled',           c:'#3ddc84', cust:'Delivered · chat closed'},
+  cancelled:           {l:'Cancelled',           c:'#8a8f98', cust:'Cancelled · chat closed'}
 };
 const USER_RE = /^[A-Za-z0-9_]{3,20}$/;
 const newRef = () => 'BH-' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('') + Date.now().toString(36).toUpperCase().slice(-2);
@@ -120,7 +120,7 @@ const live = {
   async orders(){ return q((await client()).from('orders').select('*').order('updated_at', {ascending:false}).limit(500)); },
   async staffThread(ref){ const c = await client(); c.from('orders').update({unread:false}).eq('ref', ref).then(()=>{}); return q(c.from('messages').select('*').eq('ref', ref).order('id')); },
   async staffSend(ref, body, internal){ return q((await client()).rpc('staff_send', {p_ref:ref, p_body:body, p_internal:!!internal})); },
-  async update(ref, patch){ return q((await client()).rpc('staff_update', {p_ref:ref, p_status:patch.status ?? null, p_assigned:'assigned' in patch ? (patch.assigned || '') : null})); },
+  async update(ref, patch){ return q((await client()).rpc('staff_update', {p_ref:ref, p_status:patch.status ?? null, p_assigned:'assigned' in patch ? (patch.assigned || '') : null, p_note:patch.note || null})); },
   async team(){ return q((await client()).from('staff').select('id,name,role')); },
   async catalog(){
     // plain fetch so the shop doesn't need to load the Supabase library just to read prices

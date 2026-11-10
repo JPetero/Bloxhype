@@ -271,9 +271,19 @@ function drawSide(){
   if($('#dlv'))$('#dlv').onclick=logDelivery;$('#dsp').onclick=disputeRecord;drawProofs();
   if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};
   $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
-  const assign=async v=>{try{await api.update(sel.ref,{assigned:v});N.sound('status')}catch(x){alert(x.message)}refresh(true)};
-  $('#as').onchange=e=>assign(e.target.value);if($('#take'))$('#take').onclick=()=>assign(me.id);
+  const assign=async(v,note)=>{try{await api.update(sel.ref,{assigned:v,note});N.sound('status');N.toast(sel.ref,v?(v===me.id?'You took this order':'Assigned to '+((team.find(t=>t.id===v)||{}).name||'')):'Unassigned')}catch(x){N.sound('error');alert(x.message)}await refresh(true);drawChat(true)};
+  $('#as').onchange=e=>{const v=e.target.value;if(!v||v===me.id)return assign(v);handOver(v,sel.assigned||'',assign)};if($('#take'))$('#take').onclick=()=>assign(me.id);
   $$('#side [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp)}catch(e){}N.toast('Copied',b.dataset.cp)});
+}
+function handOver(v,prevVal,assign){
+  const d=$('#dlg'),who=(team.find(t=>t.id===v)||{}).name||'';
+  d.innerHTML=`<h2 style="margin:0 0 4px;font:800 26px var(--serif);text-transform:uppercase">Assign to ${esc(who)}</h2>
+  <p class="mut" style="font-size:13px;margin:0 0 10px">${sel.ref} · Say why you're handing this over. It's saved in the order's staff notes and the dispute record.</p>
+  <label class="fl"><span>Reason</span><textarea id="hn" maxlength="400" rows="3" placeholder="e.g. Customer wants a swap, needs an admin to approve" style="width:100%"></textarea></label>
+  <p class="err" id="he"></p><div style="display:flex;gap:8px"><button class="btn" id="hg">Assign</button><button class="btn g" id="hc">Cancel</button></div>`;
+  d.showModal();$('#hn').focus();
+  $('#hc').onclick=()=>{d.close();$('#as').value=prevVal};
+  $('#hg').onclick=()=>{const n=$('#hn').value.trim();if(n.length<3)return $('#he').textContent='Add a short reason.';d.close();assign(v,n)};
 }
 function shopifyBox(o){
   const store=(window.BH_CONFIG||{}).shopifyStore,num=(o.shopify_id||'').split('/').pop();
@@ -310,7 +320,7 @@ async function drawChat(force){
   if(!sel||sel.ref!==ref)return;
   const sig=ms.length+'|'+ref;if(!force&&sig===lastC)return;lastC=sig;
   const box=$('#msgs'),atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80||force;
-  box.innerHTML=ms.map(m=>{const old=seenMsg.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${old}">${m.internal?'🔒 ':''}${esc(m.body)} · ${ago(m.created_at)}</div>`:`<div class="m${m.sender==='staff'?' me':''}${m.internal?' int':''}${old}"><small>${m.sender==='customer'?esc(sel.username)+' (customer)':esc(m.staff_name)+(m.internal?' · staff note':'')} · <span title="${when(m.created_at)}">${ago(m.created_at)}</span></small>${esc(m.body)}</div>`}).join('');
+  box.innerHTML=ms.map(m=>{const old=seenMsg.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${old}">${m.internal?'🔒 ':''}${esc(m.body)} · ${ago(m.created_at)}</div>`:`<div class="m${m.sender==='staff'?' me':''}${m.internal?' int':''}${old}"><small>${m.sender==='customer'?esc(sel.username)+' (customer)':esc(m.staff_name)+' · '+((team.find(t=>t.id===m.staff_id)||{}).role==='admin'?'Admin':'Staff')+(m.internal?' · staff note':'')} · <span title="${when(m.created_at)}">${ago(m.created_at)}</span></small>${esc(m.body)}</div>`}).join('');
   ms.forEach(m=>seenMsg.add(m.id));
   if(atBottom)box.scrollTop=box.scrollHeight;
 }

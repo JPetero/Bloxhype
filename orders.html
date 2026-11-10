@@ -18,6 +18,7 @@
 .det .chat{height:440px;border:1px solid var(--line);border-radius:14px;margin-top:16px;background:var(--bg)}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:760px){.lay{grid-template-columns:1fr}h1{font-size:36px}.det .chat{height:60vh}}
+.closed{margin:10px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:14px;text-align:center}
 </style>
 <script src="config.js"></script><script src="db.js"></script><script src="notify.js"></script>
 </head><body>
@@ -59,13 +60,13 @@ function view(){
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)} USD${loc(o)}</span></div>
   <div class="chat"><div class="msgs" id="msgs"></div>
-  <form class="send" id="sf"><textarea name="b" placeholder="Message our staff about this order…" maxlength="2000" aria-label="Message"></textarea><button class="btn">Send</button></form></div>
+  ${['fulfilled','cancelled'].includes(o.status)?`<p class="closed">🔒 This conversation is closed because the order is ${o.status==='fulfilled'?'complete':'cancelled'}. Need more help? Place a new order or contact us.</p>`:`<form class="send" id="sf"><textarea name="b" placeholder="Message our staff about this order…" maxlength="2000" aria-label="Message"></textarea><button class="btn">Send</button></form>`}</div>
   <p class="mut" style="font-size:12px;margin:10px 0 0">Staff will never ask for your Roblox password. Keep this page's link private.</p></section></div>`;
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.sel=S.orders.find(x=>x.ref===b.dataset.r);view()});
   $('#out').onclick=()=>{sessionStorage.removeItem('bh-claim');S={user:'',key:'',orders:[],sel:null};clearInterval(poll);claimView()};
   const ta=$('#sf textarea');
-  ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
-  $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';try{await api.customerSend(o.ref,S.user,b);BHN.sound('sent')}catch(x){BHN.sound('error');alert(x.message)}draw(true)};
+  if(ta){ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
+  $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';try{await api.customerSend(o.ref,S.user,b);BHN.sound('sent')}catch(x){BHN.sound('error');alert(x.message)}draw(true)}};
   lastStaff=-1;lastN=-1;draw(true);clearInterval(poll);poll=setInterval(()=>draw(false),5000);
 }
 let lastN=-1,lastStaff=-1;
@@ -74,7 +75,7 @@ async function draw(force){
   const st=ms.filter(m=>m.sender==='staff').length;if(lastStaff>=0&&st>lastStaff&&!force){BHN.sound('reply');BHN.toast('New reply from Bloxhype staff',S.sel.ref);if(document.hidden){BHN.badge(st-lastStaff);BHN.desktop('Bloxhype replied','About order '+S.sel.ref)}}lastStaff=st;
   if(!force&&ms.length===lastN)return;lastN=ms.length;
   const box=$('#msgs');if(!box)return;
-  const sn=window.__seen||(window.__seen=new Set());box.innerHTML=ms.map(m=>{const od=sn.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${od}">${esc(m.body)}</div>`:`<div class="m${m.sender==='customer'?' me':''}${od}"><small>${m.sender==='customer'?'You':esc(m.staff_name||'Bloxhype staff')+' · Staff'} · ${when(m.created_at)}</small>${esc(m.body)}</div>`}).join('');ms.forEach(m=>sn.add(m.id));
+  const sn=window.__seen||(window.__seen=new Set());box.innerHTML=ms.map(m=>{const od=sn.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${od}">${esc(m.body)}</div>`:`<div class="m${m.sender==='customer'?' me':''}${od}"><small>${m.sender==='customer'?'You':esc(m.staff_name||'Bloxhype staff')+(m.role==='admin'?' · Admin':' · Staff')} · ${when(m.created_at)}</small>${esc(m.body)}</div>`}).join('');ms.forEach(m=>sn.add(m.id));
   box.scrollTop=box.scrollHeight;
   try{const fresh=await api.claim(S.user,S.key);const n=fresh.find(x=>x.ref===S.sel.ref);if(n&&n.status!==S.sel.status){S.orders=fresh;S.sel=n;view()}}catch(e){}
 }
