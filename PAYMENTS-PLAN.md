@@ -65,3 +65,25 @@ Could you confirm whether we can be approved, and what documents you need?
 
 Thank you,
 [Name]
+
+---
+
+## Email 3 (optional): Paddle – ask before signing up
+Paddle's published rules make approval unlikely (no resale without a reseller certificate, no products using another company's trademarks, built for sellers of their own software). This email gets a clear yes or no for free. Send it to Paddle sales/support before creating an account.
+
+Subject: Pre-application question – can Paddle support a digital game items store?
+
+Hello,
+
+Before applying, we'd like to check whether our business fits Paddle's acceptable use policy.
+
+We are Bloxhype, run by two partners in the UK and the Philippines. We sell digital items for the Roblox games Murder Mystery 2 and Steal a Brainrot (in-game weapons and pets). Buyers give us their Roblox username and our staff deliver the item through an in-game trade. We do not sell game currency, accounts, or gambling/loot boxes.
+
+To be transparent: we did not create these games or items, we do not hold a reseller certificate from Roblox, and Roblox's terms do not permit trading items for real money outside the platform.
+
+Could you confirm whether Paddle can accept this business model? If not, we'd appreciate knowing so we don't apply in error.
+
+Website: [https://bloxhype.com]
+
+Thank you,
+[Name]
