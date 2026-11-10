@@ -9,7 +9,7 @@
 <meta property="og:description" content="MM2 godlies, chromas and Steal a Brainrot brainrots, traded to you in minutes. No password, ever.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="images/harvester.png">
-<link rel="icon" href="images/logo.png">
+<link rel="icon" href="images/icon.png">
 <meta name="description" content="A curated store for Roblox game items. Godly knives, guns and rare brainrots, traded to you in-game. We never ask for your password.">
 <meta name="theme-color" content="#0A0A0C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -499,6 +499,8 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var
 .logo{font-size:28px;gap:10px}
 .logo i{width:26px;height:26px;border-radius:0;background:none;transform:none;order:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 15 28 3 16 19Z' fill='%23E8274B'/%3E%3Cpath d='M9 12 19 22' stroke='%23F7F1E3' stroke-width='3'/%3E%3Cpath d='M14 17 5 26' stroke='%23F7F1E3' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");transition:transform .4s var(--ease)}
 .logo i{background:url(images/logo.png) center/contain no-repeat!important;width:34px!important;height:34px!important;transform:none!important}
+.logo img{height:62px;width:auto;display:block;transition:transform .3s}.logo:hover img{transform:scale(1.05)}
+.ft .logo img{height:110px}
 .logo:hover i{transform:rotate(-20deg) scale(1.1)}
 .ann{background:linear-gradient(90deg,var(--accent),#C4123F);font-weight:700}
 .hnav>a,.hnav>.mm>a{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);transition:color .2s}
@@ -709,7 +711,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 <a href="#/" data-goto="deals">Deals</a>
 </nav>
 <button class="ib burger" id="burger" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-<a class="logo" href="#/" aria-label="Bloxhype home">Bloxhype<i></i></a>
+<a class="logo" href="#/" aria-label="Bloxhype home"><img src="images/logo.png?v=6" alt="Bloxhype"></a>
 <div class="hact"><a class="trk" href="orders.html">Track order</a><label class="cur" title="Prices shown in your currency (approximate). Checkout is in USD."><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
 <button class="ib" id="sOpen" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
 <a class="ib" href="#/saved" id="favBtn" aria-label="Saved items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><span class="favc" id="favc">0</span></a>
@@ -755,7 +757,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 </aside>
 
 <aside class="drawer left" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
-<div class="dh"><a class="logo" href="#/">Bloxhype<i></i></a><button class="ib" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="dh"><a class="logo" href="#/" aria-label="Bloxhype home"><img src="images/logo.png?v=6" alt="Bloxhype"></a><button class="ib" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <nav class="mnav db" id="mnav"></nav>
 </aside>
 
@@ -797,35 +799,35 @@ const K={knife:'Knives',gun:'Guns',bundle:'Bundles',brainrot:'Brainrots',block:'
 const R={chroma:'Chroma',ancient:'Ancient',godly:'Godly',legend:'Legendary',rare:'Rare',common:'Common'};
 const RO=Object.keys(R);
 const P=[
-{id:10,n:'Harvester',img:'images/harvester.png?v=5',p:14.99,was:18.99,g:'mm2',k:'knife',r:'ancient',art:()=>knife('#E9E2C9','#7A4BD1','#3A2410','#FFFFFF'),t:'Bestseller'},
-{id:7,n:'Nightblade',img:'images/nightblade.png?v=5',p:5.99,g:'mm2',k:'knife',r:'godly',art:()=>knife('#2B2F45','#7B5CFF','#11131C','#4A5070'),t:'New'},
-{id:13,n:'Chroma Fang',img:'images/chroma-fang.png?v=5',p:11.99,g:'mm2',k:'knife',r:'chroma',art:()=>knife('#4FD2FF','#FF4FD8','#2A1440','#FFE14F'),t:'New'},
-{id:8,n:'Heartblade',img:'images/heartblade.png?v=5',p:4.49,g:'mm2',k:'knife',r:'godly',art:()=>knife('#FF5C8A','#C21E56','#3A0E1E','#FFB3C7')},
-{id:11,n:'Batwing',img:'images/batwing.png?v=5',p:6.99,g:'mm2',k:'knife',r:'godly',art:()=>knife('#3A3F4F','#C8242C','#1A1D26','#6A7186')},
-{id:16,n:'Frostbite',img:'images/frostbite.png?v=5',p:8.49,was:10.99,g:'mm2',k:'knife',r:'legend',art:()=>knife('#CFEFFF','#5FB7E8','#1E4A6B','#FFFFFF')},
-{id:15,n:'Chroma Shark',img:'images/chroma-shark.png?v=5',p:12.99,g:'mm2',k:'gun',r:'chroma',art:()=>gun('#FF4FD8','#4FD2FF','#2A1440','#FFE14F'),t:'New'},
-{id:14,n:'Icebreaker',img:'images/icebreaker.png?v=5',p:7.49,was:9.49,g:'mm2',k:'gun',r:'godly',art:()=>gun('#BDEBFF','#5FB7E8','#1E4A6B','#FFFFFF')},
-{id:9,n:'Luger',img:'images/luger.png?v=5',p:3.99,g:'mm2',k:'gun',r:'godly',art:()=>gun('#C9CED6','#8C95A3','#5A3A22','#FFFFFF')},
-{id:19,n:'Violet Viper',img:'images/violet-viper.png?v=5',p:6.49,g:'mm2',k:'gun',r:'ancient',art:()=>gun('#9A6BEA','#5A2FB0','#1E1238','#D9C6FF')},
-{id:25,n:'Lightbringer',img:'images/lightbringer.png?v=5',p:8.99,g:'mm2',k:'gun',r:'godly'},
-{id:26,n:'Darkbringer',img:'images/darkbringer.png?v=5',p:8.99,g:'mm2',k:'gun',r:'godly',t:'New'},
-{id:27,n:'Chroma Lightbringer',img:'images/chroma-lightbringer.png?v=5',p:19.99,was:23.99,g:'mm2',k:'gun',r:'chroma'},
-{id:46,n:'Chroma Darkbringer',img:'images/chroma-darkbringer.png?v=5',p:21.99,g:'mm2',k:'gun',r:'chroma',t:'New'},
-{id:47,n:'Ice Revolver',img:'images/ice-revolver.png?v=5',p:7.49,g:'mm2',k:'gun',r:'godly'},
-{id:48,n:'Ice Crossbow',img:'images/ice-crossbow.png?v=5',p:7.49,g:'mm2',k:'gun',r:'godly'},
-{id:49,n:'Crimson Edge',img:'images/crimson-edge.png?v=5',p:6.99,g:'mm2',k:'knife',r:'godly'},
-{id:50,n:'Spiked Club',img:'images/spiked-club.png?v=5',p:2.99,g:'mm2',k:'knife',r:'rare'},
-{id:51,n:'Ice Set Bundle',img:'images/ice-bundle.png?v=5',p:19.99,was:22.47,g:'mm2',k:'bundle',r:'legend',t:'Bestseller'},
-{id:52,n:'Heartblade Bundle',img:'images/heartblade-bundle.png?v=5',p:5.99,was:6.98,g:'mm2',k:'bundle',r:'godly'},
-{id:53,n:'Burger Guy',img:'images/burger-guy.png?v=5',p:3.49,g:'sab',k:'brainrot',r:'rare',e:'🍔',t:'New'},
-{id:12,n:'Elderwood Bundle',img:'images/elderwood-bundle.png?v=5',p:9.99,g:'mm2',k:'bundle',r:'legend',e:'🌳'},
-{id:1,n:'Dragon Cannelloni',img:'images/dragon-cannelloni.png?v=5',p:24.99,g:'sab',k:'brainrot',r:'godly',e:'🐉',t:'Rare find'},
-{id:3,n:'La Secret Combinasion',img:'images/la-secret-combinasion.png?v=5',p:12.49,g:'sab',k:'brainrot',r:'ancient',e:'🤫'},
-{id:2,n:'Garama and Madundung',img:'images/garama-and-madundung.png?v=5',p:8.99,g:'sab',k:'brainrot',r:'legend',e:'🍝'},
-{id:4,n:'Caylusaurus',img:'images/caylusaurus.png?v=5',p:4.99,g:'sab',k:'brainrot',r:'rare',e:'🦖'},
-{id:5,n:'Pizza Ranch',img:'images/pizza-ranch.png?v=5',p:6.49,was:7.99,g:'sab',k:'brainrot',r:'rare',e:'🍕'},
-{id:6,n:'Skull Lucky Block',img:'images/skull-lucky-block.png?v=5',p:1.99,g:'sab',k:'block',r:'common',e:'💀'},
-{id:21,n:'Galaxy Lucky Block',img:'images/galaxy-lucky-block.png?v=5',p:3.99,g:'sab',k:'block',r:'legend',e:'🌌',t:'New'},
+{id:10,n:'Harvester',img:'images/harvester.png?v=6',p:14.99,was:18.99,g:'mm2',k:'knife',r:'ancient',art:()=>knife('#E9E2C9','#7A4BD1','#3A2410','#FFFFFF'),t:'Bestseller'},
+{id:7,n:'Nightblade',img:'images/nightblade.png?v=6',p:5.99,g:'mm2',k:'knife',r:'godly',art:()=>knife('#2B2F45','#7B5CFF','#11131C','#4A5070'),t:'New'},
+{id:13,n:'Chroma Fang',img:'images/chroma-fang.png?v=6',p:11.99,g:'mm2',k:'knife',r:'chroma',art:()=>knife('#4FD2FF','#FF4FD8','#2A1440','#FFE14F'),t:'New'},
+{id:8,n:'Heartblade',img:'images/heartblade.png?v=6',p:4.49,g:'mm2',k:'knife',r:'godly',art:()=>knife('#FF5C8A','#C21E56','#3A0E1E','#FFB3C7')},
+{id:11,n:'Batwing',img:'images/batwing.png?v=6',p:6.99,g:'mm2',k:'knife',r:'godly',art:()=>knife('#3A3F4F','#C8242C','#1A1D26','#6A7186')},
+{id:16,n:'Frostbite',img:'images/frostbite.png?v=6',p:8.49,was:10.99,g:'mm2',k:'knife',r:'legend',art:()=>knife('#CFEFFF','#5FB7E8','#1E4A6B','#FFFFFF')},
+{id:15,n:'Chroma Shark',img:'images/chroma-shark.png?v=6',p:12.99,g:'mm2',k:'gun',r:'chroma',art:()=>gun('#FF4FD8','#4FD2FF','#2A1440','#FFE14F'),t:'New'},
+{id:14,n:'Icebreaker',img:'images/icebreaker.png?v=6',p:7.49,was:9.49,g:'mm2',k:'gun',r:'godly',art:()=>gun('#BDEBFF','#5FB7E8','#1E4A6B','#FFFFFF')},
+{id:9,n:'Luger',img:'images/luger.png?v=6',p:3.99,g:'mm2',k:'gun',r:'godly',art:()=>gun('#C9CED6','#8C95A3','#5A3A22','#FFFFFF')},
+{id:19,n:'Violet Viper',img:'images/violet-viper.png?v=6',p:6.49,g:'mm2',k:'gun',r:'ancient',art:()=>gun('#9A6BEA','#5A2FB0','#1E1238','#D9C6FF')},
+{id:25,n:'Lightbringer',img:'images/lightbringer.png?v=6',p:8.99,g:'mm2',k:'gun',r:'godly'},
+{id:26,n:'Darkbringer',img:'images/darkbringer.png?v=6',p:8.99,g:'mm2',k:'gun',r:'godly',t:'New'},
+{id:27,n:'Chroma Lightbringer',img:'images/chroma-lightbringer.png?v=6',p:19.99,was:23.99,g:'mm2',k:'gun',r:'chroma'},
+{id:46,n:'Chroma Darkbringer',img:'images/chroma-darkbringer.png?v=6',p:21.99,g:'mm2',k:'gun',r:'chroma',t:'New'},
+{id:47,n:'Iceblaster',img:'images/iceblaster.png?v=6',p:7.49,g:'mm2',k:'gun',r:'godly'},
+{id:48,n:'Icepiercer',img:'images/icepiercer.png?v=6',p:7.49,g:'mm2',k:'gun',r:'godly'},
+{id:49,n:'Vampire\'s Edge',img:'images/vampires-edge.png?v=6',p:6.99,g:'mm2',k:'knife',r:'godly'},
+{id:50,n:'Bat',img:'images/bat.png?v=6',p:2.99,g:'mm2',k:'knife',r:'rare'},
+{id:51,n:'Full Ice Bundle',img:'images/full-ice-bundle.png?v=6',p:19.99,was:22.47,g:'mm2',k:'bundle',r:'legend',t:'Bestseller'},
+{id:52,n:'Heart Bundle',img:'images/heart-bundle.png?v=6',p:5.99,was:6.98,g:'mm2',k:'bundle',r:'godly'},
+{id:53,n:'Steakini Fattini',img:'images/steakini-fattini.png?v=6',p:3.49,g:'sab',k:'brainrot',r:'rare',e:'🍔',t:'New'},
+{id:12,n:'Elderwood Bundle',img:'images/elderwood-bundle.png?v=6',p:9.99,g:'mm2',k:'bundle',r:'legend',e:'🌳'},
+{id:1,n:'Dragon Cannelloni',img:'images/dragon-cannelloni.png?v=6',p:24.99,g:'sab',k:'brainrot',r:'godly',e:'🐉',t:'Rare find'},
+{id:3,n:'La Secret Combinasion',img:'images/la-secret-combinasion.png?v=6',p:12.49,g:'sab',k:'brainrot',r:'ancient',e:'🤫'},
+{id:2,n:'Garama and Madundung',img:'images/garama-and-madundung.png?v=6',p:8.99,g:'sab',k:'brainrot',r:'legend',e:'🍝'},
+{id:4,n:'Caylusaurus',img:'images/caylusaurus.png?v=6',p:4.99,g:'sab',k:'brainrot',r:'rare',e:'🦖'},
+{id:5,n:'Pizza and Ranch',img:'images/pizza-ranch.png?v=6',p:6.49,was:7.99,g:'sab',k:'brainrot',r:'rare',e:'🍕'},
+{id:6,n:'Skull Lucky Block',img:'images/skull-lucky-block.png?v=6',p:1.99,g:'sab',k:'block',r:'common',e:'💀'},
+{id:21,n:'Galaxy Lucky Block',img:'images/galaxy-lucky-block.png?v=6',p:3.99,g:'sab',k:'block',r:'legend',e:'🌌',t:'New'},
 ];
 P.forEach((p,i)=>{if(p.img){p.svg=p.svg2=`<img class="it" src="${p.img}" alt="">`}else{p.svg=p.art?p.art():null;p.svg2=p.art?p.art():null}p.o=i});
 const byId=id=>P.find(p=>p.id==id);
