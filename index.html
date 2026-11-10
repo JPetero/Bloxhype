@@ -712,7 +712,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 </nav>
 <button class="ib burger" id="burger" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
 <a class="logo" href="#/" aria-label="Bloxhype home"><img src="images/logo.png?v=6" alt="Bloxhype"></a>
-<div class="hact"><a class="trk" href="orders.html">Track order</a><label class="cur" title="Prices shown in your currency (approximate). Checkout is in USD."><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
+<div class="hact"><a class="trk" href="orders.html">Track order</a><label class="cur" title="Currency. Auto uses your location. You always pay in your location's currency."><span class="sr">Currency</span><select id="curSel" aria-label="Currency"></select></label>
 <button class="ib" id="sOpen" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
 <a class="ib" href="#/saved" id="favBtn" aria-label="Saved items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><span class="favc" id="favc">0</span></a>
 <button class="ib" id="bagBtn" aria-label="Open bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="bagc" id="bagc">0</span></button>
@@ -844,8 +844,15 @@ WELCOME:{type:'pct',v:15,label:'15% off your first order'}
 };
 const BONUS=30; // spend target shown in the bag
 
-const CUR={USD:{r:1,s:'$'},PHP:{r:58,s:'₱'},EUR:{r:.92,s:'€'},GBP:{r:.79,s:'£'},AUD:{r:1.52,s:'A$'},CAD:{r:1.37,s:'C$'},SGD:{r:1.34,s:'S$'}};
-let curr='USD';try{const s=localStorage.getItem('bh-cur');if(CUR[s])curr=s}catch(e){}
+const CUR={USD:{r:1,s:'$'},PHP:{r:58,s:'₱'},GBP:{r:.79,s:'£'},EUR:{r:.92,s:'€'},AUD:{r:1.52,s:'A$'},CAD:{r:1.37,s:'C$'},SGD:{r:1.34,s:'S$'},NZD:{r:1.68,s:'NZ$'},HKD:{r:7.8,s:'HK$'},JPY:{r:150,s:'¥'},KRW:{r:1380,s:'₩'},MYR:{r:4.7,s:'RM'},IDR:{r:16000,s:'Rp'},THB:{r:36,s:'฿'},VND:{r:25000,s:'₫'},INR:{r:83,s:'₹'},AED:{r:3.67,s:'AED '},SAR:{r:3.75,s:'SAR '},CHF:{r:.9,s:'CHF '},SEK:{r:10.5,s:'kr '},NOK:{r:10.7,s:'kr '},DKK:{r:6.9,s:'kr '},PLN:{r:4,s:'zł '},BRL:{r:5.4,s:'R$'},MXN:{r:18,s:'MX$'},TRY:{r:34,s:'₺'},ARS:{r:950,s:'AR$'},DZD:{r:134,s:'DA '},EGP:{r:48,s:'E£'},ZAR:{r:18,s:'R '},NGN:{r:1500,s:'₦'}};
+/* Currency: Auto follows the shopper's real location (from our server, not the browser). Manual is for viewing only;
+   checkout is always charged in the location currency, or USD where that currency isn't supported for payment. */
+const PAYABLE=['USD','PHP','GBP','EUR','AUD','CAD','SGD','NZD','HKD','JPY','KRW','MYR','AED','SAR','CHF','SEK','NOK','DKK','PLN'];
+let geo=null,curMode='auto',curr='USD';
+try{curMode=localStorage.getItem('bh-curmode')||'auto';const s=localStorage.getItem('bh-cur');if(curMode==='manual'&&CUR[s])curr=s;const g=JSON.parse(sessionStorage.getItem('bh-geo')||'null');if(g){geo=g;if(curMode==='auto'&&CUR[g.currency])curr=g.currency}}catch(e){}
+try{const fx=JSON.parse(localStorage.getItem('bh-fx')||'null');if(fx&&Date.now()-fx.t<12*36e5)for(const k in CUR)if(fx.r[k])CUR[k].r=fx.r[k]}catch(e){}
+const payCur=()=>geo&&PAYABLE.includes(geo.currency)&&CUR[geo.currency]?geo.currency:'USD';
+const moneyIn=(n,k)=>{const c=CUR[k],v=n*c.r;return c.s+(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):v.toFixed(2))};
 const money=n=>{const c=CUR[curr],v=n*c.r;return c.s+(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):v.toFixed(2))};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bgOf=p=>`var(--bg-${p.r})`;
@@ -895,7 +902,7 @@ terms:{t:'Terms of service',h:`<p class="lede">By ordering from Bloxhype you agr
 <h2>Our rights</h2><p>We may refuse or cancel any order, for example if we suspect fraud or abuse.</p>
 <h2>Liability</h2><p>As far as the law allows, our responsibility for any order is limited to the amount you paid for it.</p>
 <h2>Changes</h2><p>We may update these terms. The version on this page applies to new orders.</p>`},
-privacy:{t:'Privacy policy',h:`<p class="lede">We only collect what we need to deliver your order.</p>
+privacy:{t:'Privacy policy',h:`<p class="lede">We only collect what we need to deliver your order.</p><h3>Location and fraud checks</h3><p>When you place an order we record your IP address and the country it comes from. We use this to set your checkout currency and to protect against fraud and chargebacks. It is only visible to our staff.</p>
 <h2>What we collect</h2><ul><li>Your Roblox username, email, and Discord name if you give it.</li><li>Your order details and the messages you send in your order chat.</li><li>Your bag, saved items and currency choice, stored only in your own browser.</li></ul>
 <h2>What we do with it</h2><p>We use it to deliver your order, reply to you, prevent fraud, and keep order records. We <b>never</b> sell your information, and we never ask for your password.</p>
 <h2>Who else handles it</h2><p>Our order system runs on Supabase (database) and Shopify (order records). They store data for us under their own security and privacy terms.</p>
@@ -1164,7 +1171,7 @@ ${ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item
 <div class="tl"><span>Subtotal</span><span>${money(sub)}</span></div>
 ${d?`<div class="tl disc"><span>Code ${esc(code)}</span><span>−${money(d)}</span></div>`:''}
 <div class="tl tot"><span>Total</span><span>${money(tot)}</span></div>
-${curr!=='USD'?`<p class="fine">Shown in ${curr} as an estimate. You will be charged $${tot.toFixed(2)} USD.</p>`:''}
+<p class="fine" id="payNote">${payCur()!==curr?`Shown in ${curr} for reference. <b>You'll pay ${moneyIn(tot,payCur())} ${payCur()}</b>, the currency for your location${geo&&geo.country?' ('+geo.country+')':''}.`:`You'll pay in ${payCur()}, the currency for your location${geo&&geo.country?' ('+geo.country+')':''}.`}</p>
 <a class="ulink" href="#/shop" style="display:inline-block;margin-top:14px">Keep shopping</a></aside>
 </div>`;
 const f=$('#coF');
@@ -1174,7 +1181,7 @@ if(!ok)return;
 const v={user:f.user.value.trim(),email:f.email.value.trim(),discord:f.discord.value.trim()};
 try{localStorage.setItem('bh-buyer',JSON.stringify(v))}catch(e){}
 const btn=$('#coGo');btn.disabled=true;btn.textContent='Placing order…';$('#coErr').hidden=true;
-const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s}, ${R[p.r]})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2),currency:curr,fx:CUR[curr].r};
+const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s}, ${R[p.r]})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2),currency:payCur(),fx:CUR[payCur()].r,shown:curr};
 BH.api.placeOrder(order).then(ref=>{
 for(const k in cart)delete cart[k];code='';save();drawBag();
 const link=`orders.html?user=${encodeURIComponent(v.user)}&ref=${encodeURIComponent(ref)}`;
@@ -1255,8 +1262,13 @@ $('#mfeat').innerHTML=[13,1].map(id=>{const p=byId(id);return `<a href="#/item/$
 let tt;function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
 
 /* announcement rotator */
-(()=>{const s=document.getElementById('curSel');if(!s)return;s.innerHTML=Object.keys(CUR).map(k=>`<option${k===curr?' selected':''}>${k}</option>`).join('');
-s.onchange=()=>{curr=s.value;try{localStorage.setItem('bh-cur',curr)}catch(e){}try{drawBag()}catch(e){}window.dispatchEvent(new HashChangeEvent('hashchange'))};
+(()=>{const s=document.getElementById('curSel');if(!s)return;
+const fill=()=>{const a=geo&&CUR[geo.currency]?geo.currency:'USD';s.innerHTML=`<option value="AUTO"${curMode==='auto'?' selected':''}>Auto · ${a}</option>`+Object.keys(CUR).map(k=>`<option value="${k}"${curMode==='manual'&&k===curr?' selected':''}>${k}</option>`).join('')};
+const apply=()=>{try{drawBag()}catch(e){}window.dispatchEvent(new HashChangeEvent('hashchange'))};
+fill();window.bhCurFill=()=>{fill();apply()};
+s.onchange=()=>{if(s.value==='AUTO'){curMode='auto';curr=geo&&CUR[geo.currency]?geo.currency:'USD'}else{curMode='manual';curr=s.value}
+try{localStorage.setItem('bh-curmode',curMode);localStorage.setItem('bh-cur',curr)}catch(e){}fill();apply();
+if(curMode==='manual'&&curr!==payCur())toast(`<span>Showing prices in ${curr}. Checkout is charged in ${payCur()} based on your location.</span>`)};
 const tb=()=>{const h=location.hash||'#/';const k=h.startsWith('#/shop')||h.startsWith('#/item')?'shop':h.startsWith('#/saved')?'saved':'home';document.querySelectorAll('.tabbar [data-tb]').forEach(e=>e.classList.toggle('on',e.dataset.tb===k));const bc=document.getElementById('bagc'),t=document.getElementById('tbc');if(bc&&t)t.textContent=bc.textContent==='0'?'':bc.textContent};
 addEventListener('hashchange',tb);setInterval(tb,800);tb()})();
 const ANN=['We never ask for your password. Ever.','Promo codes drop in our TikTok and YouTube videos','Most orders traded in under 10 minutes','New in: Chroma Fang and Galaxy Lucky Block'];
@@ -1277,6 +1289,10 @@ function reveal(){$$('.rv:not(.in)').forEach(el=>still?el.classList.add('in'):io
 document.addEventListener('pointermove',e=>{const pi=e.target.closest&&e.target.closest('.pimg');if(!pi)return;const r=pi.getBoundingClientRect();pi.style.setProperty('--mx',(e.clientX-r.left)+'px');pi.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 
 drawFavc();drawBag();go();
+(async()=>{let ch=false;
+try{if(!geo&&window.BH_CONFIG&&BH_CONFIG.supabaseUrl){const r=await fetch(BH_CONFIG.supabaseUrl+'/rest/v1/rpc/bh_geo',{method:'POST',headers:{apikey:BH_CONFIG.supabaseKey,'content-type':'application/json'},body:'{}'});if(r.ok){geo=await r.json();try{sessionStorage.setItem('bh-geo',JSON.stringify(geo))}catch(e){}if(curMode==='auto'&&CUR[geo.currency])curr=geo.currency;ch=true}}}catch(e){}
+try{const fx=JSON.parse(localStorage.getItem('bh-fx')||'null');if(!fx||Date.now()-fx.t>12*36e5){const r=await fetch('https://open.er-api.com/v6/latest/USD');const j=await r.json();if(j&&j.rates){for(const k in CUR)if(j.rates[k])CUR[k].r=j.rates[k];try{localStorage.setItem('bh-fx',JSON.stringify({t:Date.now(),r:j.rates}))}catch(e){}ch=true}}}catch(e){}
+if(ch&&window.bhCurFill)bhCurFill()})();
 (async()=>{try{if(!window.BH)return;const rows=await BH.api.catalog();if(!rows.length)return;
 const m=new Map(rows.map(r=>[r.id,r]));
 for(let i=P.length-1;i>=0;i--){const p=P[i],r=m.get(p.id);if(!r)continue;
