@@ -4,7 +4,7 @@
 <title>Staff Desk — Bloxhype</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0A0A0C">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0A0C'/%3E%3Cpath d='M8 24 22 6l3 3-14 18z' fill='%23E8274B'/%3E%3C/svg%3E">
+<link rel="icon" href="images/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="portal.css">
 <style>
@@ -121,7 +121,7 @@ kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bot
 </style>
 <script src="config.js"></script><script src="db.js"></script><script src="notify.js"></script>
 </head><body>
-<header class="top"><a class="logo" href="index.html">Blox<b>hype</b></a><span class="tag">Staff desk</span><span class="sp"></span><div class="hctl" id="hctl"></div></header>
+<header class="top"><a class="logo" href="index.html"><img src="images/logo.png" alt="" style="width:30px;height:30px;vertical-align:-8px;margin-right:6px">Blox<b>hype</b></a><span class="tag">Staff desk</span><span class="sp"></span><div class="hctl" id="hctl"></div></header>
 <div class="demo" id="demo" hidden>Demo mode: data lives only in this browser.</div>
 <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
 <dialog id="dlg"></dialog>
@@ -368,7 +368,7 @@ async function catalogView(){
     catch(x){N.sound('error');$('#ce').textContent=x.message}b.disabled=false};
 }
 const fmtD=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-const REASONS={restock:'Restock',delivery:'Delivered',missing:'Missing / stolen',damaged:'Damaged / lost',correction:'Correction',return:'Returned',count:'Recount'};
+const REASONS={order:'Ordered (auto)',cancel:'Cancelled (auto)',restock:'Restock',delivery:'Delivered',missing:'Missing / stolen',damaged:'Damaged / lost',correction:'Correction',return:'Returned',count:'Recount'};
 function itemFor(i){const n=(i.n||'').toLowerCase();return CAT.find(c=>c.id===i.id)||CAT.find(c=>c.n.toLowerCase()===n)||CAT.find(c=>n&&(c.n.toLowerCase().includes(n)||n.includes(c.n.toLowerCase())))}
 async function logDelivery(){
   const o=sel,d=$('#dlg');await loadItems();
@@ -413,9 +413,9 @@ async function stockView(tab='inv'){
   $$('#dlg [data-t]').forEach(b=>b.onclick=()=>stockView(b.dataset.t));$('#sx').onclick=()=>{d.close();d.style.maxWidth=''};
   if(tab==='log')return stockLog();
   $('#stb').innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><input id="sf2" placeholder="Search items…" style="max-width:240px"><select id="sfs" style="width:auto"><option value="">All</option><option value="low">Running low</option><option value="out">Out</option><option value="in">In stock</option><option value="untracked">Not counted</option></select></div>
-  <p class="mut" style="font-size:12.5px;margin:0 0 8px">Shoppers never see your full count. When an item is at or below its "Low at" number, the shop shows the real number left ("Only 3 left"). Not counted = the shop uses the Catalog setting instead.</p>
-  <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>Item</th><th>Status</th><th>On hand</th><th>Low at</th><th>Change stock</th><th></th></tr></thead><tbody>
-  ${STK.sort((a,b)=>({out:0,low:1,in:2,untracked:3}[a.st]-{out:0,low:1,in:2,untracked:3}[b.st])).map(s=>`<tr data-id="${s.id}" data-st="${s.st}" data-q="${esc((s.n+' '+G[s.g]+' '+s.k).toLowerCase())}"><td><b>${esc(s.n)}</b><br><small class="mut">${G[s.g]||s.g} · ${s.k}</small></td><td><span class="pill" style="--c:${SL[s.st][1]}">${SL[s.st][0]}</span></td><td style="font:700 18px var(--sans)">${s.q??'—'}</td>
+  <p class="mut" style="font-size:12.5px;margin:0 0 8px">The shop shows 1 for every 5 you have (3 here = 1 on the shop, 10 = 2). Orders take stock off automatically and cancelling puts it back. Running low = at or below "Low at", time to restock. Not counted = the shop uses the Catalog setting.</p>
+  <div style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>Item</th><th>Status</th><th>On hand</th><th>Shop shows</th><th>Low at</th><th>Change stock</th><th></th></tr></thead><tbody>
+  ${STK.sort((a,b)=>({out:0,low:1,in:2,untracked:3}[a.st]-{out:0,low:1,in:2,untracked:3}[b.st])).map(s=>`<tr data-id="${s.id}" data-st="${s.st}" data-q="${esc((s.n+' '+G[s.g]+' '+s.k).toLowerCase())}"><td><b>${esc(s.n)}</b><br><small class="mut">${G[s.g]||s.g} · ${s.k}</small></td><td><span class="pill" style="--c:${SL[s.st][1]}">${SL[s.st][0]}</span></td><td style="font:700 18px var(--sans)">${s.q??'—'}</td><td class="mut">${s.q==null?'—':s.q<=0?'Sold out':Math.ceil(s.q/5)+' left'}</td>
   <td><input type="number" min="0" value="${s.low}" data-low style="width:64px"></td>
   <td><div style="display:flex;gap:4px"><input type="number" data-amt placeholder="Qty" style="width:70px"><select data-why style="width:auto"><option value="restock">+ Restock</option><option value="return">+ Returned</option><option value="missing">− Missing / stolen</option><option value="damaged">− Damaged / lost</option><option value="correction">± Correction</option><option value="count">= Recount (set total)</option></select><input data-note placeholder="Note" style="width:120px"><button class="btn" data-go style="padding:6px 12px">Save</button></div></td>
   <td><button class="ib" data-h title="History">${I.clock||'⏱'}</button></td></tr>`).join('')}</tbody></table></div><p class="err" id="se"></p>`;

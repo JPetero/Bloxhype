@@ -38,8 +38,9 @@ In the staff desk, admins click the **tag icon** (Catalog) at the top. Change a 
 Click the **box icon** at the top of the staff desk (`supabase-stock.sql` must have been run once).
 - **Inventory:** each item's real count, its "Low at" alert number, and status (In stock, Running low, Out, Not counted). Use **+ Restock**, **− Missing / stolen**, **− Damaged / lost**, **± Correction**, or **= Recount** (type the total you actually have). Missing and damaged need a note.
 - **Activity log:** every change with who did it, when, why, and the order and customer for deliveries. Filter it, or **Export CSV**. The top tiles show what was delivered and what went missing in the last 30 days; if "missing" keeps growing, recount and check the log by staff name.
-- **Shop:** shoppers never see your full count. When an item is at or below its "Low at" number, the shop shows the real number left ("Only 3 left"). At 0 it shows Sold out.
+- **Shop:** shows 1 for every 5 real units, rounded up (3 real = 1, 10 real = 2). It shows Sold out only when the real count reaches 0.
+- **Automatic:** a placed order takes its items off the count right away; cancelling the order puts them back. Run `supabase-stock2.sql` once for this.
 
 ## Deliveries and chargebacks
-In an order, click **Log delivery**, check the items, add a note (trade server, proof link), and confirm. Stock goes down, the order is marked Fulfilled, and a staff-only note records who delivered what to which Roblox user and when.
+In an order, click **Log delivery**, check the items, add a note (trade server, proof link), and confirm. The order is marked Fulfilled (stock already came off when it was placed), and a staff-only note records who delivered what to which Roblox user and when.
 **Dispute record** opens one printable page with the order, customer details, delivery record and the full chat with timestamps. Save it as a PDF and send it with any chargeback response.
