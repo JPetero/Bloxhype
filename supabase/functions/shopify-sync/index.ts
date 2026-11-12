@@ -15,7 +15,12 @@
 //   SHOPIFY_API_VERSION optional, default 2026-04
 
 const env = (k: string) => Deno.env.get(k) || "";
-const SHOP = env("SHOPIFY_SHOP").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+const LIVE_SHOP = env("SHOPIFY_SHOP").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+// Test mode: orders placed with an @example.com or @bloxhype.test email go to the free dev store,
+// where Shopify's test card gateway is on (card number 1 = approved). Real orders are never affected.
+const TEST_SHOP = (env("SHOPIFY_TEST_SHOP") || "bloxhype-test.myshopify.com").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+const isTest = (o: any) => /@(example\.com|bloxhype\.test)$/i.test(String(o?.email || ""));
+const shopOf = (o: any) => isTest(o) ? TEST_SHOP : LIVE_SHOP;
 const VER = env("SHOPIFY_API_VERSION") || "2026-04";
 const SB = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const SITE = (env("SITE_URL") || "https://bloxhype.netlify.app").replace(/\/$/, "");
@@ -28,10 +33,10 @@ const LABEL: Record<string, string> = {
 };
 const ALL_TAGS = [...Object.values(LABEL), "Awaiting payment"];
 
-let tok = "", tokExp = 0;
-async function token(): Promise<string> {
-  if (env("SHOPIFY_ADMIN_TOKEN")) return env("SHOPIFY_ADMIN_TOKEN");
-  if (tok && Date.now() < tokExp) return tok;
+const toks: Record<string, { t: string; exp: number }> = {};
+async function token(SHOP: string): Promise<string> {
+  if (SHOP === LIVE_SHOP && env("SHOPIFY_ADMIN_TOKEN")) return env("SHOPIFY_ADMIN_TOKEN");
+  const c = toks[SHOP]; if (c && Date.now() < c.exp) return c.t;
   const r = await fetch(`https://${SHOP}/admin/oauth/access_token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -39,13 +44,13 @@ async function token(): Promise<string> {
   });
   const j = await r.json().catch(() => ({}));
   if (!j.access_token) throw new Error("Shopify sign-in failed: " + JSON.stringify(j).slice(0, 300));
-  tok = j.access_token; tokExp = Date.now() + ((j.expires_in || 3600) - 300) * 1000;
-  return tok;
+  toks[SHOP] = { t: j.access_token, exp: Date.now() + ((j.expires_in || 3600) - 300) * 1000 };
+  return j.access_token;
 }
-async function gql(query: string, variables: unknown) {
+async function gql(SHOP: string, query: string, variables: unknown) {
   const r = await fetch(`https://${SHOP}/admin/api/${VER}/graphql.json`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": await token() },
+    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": await token(SHOP) },
     body: JSON.stringify({ query, variables }),
   });
   const j = await r.json().catch(() => ({}));
@@ -60,10 +65,10 @@ const getOrder = async (ref: string) => (await db(`orders?ref=eq.${encodeURIComp
 const patch = (ref: string, body: unknown, extra = "") => db(`orders?ref=eq.${encodeURIComponent(ref)}${extra}`, { method: "PATCH", body: JSON.stringify(body) });
 const note = (ref: string, body: string, internal = true) => db("messages", { method: "POST", body: JSON.stringify({ ref, sender: "system", body, internal }) });
 
-let shopCur = "";
-async function shopCurrency() {
-  if (!shopCur) shopCur = (await gql(`{ shop { currencyCode } }`, {}))?.shop?.currencyCode || "USD";
-  return shopCur;
+const shopCurs: Record<string, string> = {};
+async function shopCurrency(shop: string) {
+  if (!shopCurs[shop]) shopCurs[shop] = (await gql(shop, `{ shop { currencyCode } }`, {}))?.shop?.currencyCode || "USD";
+  return shopCurs[shop];
 }
 let rates: Record<string, number> | null = null;
 async function usdTo(cur: string) {
@@ -110,31 +115,32 @@ async function create(o: any) {
   }
   const pc = /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : "USD";
   try { return await draftIn(o, v, pc, pc === "USD" ? 1 : await usdTo(pc)); }
-  catch (_) { const sc = await shopCurrency(); return await draftIn(o, v, sc, await usdTo(sc)); } // currency not enabled in Shopify Markets: use the shop currency
+  catch (_) { const sc = await shopCurrency(shopOf(o)); return await draftIn(o, v, sc, await usdTo(sc)); } // currency not enabled in Shopify Markets: use the shop currency
 }
 async function draftIn(o: any, v: any, cur: string, k: number) {
   const amt = (n: number) => ({ amount: (n * k).toFixed(2), currencyCode: cur });
-  const found = await gql(`query($q: String!) { customers(first: 1, query: $q) { nodes { id } } }`, { q: `email:${o.email}` }).catch(() => null);
+  const S = shopOf(o);
+  const found = await gql(S, `query($q: String!) { customers(first: 1, query: $q) { nodes { id } } }`, { q: `email:${o.email}` }).catch(() => null);
   const cid = found?.customers?.nodes?.[0]?.id;
   const input: any = {
     email: o.email,
     presentmentCurrencyCode: cur,
     note: `Bloxhype order ${o.ref}\nRoblox username: ${o.username}\nTotal: $${v.total.toFixed(2)} USD` + (cur !== "USD" ? ` (${cur} ${(v.total * k).toFixed(2)})` : "") + (o.discord ? `\nDiscord: ${o.discord}` : ""),
-    tags: ["Bloxhype", LABEL[o.status] || "New", `Roblox: ${o.username}`],
+    tags: [...(isTest(o) ? ["TEST"] : []), "Bloxhype", LABEL[o.status] || "New", `Roblox: ${o.username}`],
     customAttributes: [{ key: "Bloxhype order", value: o.ref }, { key: "Roblox username", value: o.username }, ...(o.discord ? [{ key: "Discord", value: o.discord }] : [])],
     lineItems: v.lines.map((l: any) => ({ title: l.title, quantity: l.qty, originalUnitPriceWithCurrency: amt(l.price), requiresShipping: false, taxable: false })),
   };
   if (cid) input.purchasingEntity = { customerId: cid };
   if (v.disc > 0) input.appliedDiscount = { title: v.code || "Discount", value: +(v.disc * k).toFixed(2), valueType: "FIXED_AMOUNT" };
-  const d = await gql(`mutation($input: DraftOrderInput!) { draftOrderCreate(input: $input) { draftOrder { id name invoiceUrl } userErrors { field message } } }`, { input });
+  const d = await gql(S, `mutation($input: DraftOrderInput!) { draftOrderCreate(input: $input) { draftOrder { id name invoiceUrl } userErrors { field message } } }`, { input });
   const res = d?.draftOrderCreate;
   if (!res?.draftOrder) throw new Error("Shopify rejected the draft order: " + JSON.stringify(res?.userErrors || d).slice(0, 400));
   return res.draftOrder as { id: string; name: string; invoiceUrl: string };
 }
-async function setTag(id: string, status: string) {
+async function setTag(S: string, id: string, status: string) {
   const want = LABEL[status] || "New";
-  await gql(`mutation($id: ID!, $tags: [String!]!) { tagsRemove(id: $id, tags: $tags) { userErrors { message } } }`, { id, tags: ALL_TAGS.filter(t => t !== want) });
-  const d = await gql(`mutation($id: ID!, $tags: [String!]!) { tagsAdd(id: $id, tags: $tags) { userErrors { message } } }`, { id, tags: [want] });
+  await gql(S, `mutation($id: ID!, $tags: [String!]!) { tagsRemove(id: $id, tags: $tags) { userErrors { message } } }`, { id, tags: ALL_TAGS.filter(t => t !== want) });
+  const d = await gql(S, `mutation($id: ID!, $tags: [String!]!) { tagsAdd(id: $id, tags: $tags) { userErrors { message } } }`, { id, tags: [want] });
   const e = d?.tagsAdd?.userErrors; if (e?.length) throw new Error("Shopify tag error: " + e.map((x: any) => x.message).join("; "));
 }
 
@@ -165,11 +171,11 @@ async function onPaid(p: any) {
   return "paid";
 }
 
-async function setup() {
-  const has = await gql(`{ webhookSubscriptions(first: 50) { nodes { id topic endpoint { __typename ... on WebhookHttpEndpoint { callbackUrl } } } } }`, {}).catch(() => null);
+async function setup(S: string) {
+  const has = await gql(S, `{ webhookSubscriptions(first: 50) { nodes { id topic endpoint { __typename ... on WebhookHttpEndpoint { callbackUrl } } } } }`, {}).catch(() => null);
   const exists = has?.webhookSubscriptions?.nodes?.some((n: any) => n.topic === "ORDERS_PAID" && n.endpoint?.callbackUrl === SELF);
   if (exists) return "webhook already registered";
-  const d = await gql(`mutation($t: WebhookSubscriptionTopic!, $s: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $t, webhookSubscription: $s) { webhookSubscription { id } userErrors { field message } } }`,
+  const d = await gql(S, `mutation($t: WebhookSubscriptionTopic!, $s: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $t, webhookSubscription: $s) { webhookSubscription { id } userErrors { field message } } }`,
     { t: "ORDERS_PAID", s: { callbackUrl: SELF, format: "JSON" } });
   const e = d?.webhookSubscriptionCreate?.userErrors; if (e?.length) throw new Error("Webhook: " + JSON.stringify(e));
   return "webhook registered";
@@ -177,7 +183,7 @@ async function setup() {
 async function markPaid(ref: string) {
   const o = await getOrder(ref);
   if (!o?.shopify_id?.includes("/DraftOrder/")) throw new Error("No unpaid Shopify draft for this order");
-  const d = await gql(`mutation($id: ID!) { draftOrderComplete(id: $id) { draftOrder { order { id name } } userErrors { message } } }`, { id: o.shopify_id });
+  const d = await gql(shopOf(o), `mutation($id: ID!) { draftOrderComplete(id: $id) { draftOrder { order { id name } } userErrors { message } } }`, { id: o.shopify_id });
   const e = d?.draftOrderComplete?.userErrors; if (e?.length) throw new Error("Shopify: " + e.map((x: any) => x.message).join("; "));
   return "completed";
 }
@@ -197,7 +203,7 @@ Deno.serve(async (req) => {
   if (!env("BH_HOOK_SECRET") || req.headers.get("x-bh-secret") !== env("BH_HOOK_SECRET")) return new Response("forbidden", { status: 403 });
   const body = JSON.parse(raw || "{}");
   try {
-    if (body.action === "setup") return new Response(await setup());
+    if (body.action === "setup") return new Response(`live: ${await setup(LIVE_SHOP)}; test: ${await setup(TEST_SHOP).catch(e => "skipped (" + e.message + ")")}`);
     if (body.action === "markPaid") return new Response(await markPaid(body.ref));
   } catch (e) {
     if (body.ref) await note(body.ref, "⚠ Shopify: " + String((e as Error).message).slice(0, 400)).catch(() => {});
@@ -216,13 +222,13 @@ Deno.serve(async (req) => {
         const s = await create(o);
         await patch(ref, { shopify_id: s.id, shopify_name: s.name, pay_url: s.invoiceUrl, shopify_error: null });
         const now = await getOrder(ref);
-        if (now.status !== o.status) await setTag(s.id, now.status);
+        if (now.status !== o.status) await setTag(shopOf(o), s.id, now.status);
       } catch (e) { await patch(ref, { shopify_id: "error", shopify_error: String((e as Error).message).slice(0, 500) }); throw e; }
     } else if (o.shopify_id === "creating") {
       await new Promise(r => setTimeout(r, 4000)); o = await getOrder(ref);
-      if (o.shopify_id?.startsWith("gid://")) await setTag(o.shopify_id, o.status);
+      if (o.shopify_id?.startsWith("gid://")) await setTag(shopOf(o), o.shopify_id, o.status);
     } else {
-      await setTag(o.shopify_id, o.status);
+      await setTag(shopOf(o), o.shopify_id, o.status);
       if (o.shopify_error) await patch(ref, { shopify_error: null });
     }
     return new Response("synced");
