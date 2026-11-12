@@ -168,11 +168,11 @@ function header(){
   <button class="ib${on?'':' off'}" id="hS" title="${on?'Mute sounds':'Turn sounds on'}" aria-label="Toggle sounds">${on?I.sound:I.mute}</button>
   <button class="ib" id="hK" title="Stock tracker" aria-label="Stock tracker">${I.box}</button>
   <button class="ib" id="hG" title="Settings" aria-label="Settings">${I.gear}</button>
-  ${me.role==='admin'?`<button class="ib" id="hC" title="Catalog: prices and stock" aria-label="Catalog">${I.tag}</button><button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button>`:''}
+  ${me.role==='admin'?`<button class="ib" id="hC" title="Catalog: prices and stock" aria-label="Catalog">${I.tag}</button><button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button><button class="ib" id="hD" title="Discount codes" aria-label="Discount codes" style="font-weight:800">%</button>`:''}
   <button class="ib" id="hO" title="Sign out" aria-label="Sign out">${I.out}</button>`;
   $('#hS').onclick=()=>{N.set('bh-snd',on?'off':'on');header();if(!on)N.sound('message')};
   $('#hG').onclick=settings;$('#hO').onclick=async()=>{await api.logout();clearInterval(poll);me=null;prev=null;header();N.badge(0);loginView()};
-  $('#hK').onclick=()=>stockView();if($('#hT'))$('#hT').onclick=teamView;if($('#hC'))$('#hC').onclick=catalogView;
+  $('#hK').onclick=()=>stockView();if($('#hT'))$('#hT').onclick=teamView;if($('#hD'))$('#hD').onclick=codesView;if($('#hC'))$('#hC').onclick=catalogView;
 }
 function loginView(msg){
   header();
@@ -508,11 +508,32 @@ function stockLog(item){
 }
 async function teamView(){
   team=await api.team().catch(()=>team);const d=$('#dlg');
-  d.innerHTML=`<h2 style="margin:0 0 10px;font:800 28px var(--serif);text-transform:uppercase">Team</h2><ul class="team" style="list-style:none;padding:0;margin:0 0 14px">${team.map(t=>`<li><span>${esc(t.name)}</span><span class="mut">${t.role==='admin'?'Admin':'Agent'} · ${orders.filter(o=>o.assigned===t.id&&OPEN.includes(o.status)).length} open</span></li>`).join('')}</ul>
-  ${LIVE?`<p class="mut" style="font-size:13px">To add staff: in Supabase go to Authentication → Users → Add user, then run the staff insert in SQL Editor (see ORDER-SYSTEM-SETUP.md).</p>`:
-  `<form id="af"><label class="fl"><span>Name</span><input name="n" required></label><label class="fl"><span>Email</span><input name="e" type="email" required></label><label class="fl"><span>Password</span><input name="p" type="password" minlength="8" required autocomplete="new-password"></label><label class="fl"><span>Role</span><select name="r"><option value="agent">Agent</option><option value="admin">Admin</option></select></label><p class="err" id="ae"></p><button class="btn">Add staff member</button></form>`}
+  d.innerHTML=`<h2 style="margin:0 0 10px;font:800 28px var(--serif);text-transform:uppercase">Team</h2><ul class="team" style="list-style:none;padding:0;margin:0 0 14px">${team.map(t=>`<li style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">${esc(t.name)}${t.id===me.id?' <span class="mut">(you)</span>':''}</span><span class="mut">${orders.filter(o=>o.assigned===t.id&&OPEN.includes(o.status)).length} open</span>
+  ${t.id===me.id?`<span class="mut">${t.role==='admin'?'Admin':'Agent'}</span>`:`<select data-role="${t.id}" aria-label="Role for ${esc(t.name)}"><option value="agent"${t.role!=='admin'?' selected':''}>Agent</option><option value="admin"${t.role==='admin'?' selected':''}>Admin</option></select><button class="btn g" data-rm="${t.id}" data-n="${esc(t.name)}" style="padding:4px 10px">Remove</button>`}</li>`).join('')}</ul>
+  <h3 style="margin:0 0 6px">Add a staff member</h3>
+  <form id="af"><label class="fl"><span>Name</span><input name="n" required maxlength="40"></label><label class="fl"><span>Email (their login)</span><input name="e" type="email" required></label><label class="fl"><span>Temporary password (give it to them privately)</span><input name="p" type="password" minlength="8" required autocomplete="new-password"></label><label class="fl"><span>Role</span><select name="r"><option value="agent">Agent</option><option value="admin">Admin</option></select></label><p class="err" id="ae"></p><button class="btn">Add staff member</button></form>
   <button class="btn g" style="margin-top:10px" onclick="this.closest('dialog').close()">Close</button>`;
-  const f=$('#af');if(f)f.onsubmit=async e=>{e.preventDefault();try{await api.addStaff({name:f.n.value.trim(),email:f.e.value.trim(),pw:f.p.value,role:f.r.value});teamView()}catch(x){$('#ae').textContent=x.message}};
+  const err=m=>$('#ae').textContent=m;
+  const f=$('#af');f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;try{await api.addStaff({name:f.n.value.trim(),email:f.e.value.trim(),pw:f.p.value,role:f.r.value});teamView()}catch(x){err(x.message);b.disabled=false}};
+  d.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm(`Remove ${b.dataset.n} from the team? Their login is deleted and their open orders become unassigned.`))return;try{await api.removeStaff(b.dataset.rm);teamView()}catch(x){err(x.message)}});
+  d.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api.setRole(s.dataset.role,s.value);teamView()}catch(x){err(x.message)}});
+  if(!d.open)d.showModal();
+}
+async function codesView(){
+  const d=$('#dlg');let cs=[];try{cs=await api.codes()}catch(x){alert(x.message);return}
+  d.innerHTML=`<h2 style="margin:0 0 10px;font:800 28px var(--serif);text-transform:uppercase">Discount codes</h2>
+  ${cs.length?`<ul class="team" style="list-style:none;padding:0;margin:0 0 14px">${cs.map(c=>`<li style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:monospace">${esc(c.code)}</b><span class="mut" style="flex:1">${esc(c.label)}</span><button class="btn g" data-del="${esc(c.code)}" style="padding:4px 10px">Delete</button></li>`).join('')}</ul>`:'<p class="mut">No codes yet.</p>'}
+  <h3 style="margin:0 0 6px">Create a code</h3>
+  <form id="cf"><label class="fl"><span>Code</span><input name="c" required maxlength="30" pattern="[A-Za-z0-9_\-]{2,30}" placeholder="e.g. SUMMER25" style="text-transform:uppercase"></label>
+  <label class="fl"><span>Type</span><select name="t"><option value="pct">Percent off</option><option value="amt">Dollar amount off</option></select></label>
+  <label class="fl"><span>Amount (% or $)</span><input name="v" type="number" min="0.01" step="0.01" required></label>
+  <label class="fl"><span>Minimum order in $ (optional)</span><input name="m" type="number" min="0" step="0.01"></label>
+  <label class="fl"><span>Label shown to shoppers (optional)</span><input name="l" maxlength="60" placeholder="Made automatically if empty"></label>
+  <p class="err" id="ce"></p><button class="btn">Save code</button></form>
+  <p class="mut" style="font-size:12px">Saving an existing code updates it. Deleted codes stop working right away; orders already placed keep their discount.</p>
+  <button class="btn g" style="margin-top:6px" onclick="this.closest('dialog').close()">Close</button>`;
+  const f=$('#cf');f.onsubmit=async e=>{e.preventDefault();try{await api.codeSave({code:f.c.value.trim().toUpperCase(),type:f.t.value,value:+f.v.value,min:+f.m.value||0,label:f.l.value.trim()});codesView()}catch(x){$('#ce').textContent=x.message}};
+  d.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm(`Delete code ${b.dataset.del}? It stops working immediately.`))return;try{await api.codeDelete(b.dataset.del);codesView()}catch(x){$('#ce').textContent=x.message}});
   if(!d.open)d.showModal();
 }
 addEventListener('keydown',e=>{

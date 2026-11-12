@@ -29,6 +29,7 @@ const match = (o, user, key) => o.username.toLowerCase() === clean(user).toLower
   (o.ref.toUpperCase() === clean(key).toUpperCase() || o.email.toLowerCase() === clean(key).toLowerCase());
 
 const demo = {
+  async checkCode(c){ return ({HYPE10:{type:'pct',v:10,label:'10% off everything'},BLOX20:{type:'pct',v:20,min:25,label:'20% off orders over $25'}})[String(c).toUpperCase()] || null; },
   async placeOrder(o){
     if(!USER_RE.test(o.username)) throw new Error('Invalid Roblox username');
     const d = load(), ref = newRef(), now = new Date().toISOString();
@@ -150,7 +151,16 @@ const live = {
   async shopifyRetry(ref){ return q((await client()).rpc('staff_shopify_retry', {p_ref:ref})); },
   async pay(ref, user){ return q((await client()).rpc('order_pay', {p_ref:ref, p_user:user})); },
   async markPaid(ref){ return q((await client()).rpc('staff_mark_paid', {p_ref:ref})); },
-  async addStaff(){ throw new Error('In live mode, add staff in Supabase (see ORDER-SYSTEM-SETUP.md).'); }
+  async checkCode(c){ return q((await client()).rpc('check_code', {p_code:c})); },
+  async codes(){ return (await q((await client()).rpc('staff_codes'))) || []; },
+  async codeSave(c){ return q((await client()).rpc('staff_code_save', {p_code:c.code, p_type:c.type, p_value:c.value, p_min:c.min || 0, p_label:c.label || ''})); },
+  async codeDelete(c){ return q((await client()).rpc('staff_code_delete', {p_code:c})); },
+  async teamCall(body){ const c = await client(), t = (await c.auth.getSession()).data.session?.access_token;
+    const r = await fetch(C.supabaseUrl + '/functions/v1/shopify-sync', {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + t, apikey:C.supabaseKey}, body:JSON.stringify(body)});
+    const j = await r.json().catch(() => ({})); if(!r.ok || j.error) throw new Error(j.error || 'Request failed'); return j; },
+  async addStaff(s){ return live.teamCall({action:'teamAdd', name:s.name, email:s.email, password:s.pw, role:s.role}); },
+  async removeStaff(id){ return live.teamCall({action:'teamRemove', id}); },
+  async setRole(id, role){ return live.teamCall({action:'teamRole', id, role}); },
 };
 
 window.BH = {LIVE, STATUS, USER_RE, api: LIVE ? live : demo};

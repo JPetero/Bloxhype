@@ -89,6 +89,9 @@ async function shopPrices() {
   const block = src.match(/const CODES=\{([\s\S]*?)\n\};/)?.[1] || "";
   const cre = /(\w+):\{type:'(pct|amt)',v:([\d.]+)(?:,min:([\d.]+))?/g; let c;
   while ((c = cre.exec(block))) codes[c[1].toUpperCase()] = { type: c[2], v: +c[3], min: c[4] ? +c[4] : undefined };
+  // discount codes are managed by admins in the staff page (discount_codes table)
+  const dc = await db("discount_codes?active=eq.true&select=code,type,value,min_total");
+  if (Array.isArray(dc)) { for (const k in codes) delete codes[k]; for (const r of dc) codes[String(r.code).toUpperCase()] = { type: r.type, v: +r.value, min: r.min_total ? +r.min_total : undefined }; }
   const over = await db("catalog?select=id,price,hidden");
   if (Array.isArray(over)) for (const r of over) { const it = items.get(r.id); if (it && r.price != null) it.p = +r.price; }
   return { items, codes };
@@ -138,24 +141,19 @@ async function draftIn(o: any, v: any, cur: string, k: number) {
   return res.draftOrder as { id: string; name: string; invoiceUrl: string };
 }
 // email the buyer their order number, how to find the order again, and the pay link (Shopify sends it)
+// email the buyer their pay link (Shopify sends it). The order number is only shown after payment.
 async function sendInvoice(o: any, id: string) {
-  const link = `${SITE}/orders.html?user=${encodeURIComponent(o.username)}&ref=${encodeURIComponent(o.ref)}`;
-  const msg = `Thanks for your Bloxhype order!
+  const msg = `Thanks for shopping at Bloxhype!
 
-Your order number: ${o.ref}
-Roblox username: ${o.username}
+Your items are reserved. Use the button below to complete your payment.
 
 ` +
-    `Keep this email. To pay, chat with our staff and get your items, open:
-${link}
+    `As soon as you've paid, you'll get your order number and a link to chat with our staff and receive your items.
 
 ` +
-    `Or go to ${SITE}/orders.html and enter your Roblox username plus your order number (${o.ref}) or this email address.
-
-` +
-    `Use the button below to pay. Staff will never ask for your Roblox password.`;
+    `Staff will never ask for your Roblox password.`;
   const d = await gql(shopOf(o), `mutation($id: ID!, $email: EmailInput) { draftOrderInvoiceSend(id: $id, email: $email) { userErrors { message } } }`,
-    { id, email: { to: o.email, subject: `Your Bloxhype order ${o.ref}`, customMessage: msg } });
+    { id, email: { to: o.email, subject: `Complete your Bloxhype payment`, customMessage: msg } });
   const e = d?.draftOrderInvoiceSend?.userErrors; if (e?.length) throw new Error(e.map((x: any) => x.message).join("; "));
 }
 async function setTag(S: string, id: string, status: string) {
@@ -232,9 +230,47 @@ async function markPaid(ref: string) {
   return "completed";
 }
 
+// ---- staff page (admin only): add / remove staff, change role. Caller proves who they are with their login token.
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+const authApi = (path: string, init: RequestInit = {}) => fetch(`${SB}/auth/v1/${path}`, { ...init, headers: { apikey: SRK, Authorization: `Bearer ${SRK}`, "Content-Type": "application/json", ...(init.headers || {}) } });
+async function teamAction(req: Request, body: any) {
+  const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  const who = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: SRK, Authorization: `Bearer ${jwt}` } }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!who?.id) return reply({ error: "Please sign in again." }, 401);
+  const me = (await db(`staff?id=eq.${who.id}&select=id,name,role`))[0];
+  if (me?.role !== "admin") return reply({ error: "Admins only." }, 403);
+  const name = String(body.name || "").trim().slice(0, 40), role = body.role === "admin" ? "admin" : "agent";
+  if (body.action === "teamAdd") {
+    const email = String(body.email || "").trim().toLowerCase(), pw = String(body.password || "");
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return reply({ error: "Enter a name and a valid email." }, 400);
+    if (pw.length < 8) return reply({ error: "Temporary password must be at least 8 characters." }, 400);
+    const r = await authApi("admin/users", { method: "POST", body: JSON.stringify({ email, password: pw, email_confirm: true }) });
+    const u = await r.json().catch(() => ({}));
+    if (!r.ok || !u.id) return reply({ error: /already|registered|exists/i.test(JSON.stringify(u)) ? "That email already has an account." : "Could not create the login: " + (u.msg || u.message || r.status) }, 400);
+    const ins = await db("staff", { method: "POST", body: JSON.stringify({ id: u.id, name, role }) });
+    if (!Array.isArray(ins)) { await authApi(`admin/users/${u.id}`, { method: "DELETE" }); return reply({ error: "Could not add to the team." }, 500); }
+    return reply({ ok: true });
+  }
+  const id = String(body.id || "");
+  if (!/^[0-9a-f-]{36}$/.test(id)) return reply({ error: "Unknown staff member." }, 400);
+  if (id === me.id) return reply({ error: "You can't change or remove your own account here." }, 400);
+  if (body.action === "teamRole") { await db(`staff?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ role }) }); return reply({ ok: true }); }
+  if (body.action === "teamRemove") {
+    const r = await authApi(`admin/users/${id}`, { method: "DELETE" }); // removes their login; the staff row goes with it
+    if (!r.ok) await db(`staff?id=eq.${id}`, { method: "DELETE" });
+    return reply({ ok: true });
+  }
+  return reply({ error: "Unknown action" }, 400);
+}
+
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return new Response("ok");
   const raw = await req.text();
+  if (!req.headers.get("x-shopify-hmac-sha256") && !req.headers.get("x-bh-secret")) {
+    try { const b = JSON.parse(raw || "{}"); if (String(b.action || "").startsWith("team")) return await teamAction(req, b); } catch (_) { /* fall through */ }
+  }
   // Shopify webhook
   const sig = req.headers.get("x-shopify-hmac-sha256");
   if (sig) {

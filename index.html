@@ -836,18 +836,13 @@ const DESC={knife:'A melee knife for Murderer rounds, delivered to your inventor
 /* ---------- Discount codes: edit these ---------- */
 /* Where customers find promo codes. Replace each url with your real channel link. */
 const SOCIAL=[{n:'TikTok',t:'Codes in our latest videos',url:'https://www.tiktok.com/',c:'#FF2D55',i:'♪'},{n:'YouTube',t:'Codes in videos and Shorts',url:'https://www.youtube.com/',c:'#FF0000',i:'▶'},{n:'Discord',t:'Code drops for members',url:'https://discord.com/',c:'#5865F2',i:'💬'},{n:'Instagram',t:'Codes in Reels and stories',url:'https://www.instagram.com/',c:'#E1306C',i:'◎'}];
-const CODES={
-HYPE10:{type:'pct',v:10,label:'10% off everything'},
-BLOX20:{type:'pct',v:20,min:25,label:'20% off orders over $25'},
-GODLY5:{type:'amt',v:5,min:15,label:'$5 off orders over $15'},
-WELCOME:{type:'pct',v:15,label:'15% off your first order'}
-};
+const CODES={}; /* filled by BH.api.checkCode: admins manage codes in the staff page */
 const BONUS=30; // spend target shown in the bag
 
 const CUR={USD:{r:1,s:'$'},PHP:{r:58,s:'₱'},GBP:{r:.79,s:'£'},EUR:{r:.92,s:'€'},AUD:{r:1.52,s:'A$'},CAD:{r:1.37,s:'C$'},SGD:{r:1.34,s:'S$'},NZD:{r:1.68,s:'NZ$'},HKD:{r:7.8,s:'HK$'},JPY:{r:150,s:'¥'},KRW:{r:1380,s:'₩'},MYR:{r:4.7,s:'RM'},IDR:{r:16000,s:'Rp'},THB:{r:36,s:'฿'},VND:{r:25000,s:'₫'},INR:{r:83,s:'₹'},AED:{r:3.67,s:'AED '},SAR:{r:3.75,s:'SAR '},CHF:{r:.9,s:'CHF '},SEK:{r:10.5,s:'kr '},NOK:{r:10.7,s:'kr '},DKK:{r:6.9,s:'kr '},PLN:{r:4,s:'zł '},BRL:{r:5.4,s:'R$'},MXN:{r:18,s:'MX$'},TRY:{r:34,s:'₺'},ARS:{r:950,s:'AR$'},DZD:{r:134,s:'DA '},EGP:{r:48,s:'E£'},ZAR:{r:18,s:'R '},NGN:{r:1500,s:'₦'},CNY:{r:7.2,s:'CN¥'},TWD:{r:32,s:'NT$'},PKR:{r:280,s:'Rs '},BDT:{r:120,s:'৳'},LKR:{r:300,s:'Rs '},NPR:{r:134,s:'Rs '},KES:{r:129,s:'KSh '},GHS:{r:15,s:'GH₵'},MAD:{r:9.9,s:'DH '},ILS:{r:3.7,s:'₪'},QAR:{r:3.64,s:'QR '},KWD:{r:.31,s:'KD '},BHD:{r:.38,s:'BD '},OMR:{r:.38,s:'OMR '},JOD:{r:.71,s:'JD '},CZK:{r:23,s:'Kč '},HUF:{r:360,s:'Ft '},RON:{r:4.6,s:'lei '},BGN:{r:1.8,s:'лв '},UAH:{r:41,s:'₴'},ISK:{r:138,s:'kr '},CLP:{r:940,s:'CLP$'},COP:{r:4000,s:'COL$'},PEN:{r:3.75,s:'S/ '},UYU:{r:40,s:'$U '},DOP:{r:60,s:'RD$'},JMD:{r:156,s:'J$'},TTD:{r:6.8,s:'TT$'},KZT:{r:480,s:'₸'},MNT:{r:3400,s:'₮'},KHR:{r:4100,s:'៛'},MOP:{r:8,s:'MOP$'},BND:{r:1.34,s:'B$'},FJD:{r:2.25,s:'FJ$'}};
 /* Currency: Auto follows the shopper's real location (from our server, not the browser). Manual is for viewing only;
    checkout is always charged in the location currency, or USD where that currency isn't supported for payment. */
-const SHOP_CUR='GBP'; /* Shopify charges in the store currency; PayPal / the buyer's bank converts from theirs */
+const SHOP_CUR='USD'; /* Shopify charges in the store currency; PayPal / the buyer's bank converts from theirs */
 const PAYABLE=[SHOP_CUR];
 let geo=null,curMode='auto',curr='USD';
 try{curMode=localStorage.getItem('bh-curmode')||'auto';const s=localStorage.getItem('bh-cur');if(curMode==='manual'&&CUR[s])curr=s;const g=JSON.parse(sessionStorage.getItem('bh-geo')||'null');if(g){geo=g;if(curMode==='auto'&&CUR[g.currency])curr=g.currency}}catch(e){}
@@ -867,7 +862,7 @@ const saveFavs=()=>{try{localStorage.setItem('bh-favs',JSON.stringify([...favs])
 function drawFavc(){const c=$('#favc');c.textContent=favs.size;c.classList.toggle('on',favs.size>0)}
 /* ---------- state ---------- */
 let cart={},code=null,view={cols:3,sort:'feat',rar:new Set(),max:30};
-try{const s=JSON.parse(localStorage.getItem('bh-cart2')||'{}');for(const k in s){const q=parseInt(s[k],10);if(byId(k)&&q>0)cart[k]=Math.min(q,9)}const c=localStorage.getItem('bh-code');if(c&&CODES[c])code=c;const v=+localStorage.getItem('bh-cols');if(v===2||v===3||v===4)view.cols=v}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('bh-cart2')||'{}');for(const k in s){const q=parseInt(s[k],10);if(byId(k)&&q>0)cart[k]=Math.min(q,9)}const c=localStorage.getItem('bh-code');if(c)BH.api.checkCode(c).then(r=>{if(r){CODES[c]=r;code=c;drawBag()}}).catch(()=>{});const v=+localStorage.getItem('bh-cols');if(v===2||v===3||v===4)view.cols=v}catch(e){}
 const save=()=>{try{localStorage.setItem('bh-cart2',JSON.stringify(cart));code?localStorage.setItem('bh-code',code):localStorage.removeItem('bh-code');localStorage.setItem('bh-cols',view.cols)}catch(e){}};
 
 /* ---------- product card ---------- */
@@ -899,7 +894,7 @@ terms:{t:'Terms of service',h:`<p class="lede">By ordering from Bloxhype you agr
 <h2>Who we are</h2><p>Bloxhype is an independent store. We are <b>not affiliated with, endorsed by, or connected to Roblox Corporation</b> or the creators of the games we sell items for. All game names and trademarks belong to their owners.</p>
 <h2>What you are buying</h2><p>Every item we sell comes from our own in-game inventory. Bloxhype is the seller: we own the items and deliver them to you ourselves by in-game trade. You are paying for the item and our delivery service. Virtual items have no cash value inside the games, and game creators can change, remove or rebalance them at any time.</p>
 <h2>Your account</h2><ul><li>You must give a correct Roblox username. You are responsible for your own account and its security.</li><li>Trading may be limited by Roblox or the game (for example age or trade-lock rules). You are responsible for making sure your account can trade.</li><li>If you are under 18, please get a parent or guardian's permission before buying.</li></ul>
-<h2>Prices and payment</h2><p>Prices are listed in US dollars and charged at checkout in British pounds (GBP). PayPal or your bank converts the amount from your own currency. Prices shown in other currencies are estimates. We may cancel and refund an order if an item was priced wrongly.</p>
+<h2>Prices and payment</h2><p>Prices are listed in US dollars and charged in US dollars (USD). PayPal or your bank converts the amount from your own currency. Prices shown in other currencies are estimates. We may cancel and refund an order if an item was priced wrongly.</p>
 <h2>Our rights</h2><p>We may refuse or cancel any order, for example if we suspect fraud or abuse.</p>
 <h2>Liability</h2><p>As far as the law allows, our responsibility for any order is limited to the amount you paid for it.</p>
 <h2>Changes</h2><p>We may update these terms. The version on this page applies to new orders.</p>`},
@@ -1185,22 +1180,29 @@ const btn=$('#coGo');btn.disabled=true;btn.textContent='Placing order…';$('#co
 const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s}, ${R[p.r]})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2),currency:payCur(),fx:CUR[payCur()].r,shown:curr};
 BH.api.placeOrder(order).then(ref=>{
 for(const k in cart)delete cart[k];code='';save();drawBag();
-const link=`orders.html?user=${encodeURIComponent(v.user)}&ref=${encodeURIComponent(ref)}`;
-$('.co').classList.add('fin');$('.co').innerHTML=`<div class="done"><div class="ok">✓</div><h2>Order placed</h2><p>Your order number is</p><button class="ref" id="refB" title="Copy order number">${ref}</button>
-<p>Pay securely on our checkout page. Once it's paid, our staff will set up your trade with <b>${esc(v.user)}</b>.</p>
-<a class="btn" id="payB" style="display:inline-block;opacity:.6;pointer-events:none">Preparing secure checkout…</a>
-<p><a class="ulink" href="${link}">Open my order &amp; chat</a></p>
-<p class="fine">Save your order number. You can always find this order again under <a class="ulink" href="orders.html">Track my order</a> with your Roblox username and order number or email.</p></div>`;
-$('#refB').onclick=()=>{try{navigator.clipboard.writeText(ref)}catch(e){}toast('<span>Order number copied</span>')};
-let tries=0;const poll=()=>BH.api.pay(ref,v.user).then(r=>{const b=$('#payB');if(!b)return;
-if(r&&r.pay_url){b.href=r.pay_url;b.textContent='Pay now';b.style.opacity='';b.style.pointerEvents='';return}
-if(r&&(r.error||r.paid)||++tries>20){b.href=link;b.textContent='Open my order & chat';b.style.opacity='';b.style.pointerEvents='';return}
-setTimeout(poll,1500)}).catch(()=>{if(++tries<=20)setTimeout(poll,2000)});poll();
+try{localStorage.setItem('bh-pending',JSON.stringify({ref,user:v.user,t:Date.now()}))}catch(e){}
+$('.co').classList.add('fin');$('.co').innerHTML=`<div class="done" id="doneBox"><div class="ok">🔒</div><h2>Almost done</h2>
+<p>Complete your payment on our secure checkout to confirm your order. It opens in a new tab: keep this page open and it updates as soon as you've paid.</p>
+<a class="btn" id="payB" target="_blank" rel="noopener" style="display:inline-block;opacity:.6;pointer-events:none">Preparing secure checkout…</a>
+<p class="fine" id="payW">We've also emailed you the payment link. Your order number appears here (and in your email) after payment.</p></div>`;
+watchPay(ref,v.user,true);
 scrollTo({top:0,behavior:'smooth'});
 }).catch(x=>{btn.disabled=false;btn.textContent='Place order';const e=$('#coErr');e.textContent='Could not place your order: '+x.message+'. Please try again.';e.hidden=false})}}
 
+function paidView(ref,user){const link=`orders.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(ref)}`;
+return `<div class="ok">✓</div><h2>Payment received</h2><p>Your order number is</p><button class="ref" id="refB" title="Copy order number">${ref}</button>
+<p>Our staff will set up your trade with <b>${esc(user)}</b>. Chat with them on your order page.</p><a class="btn" href="${link}">Open my order &amp; chat</a>
+<p class="fine">Save your order number. You can always find this order under <a class="ulink" href="orders.html">Track my order</a> with your Roblox username and order number or email.</p>`}
+function watchPay(ref,user,onPage){let tries=0,opened=false;const tick=()=>BH.api.pay(ref,user).then(r=>{
+  const done=r&&(r.paid||r.status==='pending_payment'||r.status==='pending_fulfillment');
+  if(done){try{localStorage.removeItem('bh-pending')}catch(e){}const box=$('#doneBox');
+    if(box&&onPage){box.innerHTML=paidView(ref,user);$('#refB').onclick=()=>{try{navigator.clipboard.writeText(ref)}catch(e){}toast('<span>Order number copied</span>')}}
+    else toast(`<span>Payment received for order <b>${ref}</b>. <a class="ulink" href="orders.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(ref)}">Open my order</a></span>`);return}
+  const b=$('#payB');if(b&&r&&r.pay_url&&!opened){opened=true;b.href=r.pay_url;b.textContent='Pay now';b.style.opacity='';b.style.pointerEvents='';b.onclick=()=>{b.textContent='Waiting for payment…'}}
+  if(r&&r.error&&b){b.textContent='Checkout is having trouble. Please try again shortly.'}
+  if(onPage||tries<3)setTimeout(tick,++tries<40?3000:10000)}).catch(()=>setTimeout(tick,5000));tick()}
 /* ---------- bag ---------- */
-function discount(sub){if(!code)return 0;const c=CODES[code];if(c.min&&sub<c.min)return 0;return Math.min(sub,c.type==='pct'?sub*c.v/100:c.v)}
+function discount(sub){if(!code||!CODES[code])return 0;const c=CODES[code];if(c.min&&sub<c.min)return 0;return Math.min(sub,c.type==='pct'?sub*c.v/100:c.v)}
 function drawBag(){
 const ids=Object.keys(cart),n=ids.reduce((a,i)=>a+cart[i],0),sub=ids.reduce((a,i)=>a+cart[i]*byId(i).p,0),d=discount(sub);
 const bc=$('#bagc');bc.textContent=n;bc.classList.toggle('on',n>0);
@@ -1214,12 +1216,12 @@ $('#sub').textContent=money(sub);
 $('#discRow').hidden=!d;$('#disc').textContent='−'+money(d);
 $('#discLbl').innerHTML=code?`<span class="tag-code">${code}<button data-uncode aria-label="Remove code">×</button></span>`:'';
 const m=$('#dcmsg');
-if(code){const c=CODES[code];if(c.min&&sub<c.min){m.className='bad';m.textContent=`${code} applies to orders over ${money(c.min)}. Add ${money(c.min-sub)} more.`}else{m.className='ok';m.textContent=`${c.label}, applied.`}}else if(m.className==='ok'){m.textContent=''}
+if(code&&CODES[code]){const c=CODES[code];if(c.min&&sub<c.min){m.className='bad';m.textContent=`${code} applies to orders over ${money(c.min)}. Add ${money(c.min-sub)} more.`}else{m.className='ok';m.textContent=`${c.label}, applied.`}}else if(m.className==='ok'){m.textContent=''}
 $('#tot').textContent=money(sub-d);
 save()}
 function add(id,q=1){if(byId(id)&&byId(id).out){toast('<span>Sorry, that item is sold out right now.</span>');return}cart[id]=Math.min(9,(cart[id]||0)+q);drawBag();const b=$('#bagc');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const p=byId(id);toast(`<span class="tth" style="--pbg:${bgOf(p)}">${pic(p)}</span><span><b>${esc(p.n)}</b><br><span style="opacity:.7">Added to your bag</span></span><button data-openbag>View bag</button>`)}
 function change(id,d){cart[id]=Math.min(9,(cart[id]||0)+d);if(cart[id]<=0)delete cart[id];drawBag()}
-function apply(raw){const c=raw.trim().toUpperCase(),m=$('#dcmsg');if(!c){m.className='bad';m.textContent='Enter a code.';return false}if(!CODES[c]){m.className='bad';m.textContent=`“${c}” isn’t a valid code.`;return false}code=c;m.className='ok';drawBag();return true}
+async function apply(raw){const c=raw.trim().toUpperCase(),m=$('#dcmsg');if(!c){m.className='bad';m.textContent='Enter a code.';return false}m.className='';m.textContent='Checking…';let r=null;try{r=await BH.api.checkCode(c)}catch(e){}if(!r){delete CODES[c];m.className='bad';m.textContent=`“${c}” isn’t a valid code.`;return false}CODES[c]=r;code=c;m.className='ok';drawBag();return true}
 
 /* ---------- drawers / overlays ---------- */
 let lastFocus=null;
@@ -1305,6 +1307,7 @@ for(let i=P.length-1;i>=0;i--){const p=P[i],r=m.get(p.id);if(!r)continue;
 if(r.hidden){P.splice(i,1);continue}
 if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=r.stock==='out';p.low=r.stock==='low';p.left=r.left_qty||0}
 for(const k in cart)if(!byId(k))delete cart[k];drawBag();window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}})();
+try{const pd=JSON.parse(localStorage.getItem('bh-pending')||'null');if(pd&&pd.ref&&Date.now()-pd.t<7*864e5)watchPay(pd.ref,pd.user,false)}catch(e){}
 </script>
 </body>
 </html>
