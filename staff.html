@@ -269,6 +269,8 @@ function drawSide(){
   <button class="btn g" id="dsp" style="padding:8px 14px;width:100%;margin-top:6px" title="Order, chat and delivery log on one printable page">Dispute record</button>
   ${LIVE?`<h4>Shopify</h4>${shopifyBox(o)}`:''}`;
   if($('#dlv'))$('#dlv').onclick=logDelivery;$('#dsp').onclick=disputeRecord;drawProofs();
+  if($('#shL'))$('#shL').onclick=()=>{try{navigator.clipboard.writeText(sel.pay_url)}catch(e){}N.toast('Pay link copied',sel.ref)};
+  if($('#shP'))$('#shP').onclick=async()=>{if(!confirm('Mark '+sel.ref+' as paid on Shopify? Only do this after you checked the payment yourself.'))return;$('#shP').disabled=true;try{await api.markPaid(sel.ref);N.toast('Marking paid…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),5000)};
   if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};
   $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
   const assign=async(v,note)=>{try{await api.update(sel.ref,{assigned:v,note});N.sound('status');N.toast(sel.ref,v?(v===me.id?'You took this order':'Assigned to '+((team.find(t=>t.id===v)||{}).name||'')):'Unassigned')}catch(x){N.sound('error');alert(x.message)}await refresh(true);drawChat(true)};
@@ -287,6 +289,9 @@ function handOver(v,prevVal,assign){
 }
 function shopifyBox(o){
   const store=(window.BH_CONFIG||{}).shopifyStore,num=(o.shopify_id||'').split('/').pop();
+  const draft=(o.shopify_id||'').includes('/DraftOrder/');
+  if(draft)return `<div class="kv"><span>Draft</span><b>${store?`<a href="https://admin.shopify.com/store/${encodeURIComponent(store)}/draft_orders/${num}" target="_blank" rel="noopener">${esc(o.shopify_name||num)} ↗</a>`:esc(o.shopify_name||num)}</b><span>Payment</span><b>Not paid yet</b></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${o.pay_url?`<button class="btn g" id="shL" style="padding:6px 12px">Copy pay link</button>`:''}${me&&me.role==='admin'?`<button class="btn g" id="shP" style="padding:6px 12px">Mark paid</button>`:''}</div>${o.shopify_error?`<p class="err">Last update failed: ${esc(o.shopify_error)}</p><button class="btn g" id="shR" style="padding:6px 12px">Retry</button>`:''}`;
   if(o.shopify_id&&o.shopify_id.startsWith('gid://'))return `<div class="kv"><span>Order</span><b>${store?`<a href="https://admin.shopify.com/store/${encodeURIComponent(store)}/orders/${num}" target="_blank" rel="noopener">${esc(o.shopify_name||num)} ↗</a>`:esc(o.shopify_name||num)}</b><span>Tag</span><b>${esc(STATUS[o.status].l)}</b></div>${o.shopify_error?`<p class="err">Last update failed: ${esc(o.shopify_error)}</p><button class="btn g" id="shR" style="padding:6px 12px">Retry</button>`:''}`;
   if(o.shopify_id==='error'||o.shopify_error)return `<p class="err">Not in Shopify yet: ${esc(o.shopify_error||'unknown error')}</p><button class="btn g" id="shR" style="padding:6px 12px">Retry</button>`;
   return `<p class="mut" style="font-size:13px;margin:0">Sending to Shopify…</p>`;

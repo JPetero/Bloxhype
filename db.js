@@ -87,6 +87,8 @@ const demo = {
     localStorage.setItem('bh-demo-cat', JSON.stringify([...m.values()]));
   },
   async shopifyRetry(){ throw new Error('Shopify sync only works once the live database is connected.'); },
+  async pay(){ return {pay_url:null, status:'new', paid:false}; },
+  async markPaid(){ throw new Error('Shopify only works once the live database is connected.'); },
   async staffCatalog(){ return demo.catalog(); },
   async stockMoves(){ return []; },
   async proofs(){ return []; },
@@ -146,6 +148,8 @@ const live = {
   async deliver(ref, items, note){ return q((await client()).rpc('staff_deliver', {p_ref:ref, p_items:items, p_note:note || ''})); },
   async saveCatalog(rows){ const me = await live.me(); return q((await client()).from('catalog').upsert(rows.map(r => ({...r, updated_at:new Date().toISOString(), updated_by:me && me.name})))); },
   async shopifyRetry(ref){ return q((await client()).rpc('staff_shopify_retry', {p_ref:ref})); },
+  async pay(ref, user){ return q((await client()).rpc('order_pay', {p_ref:ref, p_user:user})); },
+  async markPaid(ref){ return q((await client()).rpc('staff_mark_paid', {p_ref:ref})); },
   async addStaff(){ throw new Error('In live mode, add staff in Supabase (see ORDER-SYSTEM-SETUP.md).'); }
 };
 

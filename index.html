@@ -1186,10 +1186,15 @@ BH.api.placeOrder(order).then(ref=>{
 for(const k in cart)delete cart[k];code='';save();drawBag();
 const link=`orders.html?user=${encodeURIComponent(v.user)}&ref=${encodeURIComponent(ref)}`;
 $('.co').classList.add('fin');$('.co').innerHTML=`<div class="done"><div class="ok">✓</div><h2>Order placed</h2><p>Your order number is</p><button class="ref" id="refB" title="Copy order number">${ref}</button>
-<p>Open your order page to chat with our staff. They will confirm payment and set up your trade with <b>${esc(v.user)}</b>.</p>
-<a class="btn" href="${link}" style="display:inline-block">Open my order &amp; chat</a>
+<p>Pay securely on our checkout page. Once it's paid, our staff will set up your trade with <b>${esc(v.user)}</b>.</p>
+<a class="btn" id="payB" style="display:inline-block;opacity:.6;pointer-events:none">Preparing secure checkout…</a>
+<p><a class="ulink" href="${link}">Open my order &amp; chat</a></p>
 <p class="fine">Save your order number. You can always find this order again under <a class="ulink" href="orders.html">Track my order</a> with your Roblox username and order number or email.</p></div>`;
 $('#refB').onclick=()=>{try{navigator.clipboard.writeText(ref)}catch(e){}toast('<span>Order number copied</span>')};
+let tries=0;const poll=()=>BH.api.pay(ref,v.user).then(r=>{const b=$('#payB');if(!b)return;
+if(r&&r.pay_url){b.href=r.pay_url;b.textContent='Pay now';b.style.opacity='';b.style.pointerEvents='';return}
+if(r&&(r.error||r.paid)||++tries>20){b.href=link;b.textContent='Open my order & chat';b.style.opacity='';b.style.pointerEvents='';return}
+setTimeout(poll,1500)}).catch(()=>{if(++tries<=20)setTimeout(poll,2000)});poll();
 scrollTo({top:0,behavior:'smooth'});
 }).catch(x=>{btn.disabled=false;btn.textContent='Place order';const e=$('#coErr');e.textContent='Could not place your order: '+x.message+'. Please try again.';e.hidden=false})}}
 

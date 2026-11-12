@@ -59,11 +59,13 @@ function view(){
   <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)} USD${loc(o)}</span></div>
+  <div id="payS"></div>
   <div class="chat"><div class="msgs" id="msgs"></div>
   ${['fulfilled','cancelled'].includes(o.status)?`<p class="closed">🔒 This conversation is closed because the order is ${o.status==='fulfilled'?'complete':'cancelled'}. Need more help? Place a new order or contact us.</p>`:`<form class="send" id="sf"><textarea name="b" placeholder="Message our staff about this order…" maxlength="2000" aria-label="Message"></textarea><button class="btn">Send</button></form>`}</div>
   <p class="mut" style="font-size:12px;margin:10px 0 0">Staff will never ask for your Roblox password. Keep this page's link private.</p></section></div>`;
   document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.sel=S.orders.find(x=>x.ref===b.dataset.r);view()});
   $('#out').onclick=()=>{sessionStorage.removeItem('bh-claim');S={user:'',key:'',orders:[],sel:null};clearInterval(poll);claimView()};
+  if(['new','pending_payment'].includes(o.status))api.pay(o.ref,S.user).then(r=>{const s=$('#payS');if(s&&r&&r.pay_url&&S.sel===o)s.innerHTML=`<a class="btn" href="${esc(r.pay_url)}" style="display:block;text-align:center;margin:12px 0 0">Pay now</a>`}).catch(()=>{});
   const ta=$('#sf textarea');
   if(ta){ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
   $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';try{await api.customerSend(o.ref,S.user,b);BHN.sound('sent')}catch(x){BHN.sound('error');alert(x.message)}draw(true)}};

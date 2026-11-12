@@ -1,27 +1,32 @@
-// Bloxhype → Shopify order sync (Supabase Edge Function "shopify-sync").
-// Called by the database whenever an order is created or its status changes.
-// Creates the order in Shopify once, then keeps a status tag in sync (e.g. "Cancelled").
+// Bloxhype ⇄ Shopify (Supabase Edge Function "shopify-sync").
+//
+// 1. Called by the database whenever an order is created or its status changes:
+//    - creates a Shopify DRAFT order (prices re-checked here against the shop, not trusted from the browser)
+//      and saves its pay link (invoice URL) on the order, so the buyer pays on Shopify's checkout
+//    - keeps a status tag in sync (e.g. "Cancelled")
+// 2. Called by Shopify (orders/paid webhook): marks the Bloxhype order paid and moves it to Pending fulfillment.
+// 3. Called by the database for admin actions: {action:"setup"} registers the webhook,
+//    {action:"markPaid", ref} completes the draft as paid (for payments verified by hand, e.g. GCash).
 //
 // Secrets (Supabase → Edge Functions → Secrets):
-//   SHOPIFY_SHOP           your-store.myshopify.com
-//   SHOPIFY_CLIENT_ID      from your Shopify app (Dev Dashboard → app → Settings)
-//   SHOPIFY_CLIENT_SECRET  from the same page
-//   (or SHOPIFY_ADMIN_TOKEN instead of the two above, if your app gives you an shpat_ token)
-//   BH_HOOK_SECRET         the secret in supabase-shopify.sql
-//   SHOPIFY_API_VERSION    optional, default 2026-04
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically.
+//   SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET (also used to verify Shopify webhooks)
+//   BH_HOOK_SECRET   shared with the database (supabase-shopify.sql)
+//   SITE_URL         optional, default https://bloxhype.netlify.app (where item prices are read from)
+//   SHOPIFY_API_VERSION optional, default 2026-04
 
 const env = (k: string) => Deno.env.get(k) || "";
 const SHOP = env("SHOPIFY_SHOP").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 const VER = env("SHOPIFY_API_VERSION") || "2026-04";
 const SB = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
+const SITE = (env("SITE_URL") || "https://bloxhype.netlify.app").replace(/\/$/, "");
+const SELF = `${SB}/functions/v1/shopify-sync`;
 
 const LABEL: Record<string, string> = {
-  new: "New", pending_payment: "Awaiting payment", pending_fulfillment: "Pending fulfillment",
+  new: "New", pending_payment: "Awaiting verification", pending_fulfillment: "Pending fulfillment",
   out_of_stock: "Out of stock", for_admin: "For admin", for_refund: "For refund",
   fulfilled: "Fulfilled", cancelled: "Cancelled",
 };
-const ALL_TAGS = Object.values(LABEL);
+const ALL_TAGS = [...Object.values(LABEL), "Awaiting payment"];
 
 let tok = "", tokExp = 0;
 async function token(): Promise<string> {
@@ -53,46 +58,78 @@ const db = (path: string, init: RequestInit = {}) => fetch(`${SB}/rest/v1/${path
 }).then(r => r.json());
 const getOrder = async (ref: string) => (await db(`orders?ref=eq.${encodeURIComponent(ref)}&select=*`))[0];
 const patch = (ref: string, body: unknown, extra = "") => db(`orders?ref=eq.${encodeURIComponent(ref)}${extra}`, { method: "PATCH", body: JSON.stringify(body) });
+const note = (ref: string, body: string, internal = true) => db("messages", { method: "POST", body: JSON.stringify({ ref, sender: "system", body, internal }) });
 
 let shopCur = "";
 async function shopCurrency() {
   if (!shopCur) shopCur = (await gql(`{ shop { currencyCode } }`, {}))?.shop?.currencyCode || "USD";
   return shopCur;
 }
+let rates: Record<string, number> | null = null;
 async function usdTo(cur: string) {
   if (cur === "USD") return 1;
-  const j = await fetch("https://open.er-api.com/v6/latest/USD").then(r => r.json()).catch(() => ({}));
-  const x = j?.rates?.[cur]; if (!x) throw new Error("No exchange rate for " + cur);
+  if (!rates) rates = (await fetch("https://open.er-api.com/v6/latest/USD").then(r => r.json()).catch(() => ({})))?.rates || {};
+  const x = rates![cur]; if (!x) throw new Error("No exchange rate for " + cur);
   return x;
 }
-async function create(o: any) {
-  const pc = /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : "USD";
-  if (pc === "USD") return createIn(o, "USD", 1);
-  try { return await createIn(o, pc, Number(o.fx) || 1); }
-  catch (_) { return await createIn(o, "USD", 1); } // store not set up for that currency: fall back to USD
+
+// ---- server-side price check: real prices come from the live shop + the catalog table, never the browser ----
+type Item = { id: number; n: string; p: number };
+async function shopPrices() {
+  const src = await fetch(`${SITE}/index.html`, { cache: "no-store" }).then(r => r.text());
+  const items = new Map<number, Item>();
+  const re = /\{id:(\d+),n:'((?:[^'\\]|\\.)*)',(?:img:'[^']*',)?p:([\d.]+)/g; let m;
+  while ((m = re.exec(src))) items.set(+m[1], { id: +m[1], n: m[2].replace(/\\'/g, "'"), p: +m[3] });
+  const codes: Record<string, { type: string; v: number; min?: number }> = {};
+  const block = src.match(/const CODES=\{([\s\S]*?)\n\};/)?.[1] || "";
+  const cre = /(\w+):\{type:'(pct|amt)',v:([\d.]+)(?:,min:([\d.]+))?/g; let c;
+  while ((c = cre.exec(block))) codes[c[1].toUpperCase()] = { type: c[2], v: +c[3], min: c[4] ? +c[4] : undefined };
+  const over = await db("catalog?select=id,price,hidden");
+  if (Array.isArray(over)) for (const r of over) { const it = items.get(r.id); if (it && r.price != null) it.p = +r.price; }
+  return { items, codes };
 }
-async function createIn(o: any, pc: string, pf: number) {
-  const sc = await shopCurrency(), k = await usdTo(sc);
-  const money = (n: number) => ({ shopMoney: { amount: (Number(n || 0) * k).toFixed(2), currencyCode: sc }, presentmentMoney: { amount: (Number(n || 0) * pf).toFixed(2), currencyCode: pc } });
+async function verify(o: any) {
+  const { items, codes } = await shopPrices();
+  const lines = (o.items || []).map((i: any) => {
+    const real = items.get(Number(i.id));
+    return { title: String(i.n).slice(0, 255), qty: Math.max(1, i.qty | 0), price: real ? real.p : Number(i.price || 0), known: !!real };
+  });
+  const sub = +lines.reduce((a: number, l: any) => a + l.price * l.qty, 0).toFixed(2);
+  let disc = 0; const code = String(o.code || "").toUpperCase();
+  const cd = codes[code];
+  if (cd && !(cd.min && sub < cd.min)) disc = +Math.min(sub, cd.type === "pct" ? sub * cd.v / 100 : cd.v).toFixed(2);
+  const total = +(sub - disc).toFixed(2);
+  return { lines, sub, disc, total, code: disc ? code : "", unknown: lines.filter((l: any) => !l.known).length };
+}
+
+async function create(o: any) {
+  const v = await verify(o);
+  if (Math.abs(v.total - Number(o.total || 0)) > 0.01 || v.unknown) {
+    await patch(o.ref, { subtotal: v.sub, discount: v.disc, total: v.total, code: v.code });
+    await note(o.ref, `⚠ Price check: the browser sent $${Number(o.total || 0).toFixed(2)}, the shop price is $${v.total.toFixed(2)}. The pay link uses the shop price.` + (v.unknown ? ` ${v.unknown} item(s) were not found in the shop and kept the sent price.` : ""));
+  }
+  const pc = /^[A-Z]{3}$/.test(o.currency || "") ? o.currency : "USD";
+  try { return await draftIn(o, v, pc, pc === "USD" ? 1 : await usdTo(pc)); }
+  catch (_) { const sc = await shopCurrency(); return await draftIn(o, v, sc, await usdTo(sc)); } // currency not enabled in Shopify Markets: use the shop currency
+}
+async function draftIn(o: any, v: any, cur: string, k: number) {
+  const amt = (n: number) => ({ amount: (n * k).toFixed(2), currencyCode: cur });
   const found = await gql(`query($q: String!) { customers(first: 1, query: $q) { nodes { id } } }`, { q: `email:${o.email}` }).catch(() => null);
   const cid = found?.customers?.nodes?.[0]?.id;
-  const order: any = {
-    currency: sc,
-    presentmentCurrency: pc,
-    customer: cid ? { toAssociate: { id: cid } } : { toUpsert: { email: o.email } },
-    note: `Bloxhype order ${o.ref}\nRoblox username: ${o.username}\nCharged in USD: $${Number(o.total || 0).toFixed(2)}` + (pc !== "USD" ? `\nShopper currency: ${pc} (rate ${pf})` : "") + (o.discord ? `\nDiscord: ${o.discord}` : ""),
+  const input: any = {
+    email: o.email,
+    presentmentCurrencyCode: cur,
+    note: `Bloxhype order ${o.ref}\nRoblox username: ${o.username}\nTotal: $${v.total.toFixed(2)} USD` + (cur !== "USD" ? ` (${cur} ${(v.total * k).toFixed(2)})` : "") + (o.discord ? `\nDiscord: ${o.discord}` : ""),
     tags: ["Bloxhype", LABEL[o.status] || "New", `Roblox: ${o.username}`],
-    financialStatus: "PENDING",
     customAttributes: [{ key: "Bloxhype order", value: o.ref }, { key: "Roblox username", value: o.username }, ...(o.discord ? [{ key: "Discord", value: o.discord }] : [])],
-    lineItems: (o.items || []).map((i: any) => ({ title: String(i.n).slice(0, 255), quantity: Math.max(1, i.qty | 0), priceSet: money(i.price), requiresShipping: false, taxable: false })),
+    lineItems: v.lines.map((l: any) => ({ title: l.title, quantity: l.qty, originalUnitPriceWithCurrency: amt(l.price), requiresShipping: false, taxable: false })),
   };
-  if (Number(o.discount) > 0) order.discountCode = { itemFixedDiscountCode: { code: o.code || "DISCOUNT", amountSet: money(o.discount) } };
-  const d = await gql(`mutation($order: OrderCreateOrderInput!, $options: OrderCreateOptionsInput) {
-    orderCreate(order: $order, options: $options) { order { id name } userErrors { field message } } }`,
-    { order, options: { sendReceipt: false, sendFulfillmentReceipt: false, inventoryBehaviour: "BYPASS" } });
-  const res = d?.orderCreate;
-  if (!res?.order) throw new Error("Shopify rejected the order: " + JSON.stringify(res?.userErrors || d).slice(0, 400));
-  return res.order as { id: string; name: string };
+  if (cid) input.purchasingEntity = { customerId: cid };
+  if (v.disc > 0) input.appliedDiscount = { title: v.code || "Discount", value: +(v.disc * k).toFixed(2), valueType: "FIXED_AMOUNT" };
+  const d = await gql(`mutation($input: DraftOrderInput!) { draftOrderCreate(input: $input) { draftOrder { id name invoiceUrl } userErrors { field message } } }`, { input });
+  const res = d?.draftOrderCreate;
+  if (!res?.draftOrder) throw new Error("Shopify rejected the draft order: " + JSON.stringify(res?.userErrors || d).slice(0, 400));
+  return res.draftOrder as { id: string; name: string; invoiceUrl: string };
 }
 async function setTag(id: string, status: string) {
   const want = LABEL[status] || "New";
@@ -101,10 +138,72 @@ async function setTag(id: string, status: string) {
   const e = d?.tagsAdd?.userErrors; if (e?.length) throw new Error("Shopify tag error: " + e.map((x: any) => x.message).join("; "));
 }
 
+// ---- Shopify webhook ----
+async function hmacOk(raw: string, sig: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env("SHOPIFY_CLIENT_SECRET")), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
+  const b64 = btoa(String.fromCharCode(...mac));
+  if (b64.length !== sig.length) return false;
+  let diff = 0; for (let i = 0; i < b64.length; i++) diff |= b64.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
+}
+async function onPaid(p: any) {
+  const ref = (p.note_attributes || []).find((a: any) => a.name === "Bloxhype order")?.value;
+  if (!ref) return "not a Bloxhype order";
+  const o = await getOrder(ref); if (!o) return "unknown ref";
+  if (o.paid_at) return "already paid";
+  const payCountry = p.billing_address?.country_code || p.customer?.default_address?.country_code || null;
+  const upd: any = { paid_at: new Date().toISOString(), pay_country: payCountry, shopify_id: p.admin_graphql_api_id, shopify_name: p.name, shopify_error: null };
+  const open = ["new", "pending_payment"].includes(o.status);
+  if (open) upd.status = "pending_fulfillment"; else if (o.status === "cancelled") upd.status = "for_refund";
+  await patch(ref, upd);
+  const amount = `${p.presentment_currency || p.currency} ${p.total_price_set?.presentment_money?.amount || p.total_price}`;
+  const mismatch = payCountry && o.ip_country && payCountry !== o.ip_country;
+  await note(ref, `💳 Paid on Shopify (${p.name}): ${amount}.` + (payCountry ? ` Billing country: ${payCountry}.` : "") + (o.ip_country ? ` Location at checkout: ${o.ip_country}.` : "") +
+    (mismatch ? `\n⚠ Billing country and location don't match. Check before delivering.` : "") +
+    (o.status === "cancelled" ? `\n⚠ This order was CANCELLED before payment arrived. Moved to For refund.` : ""));
+  return "paid";
+}
+
+async function setup() {
+  const has = await gql(`{ webhookSubscriptions(first: 50) { nodes { id topic endpoint { __typename ... on WebhookHttpEndpoint { callbackUrl } } } } }`, {}).catch(() => null);
+  const exists = has?.webhookSubscriptions?.nodes?.some((n: any) => n.topic === "ORDERS_PAID" && n.endpoint?.callbackUrl === SELF);
+  if (exists) return "webhook already registered";
+  const d = await gql(`mutation($t: WebhookSubscriptionTopic!, $s: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $t, webhookSubscription: $s) { webhookSubscription { id } userErrors { field message } } }`,
+    { t: "ORDERS_PAID", s: { callbackUrl: SELF, format: "JSON" } });
+  const e = d?.webhookSubscriptionCreate?.userErrors; if (e?.length) throw new Error("Webhook: " + JSON.stringify(e));
+  return "webhook registered";
+}
+async function markPaid(ref: string) {
+  const o = await getOrder(ref);
+  if (!o?.shopify_id?.includes("/DraftOrder/")) throw new Error("No unpaid Shopify draft for this order");
+  const d = await gql(`mutation($id: ID!) { draftOrderComplete(id: $id) { draftOrder { order { id name } } userErrors { message } } }`, { id: o.shopify_id });
+  const e = d?.draftOrderComplete?.userErrors; if (e?.length) throw new Error("Shopify: " + e.map((x: any) => x.message).join("; "));
+  return "completed";
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("ok");
+  const raw = await req.text();
+  // Shopify webhook
+  const sig = req.headers.get("x-shopify-hmac-sha256");
+  if (sig) {
+    if (!(await hmacOk(raw, sig))) return new Response("bad signature", { status: 401 });
+    const topic = req.headers.get("x-shopify-topic") || "";
+    try { return new Response(topic === "orders/paid" ? await onPaid(JSON.parse(raw)) : "ignored"); }
+    catch (e) { return new Response(String((e as Error).message), { status: 500 }); }
+  }
+  // database calls
   if (!env("BH_HOOK_SECRET") || req.headers.get("x-bh-secret") !== env("BH_HOOK_SECRET")) return new Response("forbidden", { status: 403 });
-  const { ref } = await req.json().catch(() => ({}));
+  const body = JSON.parse(raw || "{}");
+  try {
+    if (body.action === "setup") return new Response(await setup());
+    if (body.action === "markPaid") return new Response(await markPaid(body.ref));
+  } catch (e) {
+    if (body.ref) await note(body.ref, "⚠ Shopify: " + String((e as Error).message).slice(0, 400)).catch(() => {});
+    return new Response(String((e as Error).message), { status: 500 });
+  }
+  const ref = body.ref;
   if (!ref) return new Response("missing ref", { status: 400 });
   try {
     let o = await getOrder(ref);
@@ -115,7 +214,7 @@ Deno.serve(async (req) => {
       if (!Array.isArray(claimed) || !claimed.length) return new Response("busy");
       try {
         const s = await create(o);
-        await patch(ref, { shopify_id: s.id, shopify_name: s.name, shopify_error: null });
+        await patch(ref, { shopify_id: s.id, shopify_name: s.name, pay_url: s.invoiceUrl, shopify_error: null });
         const now = await getOrder(ref);
         if (now.status !== o.status) await setTag(s.id, now.status);
       } catch (e) { await patch(ref, { shopify_id: "error", shopify_error: String((e as Error).message).slice(0, 500) }); throw e; }
