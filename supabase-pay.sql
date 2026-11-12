@@ -7,9 +7,9 @@ alter table orders add column if not exists pay_country text;
 create or replace function order_pay(p_ref text, p_user text) returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare o record;
 begin
-  select pay_url, status, paid_at, shopify_error into o from orders where ref = p_ref and lower(username) = lower(trim(p_user));
+  select pay_url, status, paid_at, shopify_error, shopify_id into o from orders where ref = p_ref and lower(username) = lower(trim(p_user));
   if not found then raise exception 'Order not found'; end if;
-  return jsonb_build_object('pay_url', case when o.paid_at is null and o.status in ('new','pending_payment') then o.pay_url end,
+  return jsonb_build_object('pay_url', case when o.paid_at is null and o.status in ('new','pending_payment') and coalesce(o.shopify_id,'') not like '%/Order/%' then o.pay_url end,
     'status', o.status, 'paid', o.paid_at is not null, 'error', o.shopify_error is not null);
 end $$;
 grant execute on function order_pay(text, text) to anon, authenticated;

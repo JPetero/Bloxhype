@@ -171,18 +171,40 @@ async function onPaid(p: any) {
   return "paid";
 }
 
+// buyer finished Shopify checkout with a manual method (GCash/Maya, bank transfer): link the order, ask staff to verify
+async function onCreate(p: any) {
+  const ref = (p.note_attributes || []).find((a: any) => a.name === "Bloxhype order")?.value;
+  if (!ref || p.financial_status === "paid") return "skip";
+  const o = await getOrder(ref); if (!o || o.paid_at) return "skip";
+  if (String(o.shopify_id || "").includes("/Order/")) return "already linked";
+  const upd: any = { shopify_id: p.admin_graphql_api_id, shopify_name: p.name };
+  if (o.status === "new") upd.status = "pending_payment";
+  await patch(ref, upd);
+  const how = (p.payment_gateway_names || []).join(", ") || "a manual method";
+  await note(ref, `🧾 Checked out on Shopify (${p.name}) with ${how}. NOT PAID YET: send the payment details in the chat, check the receipt, then press Mark paid.`);
+  return "linked";
+}
+
 async function setup(S: string) {
   const has = await gql(S, `{ webhookSubscriptions(first: 50) { nodes { id topic endpoint { __typename ... on WebhookHttpEndpoint { callbackUrl } } } } }`, {}).catch(() => null);
-  const exists = has?.webhookSubscriptions?.nodes?.some((n: any) => n.topic === "ORDERS_PAID" && n.endpoint?.callbackUrl === SELF);
-  if (exists) return "webhook already registered";
-  const d = await gql(S, `mutation($t: WebhookSubscriptionTopic!, $s: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $t, webhookSubscription: $s) { webhookSubscription { id } userErrors { field message } } }`,
-    { t: "ORDERS_PAID", s: { callbackUrl: SELF, format: "JSON" } });
-  const e = d?.webhookSubscriptionCreate?.userErrors; if (e?.length) throw new Error("Webhook: " + JSON.stringify(e));
-  return "webhook registered";
+  const out: string[] = [];
+  for (const t of ["ORDERS_PAID", "ORDERS_CREATE"]) {
+    if (has?.webhookSubscriptions?.nodes?.some((n: any) => n.topic === t && n.endpoint?.callbackUrl === SELF)) { out.push(t + " ok"); continue; }
+    const d = await gql(S, `mutation($t: WebhookSubscriptionTopic!, $s: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $t, webhookSubscription: $s) { webhookSubscription { id } userErrors { field message } } }`,
+      { t, s: { callbackUrl: SELF, format: "JSON" } });
+    const e = d?.webhookSubscriptionCreate?.userErrors; if (e?.length) throw new Error("Webhook: " + JSON.stringify(e));
+    out.push(t + " added");
+  }
+  return out.join(", ");
 }
 async function markPaid(ref: string) {
   const o = await getOrder(ref);
-  if (!o?.shopify_id?.includes("/DraftOrder/")) throw new Error("No unpaid Shopify draft for this order");
+  if (o?.shopify_id?.includes("/Order/")) {
+    const m = await gql(shopOf(o), `mutation($input: OrderMarkAsPaidInput!) { orderMarkAsPaid(input: $input) { order { id } userErrors { message } } }`, { input: { id: o.shopify_id } });
+    const me = m?.orderMarkAsPaid?.userErrors; if (me?.length) throw new Error("Shopify: " + me.map((x: any) => x.message).join("; "));
+    return "marked paid";
+  }
+  if (!o?.shopify_id?.includes("/DraftOrder/")) throw new Error("No unpaid Shopify order for this order");
   const d = await gql(shopOf(o), `mutation($id: ID!) { draftOrderComplete(id: $id) { draftOrder { order { id name } } userErrors { message } } }`, { id: o.shopify_id });
   const e = d?.draftOrderComplete?.userErrors; if (e?.length) throw new Error("Shopify: " + e.map((x: any) => x.message).join("; "));
   return "completed";
@@ -196,7 +218,7 @@ Deno.serve(async (req) => {
   if (sig) {
     if (!(await hmacOk(raw, sig))) return new Response("bad signature", { status: 401 });
     const topic = req.headers.get("x-shopify-topic") || "";
-    try { return new Response(topic === "orders/paid" ? await onPaid(JSON.parse(raw)) : "ignored"); }
+    try { return new Response(topic === "orders/paid" ? await onPaid(JSON.parse(raw)) : topic === "orders/create" ? await onCreate(JSON.parse(raw)) : "ignored"); }
     catch (e) { return new Response(String((e as Error).message), { status: 500 }); }
   }
   // database calls
