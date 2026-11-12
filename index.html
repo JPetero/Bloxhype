@@ -844,14 +844,15 @@ WELCOME:{type:'pct',v:15,label:'15% off your first order'}
 };
 const BONUS=30; // spend target shown in the bag
 
-const CUR={USD:{r:1,s:'$'},PHP:{r:58,s:'₱'},GBP:{r:.79,s:'£'},EUR:{r:.92,s:'€'},AUD:{r:1.52,s:'A$'},CAD:{r:1.37,s:'C$'},SGD:{r:1.34,s:'S$'},NZD:{r:1.68,s:'NZ$'},HKD:{r:7.8,s:'HK$'},JPY:{r:150,s:'¥'},KRW:{r:1380,s:'₩'},MYR:{r:4.7,s:'RM'},IDR:{r:16000,s:'Rp'},THB:{r:36,s:'฿'},VND:{r:25000,s:'₫'},INR:{r:83,s:'₹'},AED:{r:3.67,s:'AED '},SAR:{r:3.75,s:'SAR '},CHF:{r:.9,s:'CHF '},SEK:{r:10.5,s:'kr '},NOK:{r:10.7,s:'kr '},DKK:{r:6.9,s:'kr '},PLN:{r:4,s:'zł '},BRL:{r:5.4,s:'R$'},MXN:{r:18,s:'MX$'},TRY:{r:34,s:'₺'},ARS:{r:950,s:'AR$'},DZD:{r:134,s:'DA '},EGP:{r:48,s:'E£'},ZAR:{r:18,s:'R '},NGN:{r:1500,s:'₦'}};
+const CUR={USD:{r:1,s:'$'},PHP:{r:58,s:'₱'},GBP:{r:.79,s:'£'},EUR:{r:.92,s:'€'},AUD:{r:1.52,s:'A$'},CAD:{r:1.37,s:'C$'},SGD:{r:1.34,s:'S$'},NZD:{r:1.68,s:'NZ$'},HKD:{r:7.8,s:'HK$'},JPY:{r:150,s:'¥'},KRW:{r:1380,s:'₩'},MYR:{r:4.7,s:'RM'},IDR:{r:16000,s:'Rp'},THB:{r:36,s:'฿'},VND:{r:25000,s:'₫'},INR:{r:83,s:'₹'},AED:{r:3.67,s:'AED '},SAR:{r:3.75,s:'SAR '},CHF:{r:.9,s:'CHF '},SEK:{r:10.5,s:'kr '},NOK:{r:10.7,s:'kr '},DKK:{r:6.9,s:'kr '},PLN:{r:4,s:'zł '},BRL:{r:5.4,s:'R$'},MXN:{r:18,s:'MX$'},TRY:{r:34,s:'₺'},ARS:{r:950,s:'AR$'},DZD:{r:134,s:'DA '},EGP:{r:48,s:'E£'},ZAR:{r:18,s:'R '},NGN:{r:1500,s:'₦'},CNY:{r:7.2,s:'CN¥'},TWD:{r:32,s:'NT$'},PKR:{r:280,s:'Rs '},BDT:{r:120,s:'৳'},LKR:{r:300,s:'Rs '},NPR:{r:134,s:'Rs '},KES:{r:129,s:'KSh '},GHS:{r:15,s:'GH₵'},MAD:{r:9.9,s:'DH '},ILS:{r:3.7,s:'₪'},QAR:{r:3.64,s:'QR '},KWD:{r:.31,s:'KD '},BHD:{r:.38,s:'BD '},OMR:{r:.38,s:'OMR '},JOD:{r:.71,s:'JD '},CZK:{r:23,s:'Kč '},HUF:{r:360,s:'Ft '},RON:{r:4.6,s:'lei '},BGN:{r:1.8,s:'лв '},UAH:{r:41,s:'₴'},ISK:{r:138,s:'kr '},CLP:{r:940,s:'CLP$'},COP:{r:4000,s:'COL$'},PEN:{r:3.75,s:'S/ '},UYU:{r:40,s:'$U '},DOP:{r:60,s:'RD$'},JMD:{r:156,s:'J$'},TTD:{r:6.8,s:'TT$'},KZT:{r:480,s:'₸'},MNT:{r:3400,s:'₮'},KHR:{r:4100,s:'៛'},MOP:{r:8,s:'MOP$'},BND:{r:1.34,s:'B$'},FJD:{r:2.25,s:'FJ$'}};
 /* Currency: Auto follows the shopper's real location (from our server, not the browser). Manual is for viewing only;
    checkout is always charged in the location currency, or USD where that currency isn't supported for payment. */
-const PAYABLE=['USD','PHP','GBP','EUR','AUD','CAD','SGD','NZD','HKD','JPY','KRW','MYR','AED','SAR','CHF','SEK','NOK','DKK','PLN'];
+const SHOP_CUR='GBP'; /* Shopify charges in the store currency; PayPal / the buyer's bank converts from theirs */
+const PAYABLE=[SHOP_CUR];
 let geo=null,curMode='auto',curr='USD';
 try{curMode=localStorage.getItem('bh-curmode')||'auto';const s=localStorage.getItem('bh-cur');if(curMode==='manual'&&CUR[s])curr=s;const g=JSON.parse(sessionStorage.getItem('bh-geo')||'null');if(g){geo=g;if(curMode==='auto'&&CUR[g.currency])curr=g.currency}}catch(e){}
 try{const fx=JSON.parse(localStorage.getItem('bh-fx')||'null');if(fx&&Date.now()-fx.t<12*36e5)for(const k in CUR)if(fx.r[k])CUR[k].r=fx.r[k]}catch(e){}
-const payCur=()=>geo&&PAYABLE.includes(geo.currency)&&CUR[geo.currency]?geo.currency:'USD';
+const payCur=()=>SHOP_CUR;
 const moneyIn=(n,k)=>{const c=CUR[k],v=n*c.r;return c.s+(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):v.toFixed(2))};
 const money=n=>{const c=CUR[curr],v=n*c.r;return c.s+(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):v.toFixed(2))};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -896,9 +897,9 @@ refunds:{t:'Refund policy',h:`<p class="lede">We want every order to arrive. If 
 <h2>Chargebacks</h2><p>Please talk to us first. Opening a chargeback on a delivered order may lead to your account being blocked from future orders.</p>`},
 terms:{t:'Terms of service',h:`<p class="lede">By ordering from Bloxhype you agree to these terms.</p>
 <h2>Who we are</h2><p>Bloxhype is an independent store. We are <b>not affiliated with, endorsed by, or connected to Roblox Corporation</b> or the creators of the games we sell items for. All game names and trademarks belong to their owners.</p>
-<h2>What you are buying</h2><p>You are paying for our service of delivering virtual in-game items by trade. Virtual items have no cash value inside the games, and game creators can change, remove or rebalance them at any time.</p>
+<h2>What you are buying</h2><p>Every item we sell comes from our own in-game inventory. Bloxhype is the seller: we own the items and deliver them to you ourselves by in-game trade. You are paying for the item and our delivery service. Virtual items have no cash value inside the games, and game creators can change, remove or rebalance them at any time.</p>
 <h2>Your account</h2><ul><li>You must give a correct Roblox username. You are responsible for your own account and its security.</li><li>Trading may be limited by Roblox or the game (for example age or trade-lock rules). You are responsible for making sure your account can trade.</li><li>If you are under 18, please get a parent or guardian's permission before buying.</li></ul>
-<h2>Prices and payment</h2><p>Prices are charged in US dollars. Prices shown in other currencies are estimates. We may cancel and refund an order if an item was priced wrongly.</p>
+<h2>Prices and payment</h2><p>Prices are listed in US dollars and charged at checkout in British pounds (GBP). PayPal or your bank converts the amount from your own currency. Prices shown in other currencies are estimates. We may cancel and refund an order if an item was priced wrongly.</p>
 <h2>Our rights</h2><p>We may refuse or cancel any order, for example if we suspect fraud or abuse.</p>
 <h2>Liability</h2><p>As far as the law allows, our responsibility for any order is limited to the amount you paid for it.</p>
 <h2>Changes</h2><p>We may update these terms. The version on this page applies to new orders.</p>`},
@@ -1171,7 +1172,7 @@ ${ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item
 <div class="tl"><span>Subtotal</span><span>${money(sub)}</span></div>
 ${d?`<div class="tl disc"><span>Code ${esc(code)}</span><span>−${money(d)}</span></div>`:''}
 <div class="tl tot"><span>Total</span><span>${money(tot)}</span></div>
-<p class="fine" id="payNote">${payCur()!==curr?`Shown in ${curr} for reference. <b>You'll pay ${moneyIn(tot,payCur())} ${payCur()}</b>, the currency for your location${geo&&geo.country?' ('+geo.country+')':''}.`:`You'll pay in ${payCur()}, the currency for your location${geo&&geo.country?' ('+geo.country+')':''}.`}</p>
+<p class="fine" id="payNote">${payCur()!==curr?`Shown in ${curr} for reference. <b>You'll be charged ${moneyIn(tot,payCur())} ${payCur()}</b> at checkout. PayPal or your bank converts it from your own currency automatically.`:`You'll be charged in ${payCur()} at checkout.`}</p>
 <a class="ulink" href="#/shop" style="display:inline-block;margin-top:14px">Keep shopping</a></aside>
 </div>`;
 const f=$('#coF');
@@ -1273,7 +1274,7 @@ const apply=()=>{try{drawBag()}catch(e){}window.dispatchEvent(new HashChangeEven
 fill();window.bhCurFill=()=>{fill();apply()};
 s.onchange=()=>{if(s.value==='AUTO'){curMode='auto';curr=geo&&CUR[geo.currency]?geo.currency:'USD'}else{curMode='manual';curr=s.value}
 try{localStorage.setItem('bh-curmode',curMode);localStorage.setItem('bh-cur',curr)}catch(e){}fill();apply();
-if(curMode==='manual'&&curr!==payCur())toast(`<span>Showing prices in ${curr}. Checkout is charged in ${payCur()} based on your location.</span>`)};
+if(curMode==='manual'&&curr!==payCur())toast(`<span>Showing prices in ${curr}. Checkout is charged in ${payCur()}, converted automatically by PayPal or your bank.</span>`)};
 const tb=()=>{const h=location.hash||'#/';const k=h.startsWith('#/shop')||h.startsWith('#/item')?'shop':h.startsWith('#/saved')?'saved':'home';document.querySelectorAll('.tabbar [data-tb]').forEach(e=>e.classList.toggle('on',e.dataset.tb===k));const bc=document.getElementById('bagc'),t=document.getElementById('tbc');if(bc&&t)t.textContent=bc.textContent==='0'?'':bc.textContent};
 addEventListener('hashchange',tb);setInterval(tb,800);tb()})();
 const ANN=['We never ask for your password. Ever.','Promo codes drop in our TikTok and YouTube videos','Most orders traded in under 10 minutes','New in: Chroma Fang and Galaxy Lucky Block'];
