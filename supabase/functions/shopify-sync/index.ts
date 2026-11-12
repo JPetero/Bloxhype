@@ -137,6 +137,27 @@ async function draftIn(o: any, v: any, cur: string, k: number) {
   if (!res?.draftOrder) throw new Error("Shopify rejected the draft order: " + JSON.stringify(res?.userErrors || d).slice(0, 400));
   return res.draftOrder as { id: string; name: string; invoiceUrl: string };
 }
+// email the buyer their order number, how to find the order again, and the pay link (Shopify sends it)
+async function sendInvoice(o: any, id: string) {
+  const link = `${SITE}/orders.html?user=${encodeURIComponent(o.username)}&ref=${encodeURIComponent(o.ref)}`;
+  const msg = `Thanks for your Bloxhype order!
+
+Your order number: ${o.ref}
+Roblox username: ${o.username}
+
+` +
+    `Keep this email. To pay, chat with our staff and get your items, open:
+${link}
+
+` +
+    `Or go to ${SITE}/orders.html and enter your Roblox username plus your order number (${o.ref}) or this email address.
+
+` +
+    `Use the button below to pay. Staff will never ask for your Roblox password.`;
+  const d = await gql(shopOf(o), `mutation($id: ID!, $email: EmailInput) { draftOrderInvoiceSend(id: $id, email: $email) { userErrors { message } } }`,
+    { id, email: { to: o.email, subject: `Your Bloxhype order ${o.ref}`, customMessage: msg } });
+  const e = d?.draftOrderInvoiceSend?.userErrors; if (e?.length) throw new Error(e.map((x: any) => x.message).join("; "));
+}
 async function setTag(S: string, id: string, status: string) {
   const want = LABEL[status] || "New";
   await gql(S, `mutation($id: ID!, $tags: [String!]!) { tagsRemove(id: $id, tags: $tags) { userErrors { message } } }`, { id, tags: ALL_TAGS.filter(t => t !== want) });
@@ -244,6 +265,7 @@ Deno.serve(async (req) => {
       try {
         const s = await create(o);
         await patch(ref, { shopify_id: s.id, shopify_name: s.name, pay_url: s.invoiceUrl, shopify_error: null });
+        await sendInvoice(o, s.id).catch(e => note(ref, "⚠ Order email not sent: " + String(e.message).slice(0, 300)));
         const now = await getOrder(ref);
         if (now.status !== o.status) await setTag(shopOf(o), s.id, now.status);
       } catch (e) { await patch(ref, { shopify_id: "error", shopify_error: String((e as Error).message).slice(0, 500) }); throw e; }
