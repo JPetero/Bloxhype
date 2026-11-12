@@ -33,10 +33,10 @@ let S={user:'',key:'',orders:[],sel:null},poll;
 
 function claimView(msg){
   $('#app').innerHTML=`<div class="claim"><h1>Find my <em>order</em></h1>
-  <p class="mut">Enter the Roblox username you ordered with, plus your order number or email. You can then chat with our staff about your order.</p>
+  <p class="mut">Enter the Roblox username you ordered with, plus your order number, checkout confirmation number or email. You can then chat with our staff about your order.</p>
   <form class="card" id="cf" novalidate>
     <label class="fl"><span>Roblox username</span><input name="user" required autocomplete="off" placeholder="e.g. Builderman" value="${esc(S.user)}"></label>
-    <label class="fl"><span>Order number or email</span><input name="key" required autocomplete="off" placeholder="BH-XXXXXXXX or you@example.com" value="${esc(S.key)}"></label>
+    <label class="fl"><span>Order number, confirmation # or email</span><input name="key" required autocomplete="off" placeholder="BH-XXXXXXXX, checkout # or email" value="${esc(S.key)}"></label>
     <p class="err" id="ce">${esc(msg||'')}</p>
     <button class="btn" style="width:100%">Open my order</button>
   </form></div>`;
@@ -59,6 +59,7 @@ function view(){
   <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)} USD${loc(o)}</span></div>
+  ${o.shopify_conf?`<div class="tot" style="font-weight:500"><span>Checkout confirmation</span><span style="font-family:monospace">#${esc(o.shopify_conf)}</span></div>`:''}
   <div id="payS"></div>
   <div class="chat"><div class="msgs" id="msgs"></div>
   ${['fulfilled','cancelled'].includes(o.status)?`<p class="closed">🔒 This conversation is closed because the order is ${o.status==='fulfilled'?'complete':'cancelled'}. Need more help? Place a new order or contact us.</p>`:`<form class="send" id="sf"><textarea name="b" placeholder="Message our staff about this order…" maxlength="2000" aria-label="Message"></textarea><button class="btn">Send</button></form>`}</div>

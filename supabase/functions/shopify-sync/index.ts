@@ -159,7 +159,7 @@ async function onPaid(p: any) {
   const o = await getOrder(ref); if (!o) return "unknown ref";
   if (o.paid_at) return "already paid";
   const payCountry = p.billing_address?.country_code || p.customer?.default_address?.country_code || null;
-  const upd: any = { paid_at: new Date().toISOString(), pay_country: payCountry, shopify_id: p.admin_graphql_api_id, shopify_name: p.name, shopify_error: null };
+  const upd: any = { paid_at: new Date().toISOString(), pay_country: payCountry, shopify_id: p.admin_graphql_api_id, shopify_name: p.name, shopify_error: null, ...(p.confirmation_number ? { shopify_conf: p.confirmation_number } : {}) };
   const open = ["new", "pending_payment"].includes(o.status);
   if (open) upd.status = "pending_fulfillment"; else if (o.status === "cancelled") upd.status = "for_refund";
   await patch(ref, upd);
@@ -177,11 +177,12 @@ async function onCreate(p: any) {
   if (!ref || p.financial_status === "paid") return "skip";
   const o = await getOrder(ref); if (!o || o.paid_at) return "skip";
   if (String(o.shopify_id || "").includes("/Order/")) return "already linked";
-  const upd: any = { shopify_id: p.admin_graphql_api_id, shopify_name: p.name };
+  const upd: any = { shopify_id: p.admin_graphql_api_id, shopify_name: p.name, shopify_conf: p.confirmation_number || null };
   if (o.status === "new") upd.status = "pending_payment";
   await patch(ref, upd);
   const how = (p.payment_gateway_names || []).join(", ") || "a manual method";
   await note(ref, `🧾 Checked out on Shopify (${p.name}) with ${how}. NOT PAID YET: send the payment details in the chat, check the receipt, then press Mark paid.`);
+  if (p.confirmation_number) await note(ref, `Your checkout confirmation #${p.confirmation_number} is linked to this order. We'll send the payment details here.`, false);
   return "linked";
 }
 

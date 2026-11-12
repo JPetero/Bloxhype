@@ -35,3 +35,14 @@ select net.http_post(url := 'https://dlsqhkenhbzkttfkxbcp.supabase.co/functions/
   headers := jsonb_build_object('Content-Type','application/json','x-bh-secret',
     (select decrypted_secret from vault.decrypted_secrets where name = 'bh_hook_secret')),
   body := '{"action":"setup"}'::jsonb) as setup_request;
+
+-- Shopify checkout confirmation number (e.g. WVPNMYDFE): shown to the buyer and usable to find the order
+alter table orders add column if not exists shopify_conf text;
+create or replace function claim_orders(p_user text, p_key text) returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('ref',ref,'username',username,'email',email,'items',items,'subtotal',subtotal,
+    'discount',discount,'code',code,'total',total,'currency',currency,'fx',fx,'status',status,'created_at',created_at,'updated_at',updated_at,
+    'shopify_name',shopify_name,'shopify_conf',shopify_conf) order by created_at desc), '[]')
+  from orders
+  where lower(username) = lower(trim(p_user))
+    and (upper(ref) = upper(trim(p_key)) or email = lower(trim(p_key)) or upper(shopify_conf) = upper(trim(ltrim(trim(p_key), '#'))));
+$$;
