@@ -278,9 +278,9 @@ let ppTok: { t: string; exp: number } | null = null;
 async function ppToken() {
   if (ppTok && Date.now() < ppTok.exp) return ppTok.t;
   const r = await fetch(`${PP}/v1/oauth2/token`, { method: "POST", body: "grant_type=client_credentials",
-    headers: { Authorization: "Basic " + btoa(env("PAYPAL_CLIENT_ID") + ":" + env("PAYPAL_SECRET")), "Content-Type": "application/x-www-form-urlencoded" } });
+    headers: { Authorization: "Basic " + btoa(env("PAYPAL_CLIENT_ID").trim() + ":" + env("PAYPAL_SECRET").trim()), "Content-Type": "application/x-www-form-urlencoded" } });
   const j = await r.json().catch(() => ({}));
-  if (!j.access_token) throw new Error("PayPal sign-in failed. Check the PayPal keys.");
+  if (!j.access_token) throw new Error(`PayPal sign-in failed (${env("PAYPAL_ENV") === "sandbox" ? "sandbox" : "live"} mode, client ${env("PAYPAL_CLIENT_ID").slice(0, 4)}…, secret length ${env("PAYPAL_SECRET").trim().length}${env("PAYPAL_SECRET") !== env("PAYPAL_SECRET").trim() ? ", secret has extra spaces" : ""}): ${j.error || r.status} ${j.error_description || ""}`.trim());
   ppTok = { t: j.access_token, exp: Date.now() + ((j.expires_in || 3600) - 300) * 1000 };
   return ppTok.t;
 }
