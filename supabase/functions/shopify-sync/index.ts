@@ -219,6 +219,11 @@ async function setup(S: string) {
 }
 async function markPaid(ref: string) {
   const o = await getOrder(ref);
+  if (PP_ON && !String(o?.shopify_id || "").startsWith("gid://")) { // PayPal mode: no Shopify order to update
+    if (!o || o.paid_at) return "skip";
+    await patch(ref, { paid_at: new Date().toISOString(), ...(["new", "pending_payment"].includes(o.status) ? { status: "pending_fulfillment" } : {}) });
+    return "marked paid";
+  }
   if (o?.shopify_id?.includes("/Order/")) {
     const m = await gql(shopOf(o), `mutation($input: OrderMarkAsPaidInput!) { orderMarkAsPaid(input: $input) { order { id } userErrors { message } } }`, { input: { id: o.shopify_id } });
     const me = m?.orderMarkAsPaid?.userErrors; if (me?.length) throw new Error("Shopify: " + me.map((x: any) => x.message).join("; "));
@@ -264,12 +269,79 @@ async function teamAction(req: Request, body: any) {
   return reply({ error: "Unknown action" }, 400);
 }
 
+
+// ---- PayPal Checkout (direct, no Shopify). On when the PAYPAL_CLIENT_ID and PAYPAL_SECRET secrets are set.
+//   PAYPAL_ENV = "sandbox" for testing with sandbox keys, anything else = live.
+const PP_ON = !!(env("PAYPAL_CLIENT_ID") && env("PAYPAL_SECRET"));
+const PP = env("PAYPAL_ENV") === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+let ppTok: { t: string; exp: number } | null = null;
+async function ppToken() {
+  if (ppTok && Date.now() < ppTok.exp) return ppTok.t;
+  const r = await fetch(`${PP}/v1/oauth2/token`, { method: "POST", body: "grant_type=client_credentials",
+    headers: { Authorization: "Basic " + btoa(env("PAYPAL_CLIENT_ID") + ":" + env("PAYPAL_SECRET")), "Content-Type": "application/x-www-form-urlencoded" } });
+  const j = await r.json().catch(() => ({}));
+  if (!j.access_token) throw new Error("PayPal sign-in failed. Check the PayPal keys.");
+  ppTok = { t: j.access_token, exp: Date.now() + ((j.expires_in || 3600) - 300) * 1000 };
+  return ppTok.t;
+}
+const ppApi = async (path: string, body?: unknown, id?: string) => {
+  const r = await fetch(`${PP}${path}`, { method: body === undefined ? "GET" : "POST",
+    headers: { Authorization: `Bearer ${await ppToken()}`, "Content-Type": "application/json", ...(id ? { "PayPal-Request-Id": id } : {}) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  return { ok: r.ok, j: await r.json().catch(() => ({})) };
+};
+async function paypalAction(body: any) {
+  if (body.action === "ppConfig") return reply({ clientId: PP_ON ? env("PAYPAL_CLIENT_ID") : null });
+  if (!PP_ON) return reply({ error: "PayPal is not set up yet." }, 400);
+  try {
+    const o = await getOrder(String(body.ref || ""));
+    if (!o || String(o.username).toLowerCase() !== String(body.user || "").trim().toLowerCase()) return reply({ error: "Order not found" }, 404);
+    if (o.paid_at) return reply({ paid: true });
+    if (!["new", "pending_payment"].includes(o.status)) return reply({ error: "This order can no longer be paid." }, 400);
+    const v = await verify(o); // real prices, never the browser's
+    if (Math.abs(v.total - Number(o.total || 0)) > 0.01) await patch(o.ref, { subtotal: v.sub, discount: v.disc, total: v.total, code: v.code });
+    if (body.action === "ppCreate") {
+      const { ok, j } = await ppApi("/v2/checkout/orders", {
+        intent: "CAPTURE",
+        purchase_units: [{ reference_id: o.ref, custom_id: o.ref, invoice_id: o.ref + "-" + Date.now().toString(36),
+          description: `Bloxhype order ${o.ref}`,
+          amount: { currency_code: "USD", value: v.total.toFixed(2) } }],
+        application_context: { brand_name: "Bloxhype", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" },
+      });
+      if (!ok || !j.id) return reply({ error: "PayPal could not start checkout." }, 502);
+      return reply({ id: j.id });
+    }
+    if (body.action === "ppCapture") {
+      const id = String(body.id || "");
+      if (!/^[A-Z0-9]{5,40}$/.test(id)) return reply({ error: "Bad payment id" }, 400);
+      const got = await ppApi(`/v2/checkout/orders/${id}`);
+      if (got.j?.purchase_units?.[0]?.custom_id !== o.ref) return reply({ error: "Payment does not belong to this order." }, 400);
+      let c = got.j;
+      if (c.status !== "COMPLETED") c = (await ppApi(`/v2/checkout/orders/${id}/capture`, {}, "cap-" + id)).j;
+      const cap = c?.purchase_units?.[0]?.payments?.captures?.[0];
+      if (c?.status !== "COMPLETED" || !cap || !["COMPLETED", "PENDING"].includes(cap.status)) return reply({ error: "The payment did not go through. Please try another card or PayPal account." }, 402);
+      const paidAmt = Number(cap.amount?.value || 0);
+      const country = c.payer?.address?.country_code || null;
+      await patch(o.ref, { paid_at: new Date().toISOString(), pay_country: country, shopify_name: "PayPal " + cap.id, shopify_error: null,
+        status: o.status === "cancelled" ? "for_refund" : "pending_fulfillment" }, "&paid_at=is.null");
+      const short = paidAmt + 0.01 < v.total;
+      await note(o.ref, `💳 Paid with PayPal: USD ${paidAmt.toFixed(2)} (transaction ${cap.id}${cap.status === "PENDING" ? ", PENDING in PayPal: check before delivering" : ""}).` +
+        (country ? ` Payer country: ${country}.` : "") + (o.ip_country ? ` Location at checkout: ${o.ip_country}.` : "") +
+        (country && o.ip_country && country !== o.ip_country ? `\n⚠ Payer country and location don't match. Check before delivering.` : "") +
+        (short ? `\n⚠ Paid less than the order total ($${v.total.toFixed(2)}). Do not deliver.` : ""));
+      return reply({ paid: true });
+    }
+  } catch (e) { return reply({ error: String((e as Error).message).slice(0, 200) }, 400); }
+  return reply({ error: "Unknown action" }, 400);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return new Response("ok");
   const raw = await req.text();
   if (!req.headers.get("x-shopify-hmac-sha256") && !req.headers.get("x-bh-secret")) {
-    try { const b = JSON.parse(raw || "{}"); if (String(b.action || "").startsWith("team")) return await teamAction(req, b); } catch (_) { /* fall through */ }
+    try { const b = JSON.parse(raw || "{}"); if (String(b.action || "").startsWith("team")) return await teamAction(req, b);
+      if (String(b.action || "").startsWith("pp")) return await paypalAction(b); } catch (_) { /* fall through */ }
   }
   // Shopify webhook
   const sig = req.headers.get("x-shopify-hmac-sha256");
@@ -294,6 +366,7 @@ Deno.serve(async (req) => {
   try {
     let o = await getOrder(ref);
     if (!o) return new Response("no order", { status: 404 });
+    if (PP_ON && !String(o.shopify_id || "").startsWith("gid://")) return new Response("paypal mode: no Shopify sync");
     if (!o.shopify_id || o.shopify_id === "error") {
       // claim the right to create it, so two calls never make two Shopify orders
       const claimed = await patch(ref, { shopify_id: "creating" }, "&or=(shopify_id.is.null,shopify_id.eq.error)");

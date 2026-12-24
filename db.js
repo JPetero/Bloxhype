@@ -89,6 +89,7 @@ const demo = {
   },
   async shopifyRetry(){ throw new Error('Shopify sync only works once the live database is connected.'); },
   async pay(){ return {pay_url:null, status:'new', paid:false}; },
+  async paypal(b){ if(b.action === 'ppConfig') return {clientId:null}; throw new Error('PayPal only works once the live database is connected.'); },
   async markPaid(){ throw new Error('Shopify only works once the live database is connected.'); },
   async staffCatalog(){ return demo.catalog(); },
   async stockMoves(){ return []; },
@@ -158,6 +159,9 @@ const live = {
   async teamCall(body){ const c = await client(), t = (await c.auth.getSession()).data.session?.access_token;
     const r = await fetch(C.supabaseUrl + '/functions/v1/shopify-sync', {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + t, apikey:C.supabaseKey}, body:JSON.stringify(body)});
     const j = await r.json().catch(() => ({})); if(!r.ok || j.error) throw new Error(j.error || 'Request failed'); return j; },
+  async paypal(body){ // PayPal checkout: ppConfig / ppCreate / ppCapture (prices are checked on the server)
+    const r = await fetch(C.supabaseUrl + '/functions/v1/shopify-sync', {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + C.supabaseKey, apikey:C.supabaseKey}, body:JSON.stringify(body)});
+    const j = await r.json().catch(() => ({})); if(!r.ok || j.error) throw new Error(j.error || 'Payment request failed'); return j; },
   async addStaff(s){ return live.teamCall({action:'teamAdd', name:s.name, email:s.email, password:s.pw, role:s.role}); },
   async removeStaff(id){ return live.teamCall({action:'teamRemove', id}); },
   async setRole(id, role){ return live.teamCall({action:'teamRole', id, role}); },

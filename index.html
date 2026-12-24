@@ -1185,7 +1185,7 @@ $('.co').classList.add('fin');$('.co').innerHTML=`<div class="done" id="doneBox"
 <p>Complete your payment on our secure checkout to confirm your order. It opens in a new tab: keep this page open and it updates as soon as you've paid.</p>
 <a class="btn" id="payB" target="_blank" rel="noopener" style="display:inline-block;opacity:.6;pointer-events:none">Preparing secure checkout…</a>
 <p class="fine" id="payW">We've also emailed you the payment link. Your order number appears here (and in your email) after payment.</p></div>`;
-watchPay(ref,v.user,true);
+BH.api.paypal({action:'ppConfig'}).catch(()=>({})).then(c=>c&&c.clientId?payPal(ref,v.user,c.clientId):watchPay(ref,v.user,true));
 scrollTo({top:0,behavior:'smooth'});
 }).catch(x=>{btn.disabled=false;btn.textContent='Place order';const e=$('#coErr');e.textContent='Could not place your order: '+x.message+'. Please try again.';e.hidden=false})}}
 
@@ -1193,6 +1193,19 @@ function paidView(ref,user){const link=`orders.html?user=${encodeURIComponent(us
 return `<div class="ok">✓</div><h2>Payment received</h2><p>Your order number is</p><button class="ref" id="refB" title="Copy order number">${ref}</button>
 <p>Our staff will set up your trade with <b>${esc(user)}</b>. Chat with them on your order page.</p><a class="btn" href="${link}">Open my order &amp; chat</a>
 <p class="fine">Save your order number. You can always find this order under <a class="ulink" href="orders.html">Track my order</a> with your Roblox username and order number or email.</p>`}
+/* PayPal checkout on the page: PayPal account, or debit/credit card without an account */
+function payPal(ref,user,cid){const box=$('#doneBox');if(!box)return;
+box.innerHTML=`<div class="ok">🔒</div><h2>Almost done</h2><p>Pay securely below with PayPal or a debit/credit card (no PayPal account needed). Your order number appears here as soon as you've paid.</p>
+<div id="ppB" style="max-width:420px;margin:16px auto 0;background:#fff;border-radius:12px;padding:12px"><p class="fine">Loading secure checkout…</p></div><p class="fine" id="ppE" hidden></p>`;
+const err=m=>{const e=$('#ppE');e.textContent=m;e.hidden=false};
+const go=()=>{$('#ppB').innerHTML='';paypal.Buttons({style:{layout:'vertical',shape:'rect',label:'pay'},
+  createOrder:()=>BH.api.paypal({action:'ppCreate',ref,user}).then(r=>r.id),
+  onApprove:d=>BH.api.paypal({action:'ppCapture',ref,user,id:d.orderID}).then(()=>{try{localStorage.removeItem('bh-pending')}catch(e){}
+    box.innerHTML=paidView(ref,user);$('#refB').onclick=()=>{try{navigator.clipboard.writeText(ref)}catch(e){}toast('<span>Order number copied</span>')}}).catch(x=>err(x.message)),
+  onError:()=>err('Payment could not be completed. Please try again or use another card.')}).render('#ppB')};
+if(window.paypal)return go();
+const s=document.createElement('script');s.src=`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cid)}&currency=USD&intent=capture&enable-funding=card,venmo&components=buttons`;
+s.onload=go;s.onerror=()=>err('Could not load PayPal. Check your connection or ad blocker and refresh.');document.head.appendChild(s)}
 function watchPay(ref,user,onPage){let tries=0,opened=false;const tick=()=>BH.api.pay(ref,user).then(r=>{
   const done=r&&(r.paid||r.status==='pending_payment'||r.status==='pending_fulfillment');
   if(done){try{localStorage.removeItem('bh-pending')}catch(e){}const box=$('#doneBox');
