@@ -120,6 +120,8 @@ const live = {
   async customerSend(ref, user, body){ return q((await client()).rpc('customer_send', {p_ref:ref, p_user:user, p_body:body})); },
   async login(email, pw){ const c = await client(); await q(c.auth.signInWithPassword({email, password:pw})); const m = await live.me(); if(!m){ await c.auth.signOut(); throw new Error('This account is not on the staff list'); } return m; },
   async logout(){ await (await client()).auth.signOut(); },
+  async forgot(email){ return q((await client()).auth.resetPasswordForEmail(email, {redirectTo: location.origin + '/staff.html'})); },
+  async setPassword(pw){ const c = await client(); await c.auth.getSession(); return q(c.auth.updateUser({password:pw})); },
   async me(){ const c = await client(); const {data:{user}} = await c.auth.getUser(); if(!user) return null; const r = await q(c.from('staff').select('id,name,role').eq('id', user.id).maybeSingle()); return r && {...r, email:user.email}; },
   async orders(){ return q((await client()).from('orders').select('*').order('updated_at', {ascending:false}).limit(500)); },
   async staffThread(ref){ const c = await client(); c.from('orders').update({unread:false}).eq('ref', ref).then(()=>{}); return q(c.from('messages').select('*').eq('ref', ref).order('id')); },

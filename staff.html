@@ -179,7 +179,10 @@ function loginView(msg){
   $('#app').innerHTML=`<div class="login"><h1>Staff <em>sign in</em></h1><p class="mut">For Bloxhype staff only.</p>
   <form class="card" id="lf"><label class="fl"><span>Email</span><input name="e" type="email" required autocomplete="username"></label>
   <label class="fl"><span>Password</span><span class="pw"><input name="p" type="password" required autocomplete="current-password"><button type="button" class="ib" id="eye" aria-label="Show password">${I.eye}</button></span></label>
-  <p class="err" id="le">${esc(msg||'')}</p><button class="btn" style="width:100%">Sign in</button></form></div>`;
+  <p class="err" id="le">${esc(msg||'')}</p><button class="btn" style="width:100%">Sign in</button>
+  <p style="text-align:center;margin-top:12px"><a href="#" class="ulink" id="fg">Forgot password?</a></p></form></div>`;
+  $('#fg').onclick=async ev=>{ev.preventDefault();const em=$('#lf').e.value.trim();if(!em){$('#le').textContent='Type your email above first, then press Forgot password.';$('#lf').e.focus();return}
+    try{await api.forgot(em);$('#le').textContent='If that email is on the team, a reset link is on its way. Open it on this device within an hour.'}catch(x){$('#le').textContent=x.message}};
   $('#eye').onclick=()=>{const p=$('#lf').p;p.type=p.type==='password'?'text':'password'};
   $('#lf').e.focus();
   $('#lf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('.btn');b.disabled=true;b.textContent='Signing in…';
@@ -547,6 +550,21 @@ addEventListener('keydown',e=>{
   else if(e.key==='j'||e.key==='k'){const L=visible();if(!L.length)return;let i=sel?L.findIndex(o=>o.ref===sel.ref):-1;i=e.key==='j'?Math.min(L.length-1,i+1):Math.max(0,i-1);openOrder(L[i].ref);const r=$(`#rows [data-r="${L[i].ref}"]`);r&&r.scrollIntoView({block:'nearest'})}
 });
 setInterval(()=>{if(me&&$('#rows')&&!document.hidden)drawList()},60000);
-(async()=>{try{me=await api.me()}catch(e){}me?start():loginView()})();
+function resetView(){
+  header();
+  $('#app').innerHTML=`<div class="login"><h1>New <em>password</em></h1><p class="mut">Choose a new password for your staff account.</p>
+  <form class="card" id="rf"><label class="fl"><span>New password</span><input name="p" type="password" minlength="8" required autocomplete="new-password"></label>
+  <label class="fl"><span>Type it again</span><input name="p2" type="password" minlength="8" required autocomplete="new-password"></label>
+  <p class="err" id="re"></p><button class="btn" style="width:100%">Save password</button></form></div>`;
+  $('#rf').p.focus();
+  $('#rf').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.p.value!==f.p2.value){$('#re').textContent="The two passwords don't match.";return}
+    const b=f.querySelector('.btn');b.disabled=true;b.textContent='Saving…';
+    try{await api.setPassword(f.p.value);history.replaceState(null,'',location.pathname);me=await api.me();me?start():loginView('Password saved. Sign in with it.')}
+    catch(x){$('#re').textContent=x.message;b.disabled=false;b.textContent='Save password'}};
+}
+const RESET_ERR=/error_code=otp_expired|error=access_denied/.test(location.hash), RESET=/type=recovery/.test(location.hash);
+(async()=>{if(RESET_ERR){history.replaceState(null,'',location.pathname);return loginView('That reset link has expired or was already used. Type your email and press Forgot password for a new one.')}
+  if(RESET){await api.me().catch(()=>{});return resetView()}
+  try{me=await api.me()}catch(e){}me?start():loginView()})();
 </script>
 </body></html>
