@@ -1146,7 +1146,7 @@ return P.filter(p=>(r.g==='all'||p.g===r.g)&&(r.k==='all'||p.k===r.k)
 &&(r.x!=='new'||p.t)&&(r.x!=='sale'||p.was)&&(r.x!=='chroma'||p.r==='chroma'))}
 function shop(r,same){
 const base=shopList(r);
-let L=base.filter(p=>(!view.rar.size||view.rar.has(p.r))&&p.p<=view.max);
+let L=base.filter(p=>(!view.rar.size||view.rar.has(p.r))&&(view.max>=30||p.p<=view.max));
 const s=view.sort;
 if(s==='lo')L.sort((a,b)=>a.p-b.p);else if(s==='hi')L.sort((a,b)=>b.p-a.p);else if(s==='rar')L.sort((a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r));else if(s==='az')L.sort((a,b)=>a.n.localeCompare(b.n));else L.sort((a,b)=>a.o-b.o);
 const title=r.x==='new'?'New in':r.x==='sale'?'On sale':r.x==='chroma'?'The Chroma edit':r.k!=='all'?K[r.k]:r.g!=='all'?G[r.g].n:'Everything';
