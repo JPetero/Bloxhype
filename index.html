@@ -691,6 +691,25 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 @media(max-width:560px){.codes{grid-template-columns:1fr}.assure{grid-template-columns:1fr}.qa{transform:none;height:38px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 .vpick{margin:14px 0 4px}.vpick>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vpick a{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:9px 14px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.vpick a.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.vpick small{opacity:.7}
+
+.hero h1{font-size:clamp(46px,6.4vw,104px)}
+.hero-r{background:radial-gradient(circle at 50% 45%,#6A1A26,#1A0F16 70%)}
+.hero-r::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(232,39,75,.35),transparent 60%);pointer-events:none}
+.hpill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.03);color:var(--ink2)}
+.hpill i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(47,203,114,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(47,203,114,.05)}}
+.hchips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.hchips span{font-size:12.5px;padding:7px 12px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);color:var(--ink2)}
+.secure{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;padding:44px;border-radius:24px;border:1px solid var(--line);background:radial-gradient(circle at 0 0,rgba(47,203,114,.10),transparent 45%),radial-gradient(circle at 100% 100%,rgba(232,39,75,.12),transparent 50%),var(--paper)}
+.secure h2{font:800 clamp(34px,4vw,56px)/.95 var(--serif);text-transform:uppercase;margin:14px 0}
+.secure h2 em{color:var(--ok);font-style:italic}
+.secure p{color:var(--ink2);max-width:46ch}
+.pays{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pays b{font:800 12px/1 var(--sans);letter-spacing:.06em;padding:9px 12px;border-radius:8px;background:#fff;color:#1a1f36}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sg div{padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(10,10,12,.5);display:flex;flex-direction:column;gap:4px}
+.sg span{font-size:24px}.sg small{color:var(--mut);font-size:13px}
+@media(max-width:860px){.secure{grid-template-columns:1fr;padding:26px}.sg{grid-template-columns:1fr}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Bloxhype","url":"https://bloxhype.netlify.app/","description":"Curated Roblox game items for Murder Mystery 2 and Steal a Brainrot, delivered by real in-game trade. We never ask for your password.","currenciesAccepted":"USD"}</script>
 </head>
@@ -826,6 +845,8 @@ const P=[
 {id:61,n:'Chipso and Queso (100M/s)',img:'images/chipso-and-queso.webp?v=1',p:20.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'100M/s',alt:1},
 {id:62,n:'Chipso and Queso (300M/s)',img:'images/chipso-and-queso.webp?v=1',p:36.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'300M/s',alt:1},
 {id:63,n:'Los Puggies',img:'images/los-puggies.webp?v=1',p:8.99,was:19.99,g:'sab',k:'brainrot',r:'legend',e:'🐶',t:'New'},
+{id:64,n:'Eviledon',img:'images/eviledon.webp?v=1',p:12.49,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🦖',t:'New'},
+{id:65,n:'Mariachi Corazoni',img:'images/mariachi-corazoni.webp?v=1',p:3.49,was:14.99,g:'sab',k:'brainrot',r:'legend',e:'💀',t:'New'},
 {id:1,n:'Dragon Cannelloni',img:'images/dragon-cannelloni.png?v=6',p:24.99,g:'sab',k:'brainrot',r:'godly',e:'🐉',t:'Rare find'},
 {id:3,n:'La Secret Combinasion',img:'images/la-secret-combinasion.png?v=6',p:12.49,g:'sab',k:'brainrot',r:'ancient',e:'🤫'},
 {id:2,n:'Garama and Madundung',img:'images/garama-and-madundung.png?v=6',p:8.99,g:'sab',k:'brainrot',r:'legend',e:'🍝'},
@@ -948,15 +969,16 @@ addEventListener('hashchange',go);
 
 /* ---------- HOME ---------- */
 function home(){
-SHOW=[10,1,13,14,3,11].map(byId);const hero=byId(10),fang=byId(13),newIn=P.filter(p=>p.t==='New'||p.t==='Rare find'||p.t==='Bestseller').concat(P.filter(p=>p.was)).filter((p,i,a)=>a.indexOf(p)===i);
+SHOW=[64,62,1,63,65,10].map(byId);const hero=byId(10),fang=byId(13),newIn=P.filter(p=>p.t==='New'||p.t==='Rare find'||p.t==='Bestseller').concat(P.filter(p=>p.was)).filter((p,i,a)=>a.indexOf(p)===i);
 const word=(w,d)=>[...w].map((c,i)=>`<span style="animation-delay:${d+i*35}ms">${c===' '?'&nbsp;':c}</span>`).join('');
 $('#app').innerHTML=`
 <section class="hero">
-<div class="hero-l"><span class="eyebrow" style="color:var(--accent)">● New drop is live</span>
-<h1 class="chars">${word('Stock your',100)}<br><em>${word('loadout',450)}</em></h1>
-<p>Godly knives, chroma guns and rare brainrots. Pick your item and a real person trades it to you in-game. We never ask for your password.</p>
-<div class="cta"><a class="btn" href="#/shop">Shop items</a><a class="btn ghost" href="#/" data-goto="deals">Find promo codes</a></div>
-<div class="stats"><div><b>${P.length}</b><span>Items in stock</span></div><div><b>2</b><span>Games</span></div><div><b>&lt;10 min</b><span>Typical delivery</span></div></div></div>
+<div class="hero-l"><span class="eyebrow hpill"><i></i>Trusted Roblox item store · traders online</span>
+<h1 class="chars">${word('Cheap brainrots.',100)}<br><em>${word('Secure trades.',550)}</em></h1>
+<p>Rare Steal a Brainrot brainrots and MM2 godlies for less. Pay safely with PayPal or any card, then a real trader delivers to you in-game. We never ask for your password.</p>
+<div class="cta"><a class="btn" href="#/shop/sab/brainrot">Shop brainrots</a><a class="btn ghost" href="#/shop/all/all/sale">See today's deals</a></div>
+<div class="hchips"><span>🔒 Secure PayPal &amp; card checkout</span><span>🛡️ Never your password</span><span>⚡ Delivered in minutes</span><span>↺ Refund if we can't deliver</span></div>
+<div class="stats"><div><b>${P.filter(p=>p.k==='brainrot'&&!p.alt).length}</b><span>Brainrots in stock</span></div><div><b>Up to ${Math.max(...P.filter(p=>p.was).map(p=>Math.round((1-p.p/p.was)*100)))}%</b><span>Off regular prices</span></div><div><b>&lt;10 min</b><span>Typical delivery</span></div></div></div>
 <a class="hero-r" id="hr" href="#/item/${SHOW[0].id}" aria-label="Featured item"><span class="ring"></span><span class="ring"></span>${Array.from({length:12},()=>`<i class="spk" style="left:${10+Math.random()*80}%;top:${30+Math.random()*60}%;animation-delay:${(Math.random()*3.6).toFixed(2)}s"></i>`).join('')}
 ${SHOW.map((p,i)=>`<div class="big hs${i?'':' on'}" data-i="${i}">${pic(p)}</div>`).join('')}
 <div class="cap"><div><span class="eyebrow" id="hre"></span><b id="hrn"></b></div><span id="hrp"></span></div>
@@ -965,6 +987,17 @@ ${SHOW.map((p,i)=>`<div class="big hs${i?'':' on'}" data-i="${i}">${pic(p)}</div
 <div class="marq" aria-label="Featured items"><div class="tr">${[0,1].map(k=>P.filter(p=>!p.alt&&['chroma','ancient','godly','legend'].includes(p.r)).map(p=>`<a href="#/item/${p.id}" style="--rc:var(--${p.r})"${k?' aria-hidden="true" tabindex="-1"':''}><i></i>${esc(p.n)}</a>`).join('')).join('')}</div></div>
 
 <section class="sec"><div class="wrap">
+<div class="sh rv"><div><span class="eyebrow" style="color:var(--accent)">● Lowest prices on Steal a Brainrot</span><h2 style="margin-top:10px">Cheap <em>brainrots</em></h2></div><a class="ulink" href="#/shop/sab/brainrot">Shop all brainrots</a></div>
+<div class="rail rv" id="brr">${P.filter(p=>p.k==='brainrot'&&!p.alt).sort((a,b)=>(b.was?1-b.p/b.was:0)-(a.was?1-a.p/a.was:0)).map((p,i)=>card(p,i,false)).join('')}</div>
+</div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="secure rv">
+<div class="sl"><span class="eyebrow" style="color:var(--ok)">● Secure trading</span><h2>Safe from <em>checkout</em> to trade</h2><p>Your payment is processed by PayPal: we never see your card. Your item comes from our own inventory, traded to you by a real person. If we can't deliver, you get your money back.</p>
+<div class="pays"><b>PayPal</b><b>VISA</b><b>Mastercard</b><b>AMEX</b><b>Discover</b></div></div>
+<div class="sg">${[['🔒','Encrypted checkout','Pay with PayPal or a debit/credit card, no account needed.'],['🛡️','Username only','We never ask for your Roblox password. Ever.'],['🤝','Real traders','A staff member joins you in-game and trades the item.'],['🧾','Receipt + order chat','Get a receipt and chat with your trader until it is delivered.']].map(([e,t,d])=>`<div><span>${e}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+</div></div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap">
 <div class="sh rv"><h2>Shop by <em>game</em></h2><a class="ulink" href="#/shop">View all</a></div>
 <div class="cols">
 <a class="col dark rv" href="#/shop/mm2"><div class="bgx gbg" style="background-image:linear-gradient(180deg,rgba(10,10,16,.05) 30%,rgba(10,10,16,.92)),url(images/game-mm2.jpg)"></div>
@@ -1019,8 +1052,8 @@ ${recent.length?`<section class="sec" style="padding-top:0"><div class="wrap"><d
 <div><b>Made right</b><span>Item not as described? We replace it or refund you.</span></div>
 </div></div></section>
 <div style="height:96px"></div>`;
-heroShow();
-const BS=[10,1,7,11,9,34,12,13,3,22,36,2,15,42,28,5];
+$$('#brr .pc').forEach(e=>e.classList.add('in'));heroShow();
+const BS=[64,62,63,65,60,10,1,7,11,9,34,12,13,3,22,36,2,15,42,28,5];
 const bsDraw=g=>{const L=BS.map(byId).filter(p=>p&&(g==='all'||p.g===g));$('#bsr').innerHTML=L.map((p,i)=>card(p,i,false)).join('');$$('#bsr .pc').forEach(e=>e.classList.add('in'))};
 $$('[data-bs]').forEach(b=>b.onclick=()=>{$$('[data-bs]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});bsDraw(b.dataset.bs)});bsDraw('all');
 const rail=$('#rail');$$('[data-rail]').forEach(b=>b.onclick=()=>rail.scrollBy({left:+b.dataset.rail*rail.clientWidth*.75,behavior:'smooth'}));
@@ -1298,7 +1331,7 @@ try{localStorage.setItem('bh-curmode',curMode);localStorage.setItem('bh-cur',cur
 if(curMode==='manual'&&curr!==payCur())toast(`<span>Showing prices in ${curr}. Checkout is charged in ${payCur()}, converted automatically by PayPal or your bank.</span>`)};
 const tb=()=>{const h=location.hash||'#/';const k=h.startsWith('#/shop')||h.startsWith('#/item')?'shop':h.startsWith('#/saved')?'saved':'home';document.querySelectorAll('.tabbar [data-tb]').forEach(e=>e.classList.toggle('on',e.dataset.tb===k));const bc=document.getElementById('bagc'),t=document.getElementById('tbc');if(bc&&t)t.textContent=bc.textContent==='0'?'':bc.textContent};
 addEventListener('hashchange',tb);setInterval(tb,800);tb()})();
-const ANN=['We never ask for your password. Ever.','Promo codes drop in our TikTok and YouTube videos','Most orders traded in under 10 minutes','New in: Chroma Fang and Galaxy Lucky Block'];
+const ANN=['🔥 Cheap brainrots, delivered in minutes','🔒 Secure checkout with PayPal or any card','We never ask for your password. Ever.','New in: Eviledon, Chipso and Queso, Mariachi Corazoni, Los Puggies'];
 $('#ann').innerHTML=ANN.map((a,i)=>`<span class="${i?'':'on'}">${a}</span>`).join('');
 let ai=0;if(!still)setInterval(()=>{const s=$$('#ann span');s[ai].classList.remove('on');s[ai].classList.add('out');const o=ai;setTimeout(()=>s[o].classList.remove('out'),700);ai=(ai+1)%s.length;s[ai].classList.add('on')},4000);
 
