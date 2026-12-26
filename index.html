@@ -264,7 +264,7 @@ header.scrolled{border-color:var(--line)}
 
 /* product page */
 .pdp{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;padding:28px 0 80px}
-.gal{display:grid;grid-template-columns:72px 1fr;gap:14px;position:sticky;top:calc(var(--hdr) + 20px);align-self:start}
+.gal{display:grid;grid-template-columns:1fr;gap:14px;position:sticky;top:calc(var(--hdr) + 20px);align-self:start}
 .thumbs{display:grid;gap:10px;align-content:start}
 .thumbs button{aspect-ratio:4/5;background:var(--pbg);display:grid;place-items:center;overflow:hidden;opacity:.55;transition:opacity .3s;outline-offset:2px}
 .thumbs button.on{opacity:1;outline:1px solid var(--ink)}
@@ -1160,7 +1160,6 @@ let qty=1;
 $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><a href="#/shop/${p.g}">${G[p.g].n}</a><span>/</span><a href="#/shop/${p.g}/${p.k}">${K[p.k]}</a></nav></div>
 <div class="wrap pdp">
 <div class="gal" style="--pbg:${bgOf(p)}">
-<div class="thumbs">${['Front','Detail','Angle'].map((l,i)=>`<button data-v="${i}" class="${i?'':'on'}" aria-label="${l} view">${pic(p)}</button>`).join('')}</div>
 <div class="main-img" id="mi"><div class="vt" style="view-transition-name:p${p.id}"><div class="stage">${pic(p)}</div></div>
 <div class="badges">${p.t?`<span class="bdg">${p.t}</span>`:''}${sale?`<span class="bdg sale">−${sale}%</span>`:''}</div></div>
 </div>
