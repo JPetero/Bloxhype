@@ -690,6 +690,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 @media(min-width:901px){.fbtn{display:none}}
 @media(max-width:560px){.codes{grid-template-columns:1fr}.assure{grid-template-columns:1fr}.qa{transform:none;height:38px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
+.vpick{margin:14px 0 4px}.vpick>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vpick a{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:9px 14px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.vpick a.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.vpick small{opacity:.7}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Bloxhype","url":"https://bloxhype.netlify.app/","description":"Curated Roblox game items for Murder Mystery 2 and Steal a Brainrot, delivered by real in-game trade. We never ask for your password.","currenciesAccepted":"USD"}</script>
 </head>
@@ -821,6 +822,10 @@ const P=[
 {id:52,n:'Heart Bundle',img:'images/heart-bundle.png?v=6',p:5.99,was:6.98,g:'mm2',k:'bundle',r:'godly'},
 {id:53,n:'Steakini Fattini',img:'images/steakini-fattini.png?v=6',p:3.49,g:'sab',k:'brainrot',r:'rare',e:'🍔',t:'New'},
 {id:12,n:'Elderwood Bundle',img:'images/elderwood-bundle.png?v=6',p:9.99,g:'mm2',k:'bundle',r:'legend',e:'🌳'},
+{id:60,n:'Chipso and Queso (25M/s)',img:'images/chipso-and-queso.webp?v=1',p:17.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',t:'New',grp:'chipso',vl:'25M/s'},
+{id:61,n:'Chipso and Queso (100M/s)',img:'images/chipso-and-queso.webp?v=1',p:20.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'100M/s',alt:1},
+{id:62,n:'Chipso and Queso (300M/s)',img:'images/chipso-and-queso.webp?v=1',p:36.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'300M/s',alt:1},
+{id:63,n:'Los Puggies',img:'images/los-puggies.webp?v=1',p:8.99,was:19.99,g:'sab',k:'brainrot',r:'legend',e:'🐶',t:'New'},
 {id:1,n:'Dragon Cannelloni',img:'images/dragon-cannelloni.png?v=6',p:24.99,g:'sab',k:'brainrot',r:'godly',e:'🐉',t:'Rare find'},
 {id:3,n:'La Secret Combinasion',img:'images/la-secret-combinasion.png?v=6',p:12.49,g:'sab',k:'brainrot',r:'ancient',e:'🤫'},
 {id:2,n:'Garama and Madundung',img:'images/garama-and-madundung.png?v=6',p:8.99,g:'sab',k:'brainrot',r:'legend',e:'🍝'},
@@ -866,7 +871,7 @@ try{const s=JSON.parse(localStorage.getItem('bh-cart2')||'{}');for(const k in s)
 const save=()=>{try{localStorage.setItem('bh-cart2',JSON.stringify(cart));code?localStorage.setItem('bh-code',code):localStorage.removeItem('bh-code');localStorage.setItem('bh-cols',view.cols)}catch(e){}};
 
 /* ---------- product card ---------- */
-function card(p,i=0,vt=true){
+function card(p,i=0,vt=true){if(p.alt)return '';
 const sale=p.was?Math.round((1-p.p/p.was)*100):0;
 return `<a class="pc ${p.r}${p.out?' out':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
 <div class="pimg" style="--pbg:${bgOf(p)}"><div class="vt"${vt?` style="view-transition-name:p${p.id}"`:''}><div class="a1">${pic(p)}</div>${p.svg?`<div class="a2">${pic(p,1)}</div>`:''}</div><span class="glow"></span>
@@ -957,7 +962,7 @@ ${SHOW.map((p,i)=>`<div class="big hs${i?'':' on'}" data-i="${i}">${pic(p)}</div
 <div class="cap"><div><span class="eyebrow" id="hre"></span><b id="hrn"></b></div><span id="hrp"></span></div>
 <div class="hdots" role="tablist">${SHOW.map((p,i)=>`<button data-hs="${i}" aria-label="Show ${esc(p.n)}"${i?'':' class="on"'}><i></i></button>`).join('')}</div></a>
 </section>
-<div class="marq" aria-label="Featured items"><div class="tr">${[0,1].map(k=>P.filter(p=>['chroma','ancient','godly','legend'].includes(p.r)).map(p=>`<a href="#/item/${p.id}" style="--rc:var(--${p.r})"${k?' aria-hidden="true" tabindex="-1"':''}><i></i>${esc(p.n)}</a>`).join('')).join('')}</div></div>
+<div class="marq" aria-label="Featured items"><div class="tr">${[0,1].map(k=>P.filter(p=>!p.alt&&['chroma','ancient','godly','legend'].includes(p.r)).map(p=>`<a href="#/item/${p.id}" style="--rc:var(--${p.r})"${k?' aria-hidden="true" tabindex="-1"':''}><i></i>${esc(p.n)}</a>`).join('')).join('')}</div></div>
 
 <section class="sec"><div class="wrap">
 <div class="sh rv"><h2>Shop by <em>game</em></h2><a class="ulink" href="#/shop">View all</a></div>
@@ -1090,7 +1095,7 @@ if(e.target.closest('[data-unmax]')){view.max=30;shop(cur,true)}});
 /* ---------- PRODUCT ---------- */
 function item(id){
 const p=byId(id),sale=p.was?Math.round((1-p.p/p.was)*100):0;
-const rel=P.filter(x=>x.id!==p.id&&(x.k===p.k||x.g===p.g)).sort((a,b)=>(b.k===p.k)-(a.k===p.k)).slice(0,4);
+const rel=P.filter(x=>x.id!==p.id&&!x.alt&&(!p.grp||x.grp!==p.grp)&&(x.k===p.k||x.g===p.g)).sort((a,b)=>(b.k===p.k)-(a.k===p.k)).slice(0,4);
 let qty=1;
 $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><a href="#/shop/${p.g}">${G[p.g].n}</a><span>/</span><a href="#/shop/${p.g}/${p.k}">${K[p.k]}</a></nav></div>
 <div class="wrap pdp">
@@ -1104,6 +1109,7 @@ $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crum
 <h1>${esc(p.n)}</h1>
 <div class="rr">${dot(p.r)}<span class="rtx ${p.r}">${R[p.r]} rarity</span></div>
 <div class="price${p.was?' on':''}">${money(p.p)}${p.was?`<s>${money(p.was)}</s><em>Save ${sale}% · ${money(p.was-p.p)} off</em>`:''}</div>${p.out?'':p.low?`<p class="left">🔥 ${p.left?`Only <b>${p.left}</b> left`:'Almost gone'}. Order now to secure yours.</p>`:p.left?`<p class="left" style="color:var(--mut)"><b style="color:var(--ink)">${p.left}</b> left in stock</p>`:''}
+${p.grp?`<div class="vpick" role="group" aria-label="Choose money per second"><span class="eyebrow">Money per second</span><div>${P.filter(x=>x.grp===p.grp).map(x=>`<a href="#/item/${x.id}" class="${x.id===p.id?'on':''}"${x.id===p.id?' aria-current="true"':''}><b>${x.vl}</b><small>${money(x.p)}</small></a>`).join('')}</div></div>`:''}
 <p class="hint">Save more with codes from our <a href="#/" data-goto="deals" style="color:var(--accent);text-decoration:underline">TikTok and YouTube videos</a></p>
 <div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Sold out</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div><button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
 <div class="assure">
@@ -1191,7 +1197,7 @@ scrollTo({top:0,behavior:'smooth'});
 
 function paidView(ref,user){const link=`orders.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(ref)}`;
 return `<div class="ok">✓</div><h2>Payment received</h2><p>Your order number is</p><button class="ref" id="refB" title="Copy order number">${ref}</button>
-<p>Our staff will set up your trade with <b>${esc(user)}</b>. Chat with them on your order page.</p><a class="btn" href="${link}">Open my order &amp; chat</a>
+<p>Our staff will set up your trade with <b>${esc(user)}</b>. Chat with them on your order page.</p><a class="btn" href="${link}">Open my order &amp; chat</a> <a class="btn" style="background:transparent;color:inherit;border:1.5px solid currentColor" href="receipt.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(ref)}" target="_blank" rel="noopener">View receipt</a>
 <p class="fine">Save your order number. You can always find this order under <a class="ulink" href="orders.html">Track my order</a> with your Roblox username and order number or email.</p>`}
 /* PayPal checkout on the page: PayPal account, or debit/credit card without an account */
 function payPal(ref,user,cid){const box=$('#doneBox');if(!box)return;

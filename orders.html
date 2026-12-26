@@ -55,7 +55,7 @@ function view(){
   const o=S.sel,st=STATUS[o.status]||STATUS.new;
   $('#app').innerHTML=`<div class="hd"><h1>My <em>orders</em></h1><button class="btn g" id="out">Not ${esc(S.user)}? Switch</button></div>
   <div class="lay"><div class="ol">${S.orders.map(x=>{const s=STATUS[x.status]||STATUS.new;return `<button class="oi${x.ref===o.ref?' on':''}" data-r="${x.ref}"><b>${x.ref}</b><span class="mut">${when(x.created_at)} · ${usd(x.total)}</span><br><span class="pill" style="--c:${s.c}">${esc(s.cust)}</span></button>`}).join('')}</div>
-  <section class="card det"><div class="hd"><div><b style="font-family:monospace;font-size:18px">${o.ref}</b><div class="mut" style="font-size:13px">Placed ${when(o.created_at)} for ${esc(o.username)}</div></div><span class="pill" style="--c:${st.c}">${esc(st.cust)}</span></div>
+  <section class="card det"><div class="hd"><div><b style="font-family:monospace;font-size:18px">${o.ref}</b><div class="mut" style="font-size:13px">Placed ${when(o.created_at)} for ${esc(o.username)}</div></div><span class="pill" style="--c:${st.c}">${esc(st.cust)}</span></div>${o.paid_at?`<p style="margin:8px 0 0"><a class="ulink" target="_blank" rel="noopener" href="receipt.html?user=${encodeURIComponent(o.username)}&ref=${encodeURIComponent(o.ref)}">View / print receipt</a></p>`:''}
   <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
   ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)} USD${loc(o)}</span></div>

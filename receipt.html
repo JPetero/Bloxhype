@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt — Bloxhype</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="images/icon.png">
+<style>
+body{margin:0;background:#f3f1ec;color:#15161a;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.r{max-width:640px;margin:30px auto;background:#fff;border-radius:14px;padding:34px 36px;box-shadow:0 2px 20px rgba(0,0,0,.06)}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #15161a;padding-bottom:16px}
+.hd img{height:40px}.hd h1{margin:0;font-size:26px;letter-spacing:.04em;text-transform:uppercase;text-align:right}
+.hd p{margin:2px 0 0;color:#666;font-size:13px;text-align:right}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin:20px 0}
+.meta span{display:block;color:#777;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.meta b{font-weight:600;word-break:break-all}
+table{width:100%;border-collapse:collapse;margin-top:8px}th,td{padding:10px 6px;text-align:left;border-bottom:1px solid #e6e3dc}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#777}td.n,th.n{text-align:right;white-space:nowrap}
+.tot td{border:0;padding:5px 6px}.tot .g td{font-size:18px;font-weight:800;border-top:2px solid #15161a;padding-top:10px}
+.paid{display:inline-block;margin-top:16px;padding:6px 14px;border-radius:99px;background:#e2f8ec;color:#11804a;font-weight:700}
+.unpaid{background:#fdeaea;color:#b42318}
+.ft{margin-top:24px;color:#666;font-size:12.5px}
+.bar{max-width:640px;margin:0 auto;display:flex;gap:8px;justify-content:flex-end;padding:0 4px}
+.bar button,.bar a{font:600 14px system-ui;padding:9px 16px;border-radius:10px;border:1.5px solid #15161a;background:#15161a;color:#fff;cursor:pointer;text-decoration:none}
+.bar a{background:transparent;color:#15161a}
+.msg{max-width:640px;margin:60px auto;text-align:center}
+@media print{body{background:#fff}.r{box-shadow:none;margin:0;max-width:none}.bar{display:none}}
+@media(max-width:560px){.r{padding:22px 18px;margin:12px}.meta{grid-template-columns:1fr}}
+</style>
+<script src="config.js"></script><script src="db.js"></script>
+</head><body>
+<div id="app"><p class="msg">Loading receipt…</p></div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+(+n||0).toFixed(2)+' USD';
+const dt=s=>new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+(async()=>{
+  const q=new URLSearchParams(location.search),user=q.get('user')||'',ref=q.get('ref')||'';
+  const app=document.getElementById('app');
+  if(!user||!ref){app.innerHTML='<p class="msg">This receipt link is missing its order details. Open it from your order page.</p>';return}
+  let o;try{o=(await BH.api.claim(user,ref)).find(x=>x.ref.toUpperCase()===ref.toUpperCase())}catch(e){}
+  if(!o){app.innerHTML='<p class="msg">We couldn\'t find that order. Check the link, or find your order under <a href="orders.html">Track my order</a>.</p>';return}
+  const pp=/^PayPal /.test(o.shopify_name||''),items=o.items||[];
+  document.title='Receipt '+o.ref+' — Bloxhype';
+  app.innerHTML=`<div class="bar" style="margin-top:20px"><a href="orders.html?user=${encodeURIComponent(o.username)}&ref=${encodeURIComponent(o.ref)}">My order</a><button onclick="print()">Print / Save as PDF</button></div>
+  <div class="r"><div class="hd"><img src="images/logo.png?v=6" alt="Bloxhype"><div><h1>${o.paid_at?'Receipt':'Order summary'}</h1><p>bloxhype.netlify.app</p></div></div>
+  <div class="meta"><div><span>Order number</span><b>${esc(o.ref)}</b></div><div><span>Order date</span><b>${dt(o.created_at)}</b></div>
+  <div><span>Roblox username (delivery)</span><b>${esc(o.username)}</b></div><div><span>Email</span><b>${esc(o.email||'—')}</b></div>
+  ${o.paid_at?`<div><span>Paid on</span><b>${dt(o.paid_at)}</b></div><div><span>Payment method</span><b>${pp?'PayPal / debit or credit card':'Confirmed by Bloxhype staff'}</b></div>`:''}
+  ${pp?`<div style="grid-column:1/-1"><span>PayPal transaction ID</span><b>${esc(o.shopify_name.slice(7))}</b></div>`:''}</div>
+  <table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Amount</th></tr></thead><tbody>
+  ${items.map(i=>`<tr><td>${esc(i.n)}<br><small style="color:#888">Roblox in-game item, delivered by in-game trade</small></td><td class="n">${i.qty}</td><td class="n">$${(+i.price||0).toFixed(2)}</td><td class="n">$${((+i.price||0)*i.qty).toFixed(2)}</td></tr>`).join('')}
+  </tbody></table>
+  <table class="tot"><tr><td>Subtotal</td><td class="n">$${(+o.subtotal||0).toFixed(2)}</td></tr>
+  ${+o.discount?`<tr><td>Discount${o.code?' ('+esc(o.code)+')':''}</td><td class="n">−$${(+o.discount).toFixed(2)}</td></tr>`:''}
+  <tr class="g"><td>${o.paid_at?'Total paid':'Total due'}</td><td class="n">${usd(o.total)}</td></tr></table>
+  <span class="paid${o.paid_at?'':' unpaid'}">${o.paid_at?'✓ PAID':'NOT PAID YET'}</span>
+  <p class="ft">Bloxhype sells Roblox in-game items from our own inventory. Items are delivered by a real person through an in-game trade to the username above. We never ask for your password.
+  Questions about this order? Message us on your order page with the order number ${esc(o.ref)}.</p></div>`;
+})();
+</script>
+</body></html>

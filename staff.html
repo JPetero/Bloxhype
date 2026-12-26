@@ -274,10 +274,10 @@ function drawSide(){
   <h4>Delivery</h4>${o.delivered_at&&o.status!=='pending_fulfillment'?`<div class="kv"><span>By</span><b>${esc(o.delivered_by||'')}</b><span>When</span><b>${when(o.delivered_at)}</b><span>To</span><b>${esc(o.username)}</b></div>`:o.status==='cancelled'?'<p class="mut" style="font-size:13px;margin:0">Cancelled, nothing to deliver.</p>':`${o.delivered_by?`<p class="mut" style="font-size:12.5px;margin:0 0 6px">Partly delivered by ${esc(o.delivered_by)}. Log the rest when it's given.</p>`:''}<button class="btn" id="dlv" style="padding:8px 14px;width:100%">Log delivery</button>`}
   <h4>Screenshots</h4><div id="pf"><p class="mut" style="font-size:13px;margin:0">Loading…</p></div>
   <button class="btn g" id="dsp" style="padding:8px 14px;width:100%;margin-top:6px" title="Order, chat and delivery log on one printable page">Dispute record</button>
-  ${LIVE?`<h4>Shopify</h4>${shopifyBox(o)}`:''}`;
+  ${LIVE?`<h4>Payment</h4>${payBox(o)}`:''}`;
   if($('#dlv'))$('#dlv').onclick=logDelivery;$('#dsp').onclick=disputeRecord;drawProofs();
   if($('#shL'))$('#shL').onclick=()=>{try{navigator.clipboard.writeText(sel.pay_url)}catch(e){}N.toast('Pay link copied',sel.ref)};
-  if($('#shP'))$('#shP').onclick=async()=>{if(!confirm('Mark '+sel.ref+' as paid on Shopify? Only do this after you checked the payment yourself.'))return;$('#shP').disabled=true;try{await api.markPaid(sel.ref);N.toast('Marking paid…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),5000)};
+  if($('#shP'))$('#shP').onclick=async()=>{if(!confirm('Mark '+sel.ref+' as paid? Only do this after you checked the payment yourself (e.g. a GCash or bank screenshot).'))return;$('#shP').disabled=true;try{await api.markPaid(sel.ref);N.toast('Marking paid…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),5000)};
   if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};
   $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
   const assign=async(v,note)=>{try{await api.update(sel.ref,{assigned:v,note});N.sound('status');N.toast(sel.ref,v?(v===me.id?'You took this order':'Assigned to '+((team.find(t=>t.id===v)||{}).name||'')):'Unassigned')}catch(x){N.sound('error');alert(x.message)}await refresh(true);drawChat(true)};
@@ -293,6 +293,12 @@ function handOver(v,prevVal,assign){
   d.showModal();$('#hn').focus();
   $('#hc').onclick=()=>{d.close();$('#as').value=prevVal};
   $('#hg').onclick=()=>{const n=$('#hn').value.trim();if(n.length<3)return $('#he').textContent='Add a short reason.';d.close();assign(v,n)};
+}
+function payBox(o){
+  if(o.shopify_id&&o.shopify_id.startsWith('gid://'))return shopifyBox(o); // old Shopify orders
+  const pp=/^PayPal /.test(o.shopify_name||'');
+  return `<div class="kv"><span>Status</span><b style="color:${o.paid_at?'#3ddc84':'var(--accent)'}">${o.paid_at?'Paid':'Not paid yet'}</b>${o.paid_at?`<span>Paid on</span><b>${fmtD(o.paid_at)}</b><span>Method</span><b>${pp?'PayPal / card':'Checked by staff'}</b>`:''}${pp?`<span>PayPal ID</span><b style="font-family:ui-monospace,monospace;font-size:12px">${esc(o.shopify_name.slice(7))}</b>`:''}</div>`+
+  `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${o.paid_at?`<a class="btn g" style="padding:6px 12px" target="_blank" rel="noopener" href="receipt.html?user=${encodeURIComponent(o.username)}&ref=${encodeURIComponent(o.ref)}">Receipt</a>`:''}${!o.paid_at&&me&&me.role==='admin'?`<button class="btn g" id="shP" style="padding:6px 12px">Mark paid</button>`:''}</div>`;
 }
 function shopifyBox(o){
   const store=(window.BH_CONFIG||{}).shopifyStore,num=(o.shopify_id||'').split('/').pop();
@@ -560,7 +566,7 @@ async function liveView(){
     const act=open.filter(o=>o.assigned||last.has(o.ref)).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
     $('#lvC').innerHTML=act.length?act.map(o=>{const m=last.get(o.ref),v=L.staff.filter(s=>on(s)&&s.viewing===o.ref).map(s=>esc(s.name));return `<button class="row${pick===o.ref?' on':''}" data-p="${o.ref}" style="width:100%;text-align:left"><div class="t"><b>${o.ref}</b><span class="pill" style="--c:${STATUS[o.status].c}">${STATUS[o.status].l}</span></div><small>${esc(o.username)} · ${o.assigned?'Taken by <b>'+esc(nm(o.assigned)||'?')+'</b>':'<span style="color:var(--accent)">Nobody has taken it</span>'}</small>${v.length?`<br><small style="color:#3ddc84">● ${v.join(', ')} viewing now</small>`:''}${m?`<br><small class="mut">${who(m)}: ${esc(m.body.slice(0,70))}</small>`:''}</button>`}).join(''):'<p class="mut">No open chats right now.</p>';
     $('#lvA').style.display=$('#lvO').style.display=pick?'':'none';
-    let msgs,tx;if(pick){$('#lvH').textContent=pick+' · '+((orders.find(o=>o.ref===pick)||{}).username||'');msgs=await api.peek(pick).catch(()=>[])}else{$('#lvH').textContent='Live conversations (last 24h)';msgs=L.feed}
+    let msgs,tx;if(pick){$('#lvH').textContent=pick+' · '+((orders.find(o=>o.ref===pick)||{}).username||'');msgs=await api.peek(pick).catch(()=>[])}else{$('#lvH').textContent='Live conversations (last 7 days)';msgs=L.feed}
     tx=pick+':'+msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:'');
     if(tx!==lastTx){const f=$('#lvF'),first=!lastTx,end=f.scrollHeight-f.scrollTop-f.clientHeight<40,top=f.scrollTop;f.innerHTML=(pick&&msgs.length?`<p class="mut" style="font-size:12px;text-align:center">Start of conversation · ${msgs.length} message${msgs.length===1?'':'s'}</p>`:'')+(msgs.length?msgs.map(bub).join(''):'<p class="mut">No messages yet.</p>')+(pick&&msgs.length?'<p class="mut" style="font-size:12px;text-align:center">Latest message ↑ · updates live</p>':'');f.scrollTop=first?0:(pick&&end?f.scrollHeight:top);lastTx=tx}
     $('#lvT').textContent='Updated '+new Date().toLocaleTimeString();

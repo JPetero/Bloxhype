@@ -17,7 +17,7 @@ begin
     'staff', (select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'role',role,'last_seen',last_seen,'viewing',viewing) order by name), '[]') from staff),
     'feed', (select coalesce(jsonb_agg(x order by x.id desc), '[]') from (
       select m.id, m.ref, m.sender, m.staff_name, m.body, m.internal, m.created_at from messages m
-      where m.created_at > now() - interval '24 hours' order by m.id desc limit 80) x));
+      where m.created_at > now() - interval '7 days' order by m.id desc limit 200) x));
 end $$;
 
 revoke all on function staff_ping(text), staff_offline(), staff_live() from anon;
