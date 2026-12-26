@@ -528,7 +528,7 @@ async function teamView(){
 async function liveView(){
   const d=$('#dlg');d.style.maxWidth='1200px';let pick=null,tm=null,lastTx='';
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Live monitor</h2><span class="mut" id="lvT" style="font-size:12px">Updating every 3 seconds</span><button class="btn g" id="lvX">Close</button></div>
-  <div style="display:grid;grid-template-columns:minmax(200px,1fr) minmax(240px,1.2fr) minmax(280px,1.6fr);gap:12px;min-height:60vh">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
    <section class="card" style="padding:10px;overflow:auto;max-height:70vh"><h3 style="margin:0 0 8px">Staff</h3><div id="lvS"></div></section>
    <section class="card" style="padding:10px;overflow:auto;max-height:70vh"><h3 style="margin:0 0 8px">Chats in progress</h3><div id="lvC"></div></section>
    <section class="card" style="padding:10px;display:flex;flex-direction:column;max-height:70vh"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h3 style="margin:0 0 8px" id="lvH">Live conversations</h3><span><button class="btn g" id="lvA" style="padding:4px 10px;display:none">All chats</button> <button class="btn g" id="lvO" style="padding:4px 10px;display:none">Open order</button></span></div><div id="lvF" style="overflow:auto;flex:1"></div></section>
