@@ -6,7 +6,7 @@
 <title>Bloxhype — Curated items for Roblox games</title>
 <meta name="description" content="Buy Murder Mystery 2 knives and guns and Steal a Brainrot brainrots. Delivered by a real person through an in-game trade. We never ask for your password.">
 <meta property="og:title" content="Bloxhype — Curated items for Roblox games">
-<meta property="og:description" content="MM2 godlies, chromas and Steal a Brainrot brainrots, traded to you in minutes. No password, ever.">
+<meta property="og:description" content="Cheap Steal a Brainrot brainrots, traded to you in minutes. No password, ever.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="images/harvester.png">
 <link rel="icon" href="images/icon.png">
@@ -721,12 +721,12 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 <nav class="hnav" aria-label="Main">
 <div class="mm"><a href="#/shop" data-nav="shop">Shop</a>
 <div class="mega"><div class="wrap">
-<div><h4><img class="gi" src="images/game-mm2.jpg" alt=""> Murder Mystery 2</h4><ul><li><a href="#/shop/mm2/knife">Knives</a></li><li><a href="#/shop/mm2/gun">Guns</a></li><li><a href="#/shop/mm2/bundle">Bundles</a></li><li><a href="#/shop/mm2">Shop all MM2</a></li></ul></div>
+
 <div><h4><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot</h4><ul><li><a href="#/shop/sab/brainrot">Brainrots</a></li><li><a href="#/shop/sab/block">Lucky blocks</a></li><li><a href="#/shop/sab">Shop all SAB</a></li></ul></div>
 <div><h4>Curated</h4><ul><li><a href="#/shop/all/all/new">New in</a></li><li><a href="#/shop/all/all/sale">On sale</a></li><li><a href="#/shop/all/all/chroma">The Chroma edit</a></li><li><a href="#/shop">Everything</a></li></ul></div>
 <div class="mfeat" id="mfeat"></div>
 </div></div></div>
-<a href="#/shop/mm2" data-nav="mm2"><img class="gi" src="images/game-mm2.jpg" alt=""> Murder Mystery 2</a>
+
 <a href="#/shop/sab" data-nav="sab"><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot</a>
 <a href="#/" data-goto="deals">Deals</a>
 </nav>
@@ -752,7 +752,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 <p class="mega-word" aria-hidden="true">Bloxhype</p>
 <div class="ft">
 <div><p style="max-width:36ch;margin:0;font-size:15px;color:#CFCAC2">A curated store for Roblox game items. Every order is delivered by a real person through an in-game trade. We never ask for your password.</p></div>
-<div><h4>Shop</h4><ul><li><a href="#/shop/mm2">Murder Mystery 2</a></li><li><a href="#/shop/sab">Steal a Brainrot</a></li><li><a href="#/shop/all/all/new">New in</a></li><li><a href="#/shop/all/all/sale">On sale</a></li></ul></div>
+<div><h4>Shop</h4><ul><li><a href="#/shop/sab">Steal a Brainrot</a></li><li><a href="#/shop/all/all/new">New in</a></li><li><a href="#/shop/all/all/sale">On sale</a></li></ul></div>
 <div><h4>Help</h4><ul><li><a href="#/delivery">How delivery works</a></li><li><a href="orders.html">Track my order</a></li><li><a href="#/refunds">Refunds</a></li><li><a href="#/contact">Contact</a></li><li><a href="#/terms">Terms</a></li><li><a href="#/privacy">Privacy</a></li></ul></div>
 <div><h4>New drops, first</h4><form class="nl" id="nl"><input type="email" required placeholder="Email address" aria-label="Email address"><button type="submit">Join</button></form><p id="nlmsg" role="status"></p></div>
 </div>
@@ -855,6 +855,9 @@ const P=[
 {id:6,n:'Skull Lucky Block',img:'images/skull-lucky-block.png?v=6',p:1.99,g:'sab',k:'block',r:'common',e:'💀'},
 {id:21,n:'Galaxy Lucky Block',img:'images/galaxy-lucky-block.png?v=6',p:3.99,g:'sab',k:'block',r:'legend',e:'🌌',t:'New'},
 ];
+/* Hidden for now (no stock): all MM2 items and Pizza and Ranch. Remove an id/game here to show it again. */
+const HIDDEN_GAMES=['mm2'],HIDDEN_IDS=[5];
+for(let i=P.length-1;i>=0;i--)if(HIDDEN_GAMES.includes(P[i].g)||HIDDEN_IDS.includes(P[i].id))P.splice(i,1);
 P.forEach((p,i)=>{if(p.img){p.svg=p.svg2=`<img class="it" src="${p.img}" alt="">`}else{p.svg=p.art?p.art():null;p.svg2=p.art?p.art():null}p.o=i});
 const byId=id=>P.find(p=>p.id==id);
 const DESC={knife:'A melee knife for Murderer rounds, delivered to your inventory through an in-game trade.',gun:'A gun skin for Sheriff and Hero rounds, delivered to your inventory through an in-game trade.',bundle:'A matching set of items, traded to you together in one session.',brainrot:'A brainrot for your base, delivered by in-game trade on your server.',block:'A lucky block that opens into a random reward.'};
@@ -899,7 +902,7 @@ return `<a class="pc ${p.r}${p.out?' out':''}" href="#/item/${p.id}" style="--rc
 <button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}">${HEART}</button>
 <div class="badges">${p.out?'<span class="bdg so">Sold out</span>':p.low?`<span class="bdg lo">${p.left?'Only '+p.left+' left':'Almost gone'}</span>`:''}${p.t&&!p.out?`<span class="bdg">${p.t}</span>`:''}${sale&&!p.out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
 ${p.out?'':`<button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button>`}</div>
-<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.n)}</h3><span class="pp${p.was?' on':''}">${p.was?`<s>${money(p.was)}</s>`:''}${money(p.p)}</span><span class="rr">${dot(p.r)}<span>${R[p.r]}</span><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
+<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.n)}</h3><span class="pp${p.was?' on':''}">${p.was?`<s>${money(p.was)}</s>`:''}${money(p.p)}</span><span class="rr"><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
 
 
 /* ---------- info pages ---------- */
@@ -969,13 +972,13 @@ addEventListener('hashchange',go);
 
 /* ---------- HOME ---------- */
 function home(){
-SHOW=[64,62,1,63,65,10].map(byId);const hero=byId(10),fang=byId(13),newIn=P.filter(p=>p.t==='New'||p.t==='Rare find'||p.t==='Bestseller').concat(P.filter(p=>p.was)).filter((p,i,a)=>a.indexOf(p)===i);
+SHOW=[64,62,1,63,65,60].map(byId).filter(Boolean);const fang=byId(64),newIn=P.filter(p=>p.t==='New'||p.t==='Rare find'||p.t==='Bestseller').concat(P.filter(p=>p.was)).filter((p,i,a)=>a.indexOf(p)===i);
 const word=(w,d)=>[...w].map((c,i)=>`<span style="animation-delay:${d+i*35}ms">${c===' '?'&nbsp;':c}</span>`).join('');
 $('#app').innerHTML=`
 <section class="hero">
 <div class="hero-l"><span class="eyebrow hpill"><i></i>Trusted Roblox item store · traders online</span>
 <h1 class="chars">${word('Cheap brainrots.',100)}<br><em>${word('Secure trades.',550)}</em></h1>
-<p>Rare Steal a Brainrot brainrots and MM2 godlies for less. Pay safely with PayPal or any card, then a real trader delivers to you in-game. We never ask for your password.</p>
+<p>Rare Steal a Brainrot brainrots for less. Pay safely with PayPal or any card, then a real trader delivers to you in-game. We never ask for your password.</p>
 <div class="cta"><a class="btn" href="#/shop/sab/brainrot">Shop brainrots</a><a class="btn ghost" href="#/shop/all/all/sale">See today's deals</a></div>
 <div class="hchips"><span>🔒 Secure PayPal &amp; card checkout</span><span>🛡️ Never your password</span><span>⚡ Delivered in minutes</span><span>↺ Refund if we can't deliver</span></div>
 <div class="stats"><div><b>${P.filter(p=>p.k==='brainrot'&&!p.alt).length}</b><span>Brainrots in stock</span></div><div><b>Up to ${Math.max(...P.filter(p=>p.was).map(p=>Math.round((1-p.p/p.was)*100)))}%</b><span>Off regular prices</span></div><div><b>&lt;10 min</b><span>Typical delivery</span></div></div></div>
@@ -1000,8 +1003,6 @@ ${SHOW.map((p,i)=>`<div class="big hs${i?'':' on'}" data-i="${i}">${pic(p)}</div
 <section class="sec" style="padding-top:0"><div class="wrap">
 <div class="sh rv"><h2>Shop by <em>game</em></h2><a class="ulink" href="#/shop">View all</a></div>
 <div class="cols">
-<a class="col dark rv" href="#/shop/mm2"><div class="bgx gbg" style="background-image:linear-gradient(180deg,rgba(10,10,16,.05) 30%,rgba(10,10,16,.92)),url(images/game-mm2.jpg)"></div>
-<div class="lbl"><div><span class="eyebrow" style="color:#A9A39A">${P.filter(p=>p.g==='mm2').length} pieces</span><h3>Murder Mystery 2</h3><p>${G.mm2.blurb}</p></div><span class="ulink">Shop MM2</span></div></a>
 <a class="col rv" href="#/shop/sab" style="transition-delay:.1s"><div class="bgx gbg" style="background-image:linear-gradient(180deg,rgba(10,10,16,.05) 30%,rgba(10,10,16,.92)),url(images/game-sab.jpg)"></div>
 <div class="lbl"><div><span class="eyebrow">${P.filter(p=>p.g==='sab').length} pieces</span><h3>Steal a Brainrot</h3><p>${G.sab.blurb}</p></div><span class="ulink">Shop SAB</span></div></a>
 </div></div></section>
@@ -1012,27 +1013,24 @@ ${SHOW.map((p,i)=>`<div class="big hs${i?'':' on'}" data-i="${i}">${pic(p)}</div
 </div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap">
-<div class="sh rv"><h2>Best <em>sellers</em></h2><div class="gtabs" role="tablist">${[['all','All'],['mm2','MM2'],['sab','Steal a Brainrot']].map(([g,l],i)=>`<button role="tab" data-bs="${g}" aria-selected="${!i}"${i?'':' class="on"'}>${g==='all'?'':`<img class="gi" src="images/game-${g}.jpg" alt="">`}${l}</button>`).join('')}</div></div>
+<div class="sh rv"><h2>Best <em>sellers</em></h2><div class="gtabs" role="tablist">${[].map(([g,l],i)=>`<button role="tab" data-bs="${g}" aria-selected="${!i}"${i?'':' class="on"'}>${g==='all'?'':`<img class="gi" src="images/game-${g}.jpg" alt="">`}${l}</button>`).join('')}</div></div>
 <div class="rail rv" id="bsr"></div>
 </div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap">
 <div class="sh rv"><h2>Shop by <em>category</em></h2></div>
 <div class="types">
-${[['knife','mm2',byId(7)],['gun','mm2',byId(9)],['brainrot','sab',byId(3)],['bundle','mm2',byId(12)]].map(([k,g,p],i)=>`<a class="tt rv" style="transition-delay:${i*.08}s;background:${bgOf(p)}" href="#/shop/${g}/${k}"><div class="ta">${pic(p)}</div><b>${K[k]}</b><small>${P.filter(x=>x.k===k).length} items</small></a>`).join('')}
+${[['brainrot','sab',byId(64)],['block','sab',byId(21)]].filter(x=>x[2]).map(([k,g,p],i)=>`<a class="tt rv" style="transition-delay:${i*.08}s;background:${bgOf(p)}" href="#/shop/${g}/${k}"><div class="ta">${pic(p)}</div><b>${K[k]}</b><small>${P.filter(x=>x.k===k).length} items</small></a>`).join('')}
 </div></div></section>
 
-<section class="sec" style="padding-top:0"><div class="wrap">
-<div class="sh rv"><h2>Rarity <em>guide</em></h2><span class="eyebrow">Tap a tier to shop it</span></div>
-<div class="rguide">${RO.map((r,i)=>`<button class="rg ${r} rv" style="--rc:var(--${r});transition-delay:${i*.06}s" data-rarlink="${r}"><em>Tier ${RO.length-i}</em><b>${R[r]}</b><span>${P.filter(p=>p.r===r).length} items · from ${money(Math.min(...P.filter(p=>p.r===r).map(p=>p.p)))}</span></button>`).join('')}</div>
-</div></section>
+
 
 ${recent.length?`<section class="sec" style="padding-top:0"><div class="wrap"><div class="sh rv"><h2>Recently <em>viewed</em></h2><button class="ulink" data-clearrecent>Clear</button></div><div class="rail rv">${recent.map((id,i)=>card(byId(id),i,false)).join('')}</div></div></section>`:''}
 
 <section id="deals" class="rv"><div class="wrap" style="padding-bottom:96px"><div class="edit">
 <div class="l"><div><span class="eyebrow" style="color:var(--ok)">● Promo codes</span><h2 style="margin-top:16px">Cheaper <em>loot</em>,<br>same godlies.</h2><p>We hide fresh codes in our videos. Watch, spot the code, then type it into your bag at checkout. New codes drop all the time, so follow so you never miss one.</p></div>
 <div class="codes">${SOCIAL.map(s=>`<a class="code soc" href="${s.url}" target="_blank" rel="noopener" style="--sc:${s.c}"><span class="si">${s.i}</span><b>${s.n}</b><span>${s.t}</span></a>`).join('')}</div></div>
-<a class="r" href="#/item/13"><div class="cd"><span class="eyebrow" style="color:#8A857D">Chroma Fang · ends in</span><b id="cdt">--:--:--</b></div>${fang.svg2}</a>
+<a class="r" href="#/item/64"><div class="cd"><span class="eyebrow" style="color:#8A857D">Eviledon deal · ends in</span><b id="cdt">--:--:--</b></div>${fang.svg2}</a>
 </div></div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap">
@@ -1066,7 +1064,7 @@ const set=n=>{i=(n+SHOW.length)%SHOW.length;const p=SHOW[i];
 $$('#hr .hs').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
 $$('#hr [data-hs]').forEach(b=>b.classList.toggle('on',+b.dataset.hs===i));
 hr.href='#/item/'+p.id;hr.setAttribute('aria-label',p.n+', '+R[p.r]);hr.style.setProperty('--rc',`var(--${p.r})`);
-$('#hre').textContent=R[p.r]+' · '+G[p.g].s;$('#hrn').textContent=p.n;
+$('#hre').textContent=G[p.g].n;$('#hrn').textContent=p.n;
 $('#hrp').innerHTML=money(p.p)+(p.was?` <s style="color:var(--mut)">${money(p.was)}</s>`:'')};
 const go=()=>{clearInterval(hsT);hsT=setInterval(()=>{if(!document.hidden&&!hr.matches(':hover'))set(i+1)},4200)};
 $$('#hr [data-hs]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();set(+b.dataset.hs);go()});
@@ -1092,7 +1090,7 @@ $('#app').innerHTML=`<div class="wrap shop-h"><nav class="crumbs" aria-label="Br
 <h1 id="sTitle">${title}</h1><p id="sSub">${sub}</p>
 <div class="cats" id="cats" role="tablist"></div></div>
 <div class="bar"><div class="wrap"><button class="fbtn" id="fbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filter</button><span class="cnt" id="cnt"></span>
-<div class="rt"><label class="selw"><span class="eyebrow" style="margin-right:6px">Sort</span><select id="sortSel" aria-label="Sort"><option value="feat">Featured</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="rar">Rarity</option><option value="az">Name, A–Z</option></select></label>
+<div class="rt"><label class="selw"><span class="eyebrow" style="margin-right:6px">Sort</span><select id="sortSel" aria-label="Sort"><option value="feat">Featured</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="az">Name, A–Z</option></select></label>
 <div class="dens" role="group" aria-label="Grid density">${[2,3,4].map(n=>`<button data-cols="${n}" aria-label="${n} per row"><svg width="${6+n*4}" height="12" viewBox="0 0 ${6+n*4} 12">${Array.from({length:n},(_,i)=>`<rect x="${i*5}" y="0" width="3" height="12" fill="currentColor"/>`).join('')}</svg></button>`).join('')}</div></div></div></div>
 <div class="wrap shopg"><aside class="side" id="side"></aside><div><div class="active-f" id="actf"></div><div class="pgrid" id="pgrid"></div></div></div>`;
 $('#sortSel').onchange=e=>{view.sort=e.target.value;shop(cur,true)};
@@ -1111,10 +1109,10 @@ $('#pgrid').innerHTML=L.length?L.map((p,i)=>card(p,i)).join(''):`<div class="emp
 paintDens()}
 function paintDens(){const g=$('#pgrid');if(g)g.style.setProperty('--cols',view.cols);$$('.dens button').forEach(b=>b.classList.toggle('on',+b.dataset.cols===view.cols))}
 function filterPanel(base){
-const games=Object.keys(G).map(g=>`<a class="chk" href="#/shop/${g}" style="justify-content:flex-start"><img class="gi" src="images/game-${g}.jpg" alt=""><span style="${cur.g===g?'font-weight:600;text-decoration:underline;text-underline-offset:3px':''}">${G[g].n}</span><span class="n">${P.filter(p=>p.g===g).length}</span></a>`).join('');
+const games=Object.keys(G).filter(g=>P.some(p=>p.g===g)).map(g=>`<a class="chk" href="#/shop/${g}" style="justify-content:flex-start"><img class="gi" src="images/game-${g}.jpg" alt=""><span style="${cur.g===g?'font-weight:600;text-decoration:underline;text-underline-offset:3px':''}">${G[g].n}</span><span class="n">${P.filter(p=>p.g===g).length}</span></a>`).join('');
 const rars=RO.filter(x=>base.some(p=>p.r===x)).map(x=>`<label class="chk"><input type="checkbox" data-rar="${x}" ${view.rar.has(x)?'checked':''}>${dot(x)}${R[x]}<span class="n">${base.filter(p=>p.r===x).length}</span></label>`).join('');
 return `<div class="fg"><h4>Game</h4><a class="chk" href="#/shop"><span style="${cur.g==='all'?'font-weight:600;text-decoration:underline;text-underline-offset:3px':''}">All games</span><span class="n">${P.length}</span></a>${games}</div>
-<div class="fg"><h4>Rarity</h4>${rars}</div>
+
 <div class="fg"><h4>Price</h4><input class="rng" type="range" min="2" max="30" step="1" value="${view.max}" data-max aria-label="Maximum price"><div class="rngl"><span>$0</span><span>${view.max>=30?'Any price':'Up to '+money(view.max)}</span></div></div>
 <div class="fg"><h4>Collections</h4><a class="chk" href="#/shop/all/all/new">New in</a><a class="chk" href="#/shop/all/all/sale">On sale</a><a class="chk" href="#/shop/all/all/chroma">The Chroma edit</a></div>
 ${view.rar.size||view.max<30?'<button class="clr" data-clear>Clear filters</button>':''}`}
@@ -1140,7 +1138,7 @@ $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crum
 <div class="info" style="--rc:var(--${p.r})">
 <span class="eyebrow">${G[p.g].n} · ${K[p.k].replace(/s$/,'')}</span>
 <h1>${esc(p.n)}</h1>
-<div class="rr">${dot(p.r)}<span class="rtx ${p.r}">${R[p.r]} rarity</span></div>
+
 <div class="price${p.was?' on':''}">${money(p.p)}${p.was?`<s>${money(p.was)}</s><em>Save ${sale}% · ${money(p.was-p.p)} off</em>`:''}</div>${p.out?'':p.low?`<p class="left">🔥 ${p.left?`Only <b>${p.left}</b> left`:'Almost gone'}. Order now to secure yours.</p>`:p.left?`<p class="left" style="color:var(--mut)"><b style="color:var(--ink)">${p.left}</b> left in stock</p>`:''}
 ${p.grp?`<div class="vpick" role="group" aria-label="Choose money per second"><span class="eyebrow">Money per second</span><div>${P.filter(x=>x.grp===p.grp).map(x=>`<a href="#/item/${x.id}" class="${x.id===p.id?'on':''}"${x.id===p.id?' aria-current="true"':''}><b>${x.vl}</b><small>${money(x.p)}</small></a>`).join('')}</div></div>`:''}
 <p class="hint">Save more with codes from our <a href="#/" data-goto="deals" style="color:var(--accent);text-decoration:underline">TikTok and YouTube videos</a></p>
@@ -1150,7 +1148,7 @@ ${p.grp?`<div class="vpick" role="group" aria-label="Choose money per second"><s
 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b style="color:var(--ink)">Traded in minutes.</b><br>By a real person.</span></div>
 </div>
 <div class="acc">
-<details open><summary>Details<i></i></summary><div class="ab"><p style="margin:0">${DESC[p.k]}</p><dl><dt>Game</dt><dd>${G[p.g].n}</dd><dt>Type</dt><dd>${K[p.k].replace(/s$/,'')}</dd><dt>Rarity</dt><dd>${R[p.r]}</dd></dl></div></details>
+<details open><summary>Details<i></i></summary><div class="ab"><p style="margin:0">${DESC[p.k]}</p><dl><dt>Game</dt><dd>${G[p.g].n}</dd><dt>Type</dt><dd>${K[p.k].replace(/s$/,'')}</dd></dl></div></details>
 <details><summary>Delivery<i></i></summary><div class="ab"><p style="margin:0">After checkout, send us your Roblox username. A team member joins your server and sends a trade for the item. Most orders are delivered within 10 minutes.</p></div></details>
 <details><summary>Safety & refunds<i></i></summary><div class="ab"><p style="margin:0">We will never ask for your password or account details. If your item isn’t delivered or isn’t as described, contact us and we’ll replace it or refund you.</p></div></details>
 </div>
@@ -1202,7 +1200,7 @@ $('#app').innerHTML=`<div class="wrap shop-h"><nav class="crumbs" aria-label="Br
 </div></div>
 </form>
 <aside class="co-sum"><h3>Order summary</h3>
-${ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item/${p.id}" style="--pbg:${bgOf(p)}">${pic(p)}</a><div><h4>${esc(p.n)}</h4><small>${G[p.g].n} · ${R[p.r]} · ×${cart[i]}</small></div><span class="lp">${money(p.p*cart[i])}</span></div>`}).join('')}
+${ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item/${p.id}" style="--pbg:${bgOf(p)}">${pic(p)}</a><div><h4>${esc(p.n)}</h4><small>${G[p.g].n} · ×${cart[i]}</small></div><span class="lp">${money(p.p*cart[i])}</span></div>`}).join('')}
 <div class="tl"><span>Subtotal</span><span>${money(sub)}</span></div>
 ${d?`<div class="tl disc"><span>Code ${esc(code)}</span><span>−${money(d)}</span></div>`:''}
 <div class="tl tot"><span>Total</span><span>${money(tot)}</span></div>
@@ -1216,7 +1214,7 @@ if(!ok)return;
 const v={user:f.user.value.trim(),email:f.email.value.trim(),discord:f.discord.value.trim()};
 try{localStorage.setItem('bh-buyer',JSON.stringify(v))}catch(e){}
 const btn=$('#coGo');btn.disabled=true;btn.textContent='Placing order…';$('#coErr').hidden=true;
-const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s}, ${R[p.r]})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2),currency:payCur(),fx:CUR[payCur()].r,shown:curr};
+const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2),currency:payCur(),fx:CUR[payCur()].r,shown:curr};
 BH.api.placeOrder(order).then(ref=>{
 for(const k in cart)delete cart[k];code='';save();drawBag();
 try{localStorage.setItem('bh-pending',JSON.stringify({ref,user:v.user,t:Date.now()}))}catch(e){}
@@ -1259,7 +1257,7 @@ function drawBag(){
 const ids=Object.keys(cart),n=ids.reduce((a,i)=>a+cart[i],0),sub=ids.reduce((a,i)=>a+cart[i]*byId(i).p,0),d=discount(sub);
 const bc=$('#bagc');bc.textContent=n;bc.classList.toggle('on',n>0);
 $('#bagn').textContent=n?`(${n})`:'';
-$('#lines').innerHTML=ids.length?ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item/${p.id}" style="--pbg:${bgOf(p)}">${pic(p)}</a><div><h4><a href="#/item/${p.id}">${esc(p.n)}</a></h4><small>${G[p.g].n} · ${R[p.r]}</small><div class="q"><button data-q="${i}" data-d="-1" aria-label="Decrease ${esc(p.n)}">−</button><span>${cart[i]}</span><button data-q="${i}" data-d="1" aria-label="Increase ${esc(p.n)}">+</button></div><button class="rm" data-rm="${i}">Remove</button></div><span class="lp">${money(p.p*cart[i])}</span></div>`}).join(''):`<div class="bag-empty"><h3>Your bag is empty</h3><p>Start with this season’s most wanted.</p><a class="btn" href="#/shop">Shop the collection</a></div>`;
+$('#lines').innerHTML=ids.length?ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item/${p.id}" style="--pbg:${bgOf(p)}">${pic(p)}</a><div><h4><a href="#/item/${p.id}">${esc(p.n)}</a></h4><small>${G[p.g].n}</small><div class="q"><button data-q="${i}" data-d="-1" aria-label="Decrease ${esc(p.n)}">−</button><span>${cart[i]}</span><button data-q="${i}" data-d="1" aria-label="Increase ${esc(p.n)}">+</button></div><button class="rm" data-rm="${i}">Remove</button></div><span class="lp">${money(p.p*cart[i])}</span></div>`}).join(''):`<div class="bag-empty"><h3>Your bag is empty</h3><p>Start with this season’s most wanted.</p><a class="btn" href="#/shop">Shop the collection</a></div>`;
 const left=BONUS-sub;
 $('#prog').innerHTML=ids.length?(left>0?`You’re ${money(left)} away from unlocking bigger-order code deals`:`Big-order codes now work on your bag`)+`<div class="tr"><i style="width:${Math.min(100,sub/BONUS*100)}%"></i></div>`:'';
 $('#prog').style.display=ids.length?'':'none';
@@ -1308,15 +1306,15 @@ $('#nl').onsubmit=e=>{e.preventDefault();$('#nlmsg').textContent='Thanks. Signup
 /* search */
 function search(){const q=$('#sIn').value.trim().toLowerCase();
 const W=q.replace(/[^a-z0-9 ]/g,' ').split(' ').filter(Boolean);const L=q?P.filter(p=>{const h=(p.n+' '+G[p.g].n+' '+G[p.g].s+' '+K[p.k]+' '+R[p.r]).toLowerCase().replace(/[^a-z0-9 ]/g,' ');return W.every(w=>h.includes(w)||h.includes(w.replace(/s$/,'')))}):[];
-$('#sOut').innerHTML=q?(L.length?`<p class="eyebrow" style="margin:24px 0 0">${L.length} results</p><div class="sres">${L.slice(0,12).map((p,i)=>card(p,i,false)).join('')}</div>`:`<p style="margin-top:26px;color:var(--ink2)">No results for “${esc(q)}”.</p>`):`<div class="sugg"><span class="eyebrow" style="margin-right:6px">Popular</span>${['Harvester','Chroma','Knives','Godly','Brainrot','Lucky block'].map(s=>`<button data-s="${s}">${s}</button>`).join('')}</div><p class="eyebrow" style="margin:30px 0 0">Trending now</p><div class="sres">${[10,13,15,1,14,18].map((id,i)=>card(byId(id),i,false)).join('')}</div>`}
+$('#sOut').innerHTML=q?(L.length?`<p class="eyebrow" style="margin:24px 0 0">${L.length} results</p><div class="sres">${L.slice(0,12).map((p,i)=>card(p,i,false)).join('')}</div>`:`<p style="margin-top:26px;color:var(--ink2)">No results for “${esc(q)}”.</p>`):`<div class="sugg"><span class="eyebrow" style="margin-right:6px">Popular</span>${['Harvester','Chroma','Knives','Godly','Brainrot','Lucky block'].map(s=>`<button data-s="${s}">${s}</button>`).join('')}</div><p class="eyebrow" style="margin:30px 0 0">Trending now</p><div class="sres">${[64,62,63,65,1,60].map(byId).filter(Boolean).map((p,i)=>card(p,i,false)).join('')}</div>`}
 $('#sIn').oninput=search;
 $('#sOut').onclick=e=>{const s=e.target.closest('[data-s]');if(s){$('#sIn').value=s.dataset.s;search()}};
 
 /* mobile menu */
-$('#mnav').innerHTML=`<a href="#/shop">Shop all<small>${P.length}</small></a><a href="#/shop/mm2"><img class="gi" src="images/game-mm2.jpg" alt=""> Murder Mystery 2<small>${P.filter(p=>p.g==='mm2').length}</small></a><a href="#/shop/sab"><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot<small>${P.filter(p=>p.g==='sab').length}</small></a><a href="#/shop/all/all/new">New in</a><a href="#/shop/all/all/sale">On sale</a><hr><div class="sub">${Object.entries(K).map(([k,n])=>`<a href="#/shop/all/${k}">${n}</a>`).join('')}</div>`;
+$('#mnav').innerHTML=`<a href="#/shop">Shop all<small>${P.length}</small></a><a href="#/shop/sab"><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot<small>${P.filter(p=>p.g==='sab').length}</small></a><a href="#/shop/all/all/new">New in</a><a href="#/shop/all/all/sale">On sale</a><hr><div class="sub">${Object.entries(K).filter(([k])=>P.some(p=>p.k===k)).map(([k,n])=>`<a href="#/shop/all/${k}">${n}</a>`).join('')}</div>`;
 
 /* mega feature */
-$('#mfeat').innerHTML=[13,1].map(id=>{const p=byId(id);return `<a href="#/item/${id}"><div class="tile" style="background:${bgOf(p)}">${p.svg?p.svg2:`<span class="emo" style="font-size:90px">${p.e}</span>`}</div><p><b>${p.n}</b><br><span style="color:var(--mut)">${money(p.p)}</span></p></a>`}).join('');
+$('#mfeat').innerHTML=[64,62].map(id=>{const p=byId(id);return `<a href="#/item/${id}"><div class="tile" style="background:${bgOf(p)}">${p.svg?p.svg2:`<span class="emo" style="font-size:90px">${p.e}</span>`}</div><p><b>${p.n}</b><br><span style="color:var(--mut)">${money(p.p)}</span></p></a>`}).join('');
 
 /* toast */
 let tt;function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
