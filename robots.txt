@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /staff.html
 Disallow: /orders.html
-Sitemap: https://bloxhype.netlify.app/sitemap.xml
+Sitemap: https://bloxhype.pages.dev/sitemap.xml

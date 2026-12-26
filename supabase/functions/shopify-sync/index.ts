@@ -11,7 +11,7 @@
 // Secrets (Supabase → Edge Functions → Secrets):
 //   SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET (also used to verify Shopify webhooks)
 //   BH_HOOK_SECRET   shared with the database (supabase-shopify.sql)
-//   SITE_URL         optional, default https://bloxhype.netlify.app (where item prices are read from)
+//   SITE_URL         optional, default https://bloxhype.pages.dev (where item prices are read from)
 //   SHOPIFY_API_VERSION optional, default 2026-04
 
 const env = (k: string) => Deno.env.get(k) || "";
@@ -23,7 +23,7 @@ const isTest = (o: any) => /@(example\.com|bloxhype\.test)$/i.test(String(o?.ema
 const shopOf = (o: any) => isTest(o) ? TEST_SHOP : LIVE_SHOP;
 const VER = env("SHOPIFY_API_VERSION") || "2026-04";
 const SB = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
-const SITE = (env("SITE_URL") || "https://bloxhype.netlify.app").replace(/\/$/, "");
+const SITE = (env("SITE_URL") || "https://bloxhype.pages.dev").replace(/\/$/, "");
 const SELF = `${SB}/functions/v1/shopify-sync`;
 
 const LABEL: Record<string, string> = {

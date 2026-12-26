@@ -41,7 +41,7 @@ const dt=s=>new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'
   const pp=/^PayPal /.test(o.shopify_name||''),items=o.items||[];
   document.title='Receipt '+o.ref+' — Bloxhype';
   app.innerHTML=`<div class="bar" style="margin-top:20px"><a href="orders.html?user=${encodeURIComponent(o.username)}&ref=${encodeURIComponent(o.ref)}">My order</a><button onclick="print()">Print / Save as PDF</button></div>
-  <div class="r"><div class="hd"><img src="images/logo.png?v=6" alt="Bloxhype"><div><h1>${o.paid_at?'Receipt':'Order summary'}</h1><p>bloxhype.netlify.app</p></div></div>
+  <div class="r"><div class="hd"><img src="images/logo.png?v=6" alt="Bloxhype"><div><h1>${o.paid_at?'Receipt':'Order summary'}</h1><p>bloxhype.pages.dev</p></div></div>
   <div class="meta"><div><span>Order number</span><b>${esc(o.ref)}</b></div><div><span>Order date</span><b>${dt(o.created_at)}</b></div>
   <div><span>Roblox username (delivery)</span><b>${esc(o.username)}</b></div><div><span>Email</span><b>${esc(o.email||'—')}</b></div>
   ${o.paid_at?`<div><span>Paid on</span><b>${dt(o.paid_at)}</b></div><div><span>Payment method</span><b>${pp?'PayPal / debit or credit card':'Confirmed by Bloxhype staff'}</b></div>`:''}
