@@ -864,6 +864,10 @@ const P=[
 {id:61,n:'Chipso and Queso (100M/s)',img:'images/chipso-and-queso.webp?v=1',p:20.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'100M/s',alt:1},
 {id:62,n:'Chipso and Queso (300M/s)',img:'images/chipso-and-queso.webp?v=1',p:36.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'300M/s',alt:1},
 {id:63,n:'Los Puggies',img:'images/los-puggies.webp?v=1',p:8.99,was:19.99,g:'sab',k:'brainrot',r:'legend',e:'🐶',t:'New'},
+{id:67,n:'La Jolly Grande (30M/s)',img:'images/la-jolly-grande.webp?v=1',p:4.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',t:'New',grp:'jolly',vl:'30M/s'},
+{id:68,n:'La Jolly Grande (100M/s)',img:'images/la-jolly-grande.webp?v=1',p:7.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'100M/s',alt:1},
+{id:69,n:'La Jolly Grande (300M/s)',img:'images/la-jolly-grande.webp?v=1',p:12.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'300M/s',alt:1},
+{id:70,n:'Tacorita Bicicleta',img:'images/tacorita-bicicleta.webp?v=1',p:13.49,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New'},
 {id:66,n:'Yin Yang 67',img:'images/yin-yang-67.webp?v=1',p:11.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'☯️',t:'New'},
 {id:64,n:'Eviledon',img:'images/eviledon.webp?v=1',p:12.49,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🦖',t:'New'},
 {id:65,n:'Mariachi Corazoni',img:'images/mariachi-corazoni.webp?v=1',p:3.49,was:14.99,g:'sab',k:'brainrot',r:'legend',e:'💀',t:'New'},
@@ -992,7 +996,7 @@ addEventListener('hashchange',go);
 
 /* ---------- HOME ---------- */
 function home(){
-SHOW=[64,66,62,1,63,65].map(byId).filter(Boolean);const fang=byId(64),newIn=P.filter(p=>p.t==='New'||p.t==='Rare find'||p.t==='Bestseller').concat(P.filter(p=>p.was)).filter((p,i,a)=>a.indexOf(p)===i);
+SHOW=[67,64,70,66,62,63].map(byId).filter(Boolean);const fang=byId(64),newIn=P.filter(p=>p.t==='New'||p.t==='Rare find'||p.t==='Bestseller').concat(P.filter(p=>p.was)).filter((p,i,a)=>a.indexOf(p)===i);
 const word=(w,d)=>[...w].map((c,i)=>`<span style="animation-delay:${d+i*35}ms">${c===' '?'&nbsp;':c}</span>`).join('');
 $('#app').innerHTML=`
 <section class="hero">
@@ -1071,7 +1075,7 @@ ${recent.length?`<section class="sec" style="padding-top:0"><div class="wrap"><d
 </div></div></section>
 <div style="height:96px"></div>`;
 $$('#brr .pc').forEach(e=>e.classList.add('in'));heroShow();
-const BS=[64,66,62,63,65,60,10,1,7,11,9,34,12,13,3,22,36,2,15,42,28,5];
+const BS=[67,70,64,66,62,63,65,60,10,1,7,11,9,34,12,13,3,22,36,2,15,42,28,5];
 const bsDraw=g=>{const L=BS.map(byId).filter(p=>p&&(g==='all'||p.g===g));$('#bsr').innerHTML=L.map((p,i)=>card(p,i,false)).join('');$$('#bsr .pc').forEach(e=>e.classList.add('in'))};
 $$('[data-bs]').forEach(b=>b.onclick=()=>{$$('[data-bs]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});bsDraw(b.dataset.bs)});bsDraw('all');
 const rail=$('#rail');$$('[data-rail]').forEach(b=>b.onclick=()=>rail.scrollBy({left:+b.dataset.rail*rail.clientWidth*.75,behavior:'smooth'}));
