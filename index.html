@@ -1120,7 +1120,7 @@ ${recent.length?`<section class="sec" style="padding-top:0"><div class="wrap"><d
 <div><b>Made right</b><span>Item not as described? We replace it or refund you.</span></div>
 </div></div></section>
 <div style="height:96px"></div>`;
-$$('#brr .pc').forEach(e=>e.classList.add('in'));heroShow();loadProof();
+$$('#brr .pc').forEach(e=>e.classList.add('in'));heroShow();if(window.loadProof)loadProof();
 const BS=[67,70,64,66,62,63,65,60,10,1,7,11,9,34,12,13,3,22,36,2,15,42,28,5];
 const bsDraw=g=>{const L=BS.map(byId).filter(p=>p&&(g==='all'||p.g===g));$('#bsr').innerHTML=L.map((p,i)=>card(p,i,false)).join('');$$('#bsr .pc').forEach(e=>e.classList.add('in'))};
 $$('[data-bs]').forEach(b=>b.onclick=()=>{$$('[data-bs]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});bsDraw(b.dataset.bs)});bsDraw('all');
@@ -1504,12 +1504,13 @@ const agoTxt=t=>{const m=Math.max(1,Math.round((Date.now()-new Date(t))/60000));
 const findItem=n=>P.find(p=>p.n===n)||P.find(p=>n&&n.startsWith(p.n.replace(/\s*\(.*\)$/,'')));
 async function loadProof(){const box=document.getElementById('proof');if(!box)return;const d=await getProof();if(!document.getElementById('proof'))return;
   const f=[];
-  if(d&&d.delivered>0)f.push(['📦',d.delivered.toLocaleString(),'orders delivered']);
-  if(d&&d.avg_min)f.push(['⚡',d.avg_min+' min','average delivery time']);
+  if(d&&d.delivered>=20)f.push(['📦',d.delivered.toLocaleString(),'orders delivered']);
+  if(d&&d.avg_min)f.push(['⚡',d.avg_min+' min','average delivery time']);else f.push(['⚡','Minutes','typical delivery, by a real trader']);
   if(d&&d.reviews>0)f.push(['★',d.rating+' / 5',`from ${d.reviews} review${d.reviews>1?'s':''}`]);
-  f.push(['🛡️','PayPal','secure checkout, any card']);
+  f.push(['🛡️','PayPal','secure checkout, any card']);f.push(['🎁',BUNDLE_PCT+'% off','bundle deal on 2+ items']);
   if(d&&d.online>0)f.push(['🟢',`<span class="live"></span>${d.online}`,`trader${d.online>1?'s':''} online now`]);
   else f.push(['🔒','Never','asks for your password']);
+  if(d&&d.online>0)f.splice(0,0,f.pop());
   box.innerHTML=f.slice(0,4).map(([i,b,t])=>`<div class="pf"><i>${i}</i><div><b>${b}</b><span>${t}</span></div></div>`).join('');
   const rv=d&&d.top||[],sec=document.getElementById('revs');
   if(sec&&rv.length){sec.hidden=false;document.getElementById('revsum').textContent=`${d.rating} / 5 · ${d.reviews} review${d.reviews>1?'s':''}`;
@@ -1521,6 +1522,7 @@ async function loadProof(){const box=document.getElementById('proof');if(!box)re
     el.innerHTML=`${p&&p.img?`<img src="${p.img}" alt="">`:'<span style="font-size:26px">🛍️</span>'}<div><b>Someone${r.country?' in '+esc(regionName(r.country)):''}</b> bought <b>${esc(r.item)}</b><br><small>🟢 ${agoTxt(r.at)} · verified order</small></div>`;
     el.classList.add('on');setTimeout(()=>el.classList.remove('on'),6000)};
   setTimeout(()=>{show();setInterval(show,28000)},9000)})();
+loadProof();
 </script>
 </body>
 </html>
