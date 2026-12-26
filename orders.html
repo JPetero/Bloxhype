@@ -57,10 +57,11 @@ function view(){
   <div class="lay"><div class="ol">${S.orders.map(x=>{const s=STATUS[x.status]||STATUS.new;return `<button class="oi${x.ref===o.ref?' on':''}" data-r="${x.ref}"><b>${x.ref}</b><span class="mut">${when(x.created_at)} · ${usd(x.total)}</span><br><span class="pill" style="--c:${s.c}">${esc(s.cust)}</span></button>`}).join('')}</div>
   <section class="card det"><div class="hd"><div><b style="font-family:monospace;font-size:18px">${o.ref}</b><div class="mut" style="font-size:13px">Placed ${when(o.created_at)} for ${esc(o.username)}</div></div><span class="pill" style="--c:${st.c}">${esc(st.cust)}</span></div>${o.paid_at?`<p style="margin:8px 0 0"><a class="ulink" target="_blank" rel="noopener" href="receipt.html?user=${encodeURIComponent(o.username)}&ref=${encodeURIComponent(o.ref)}">View / print receipt</a></p>`:''}
   <ul class="items">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
-  ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
+  ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>${o.code?'Discount (bundle / code '+esc(o.code)+')':'Bundle deal'}</span><span>−${usd(o.discount)}</span></div>`:''}
   <div class="tot"><span>Total</span><span>${usd(o.total)} USD${loc(o)}</span></div>
   ${o.shopify_conf?`<div class="tot" style="font-weight:500"><span>Checkout confirmation</span><span style="font-family:monospace">#${esc(o.shopify_conf)}</span></div>`:''}
   <div id="payS"></div>
+  ${o.status==='fulfilled'?`<div class="card" id="rvw" style="margin:14px 0 0;padding:16px"><b>How was your order?</b><p class="mut" style="margin:4px 0 8px;font-size:13px">Your review helps other buyers. Only your first two letters are shown.</p><div id="stars" style="font-size:28px;letter-spacing:4px;cursor:pointer;color:#FFC83D">${[1,2,3,4,5].map(n=>`<span data-st="${n}" role="button" aria-label="${n} star${n>1?'s':''}">☆</span>`).join('')}</div><textarea id="rvt" maxlength="400" rows="2" placeholder="Optional: what did you like?" style="width:100%;margin-top:8px"></textarea><button class="btn" id="rvs" style="margin-top:8px">Post review</button> <span class="mut" id="rvm" style="font-size:13px"></span></div>`:''}
   <div class="chat"><div class="msgs" id="msgs"></div>
   ${['fulfilled','cancelled'].includes(o.status)?`<p class="closed">🔒 This conversation is closed because the order is ${o.status==='fulfilled'?'complete':'cancelled'}. Need more help? Place a new order or contact us.</p>`:`<form class="send" id="sf"><textarea name="b" placeholder="Message our staff about this order…" maxlength="2000" aria-label="Message"></textarea><button class="btn">Send</button></form>`}</div>
   <p class="mut" style="font-size:12px;margin:10px 0 0">Staff will never ask for your Roblox password. Keep this page's link private.</p></section></div>`;
@@ -70,6 +71,10 @@ function view(){
   const ta=$('#sf textarea');
   if(ta){ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
   $('#sf').onsubmit=async e=>{e.preventDefault();const b=ta.value.trim();if(!b)return;ta.value='';try{await api.customerSend(o.ref,S.user,b);BHN.sound('sent')}catch(x){BHN.sound('error');alert(x.message)}draw(true)}};
+  if($('#rvw')){let rating=0;const paint=()=>document.querySelectorAll('[data-st]').forEach(x=>x.textContent=+x.dataset.st<=rating?'★':'☆');
+    document.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{rating=+x.dataset.st;paint()});
+    api.myReview(o.ref,S.user).then(r=>{if(r&&S.sel===o){rating=r.rating;paint();$('#rvt').value=r.body||'';$('#rvs').textContent='Update review'}}).catch(()=>{});
+    $('#rvs').onclick=async()=>{if(!rating){$('#rvm').textContent='Pick 1 to 5 stars first.';return}$('#rvs').disabled=true;try{await api.review(o.ref,S.user,rating,$('#rvt').value);$('#rvm').textContent='Thank you! Your review is posted.';$('#rvs').textContent='Update review'}catch(x){$('#rvm').textContent=x.message}$('#rvs').disabled=false}}
   lastStaff=-1;lastN=-1;draw(true);clearInterval(poll);poll=setInterval(()=>draw(false),5000);
 }
 let lastN=-1,lastStaff=-1;

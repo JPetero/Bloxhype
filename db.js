@@ -81,6 +81,7 @@ const demo = {
   },
   async team(){ return load().staff.map(pub); },
   async ping(){}, async offline(){},
+  async stats(){ return null; }, async myReview(){ return null; }, async review(){ throw new Error('Reviews need the live database.'); },
   async online(){ const me = await demo.me(); return load().staff.map(s => ({...pub(s), online: !!me && s.id === me.id, taking:0})); },
   async live(){ const d = load(), me = await demo.me(); return {now:new Date().toISOString(), staff:d.staff.map(s => ({...pub(s), last_seen: me && s.id === me.id ? new Date().toISOString() : null, viewing:null})), feed:d.messages.slice(-80).reverse()}; },
   async peek(ref){ return load().messages.filter(m => m.ref === ref); },
@@ -136,6 +137,11 @@ const live = {
   async offline(){ return q((await client()).rpc('staff_offline')); },
   async live(){ return q((await client()).rpc('staff_live')); },
   async online(){ return q((await client()).rpc('staff_online')); },
+  async stats(){ // plain fetch: the shop doesn't load the Supabase library for this
+    const r = await fetch(`${C.supabaseUrl}/rest/v1/rpc/shop_stats`, {method:'POST', headers:{apikey:C.supabaseKey, Authorization:'Bearer ' + C.supabaseKey, 'Content-Type':'application/json'}, body:'{}'});
+    if(!r.ok) throw new Error('Could not load stats'); return r.json(); },
+  async myReview(ref, user){ return q((await client()).rpc('my_review', {p_ref:ref, p_user:user})); },
+  async review(ref, user, rating, body){ return q((await client()).rpc('customer_review', {p_ref:ref, p_user:user, p_rating:rating, p_body:body || ''})); },
   async peek(ref){ return q((await client()).from('messages').select('*').eq('ref', ref).order('id')); }, // read-only: doesn't clear unread
   async catalog(){
     // plain fetch so the shop doesn't need to load the Supabase library just to read prices

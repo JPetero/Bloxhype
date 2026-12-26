@@ -96,6 +96,7 @@ async function shopPrices() {
   if (Array.isArray(over)) for (const r of over) { const it = items.get(r.id); if (it && r.price != null) it.p = +r.price; }
   return { items, codes };
 }
+const BUNDLE_MIN = 2, BUNDLE_PCT = 10;
 async function verify(o: any) {
   const { items, codes } = await shopPrices();
   const lines = (o.items || []).map((i: any) => {
@@ -103,11 +104,14 @@ async function verify(o: any) {
     return { title: String(i.n).slice(0, 255), qty: Math.max(1, i.qty | 0), price: real ? real.p : Number(i.price || 0), known: !!real };
   });
   const sub = +lines.reduce((a: number, l: any) => a + l.price * l.qty, 0).toFixed(2);
-  let disc = 0; const code = String(o.code || "").toUpperCase();
-  const cd = codes[code];
-  if (cd && !(cd.min && sub < cd.min)) disc = +Math.min(sub, cd.type === "pct" ? sub * cd.v / 100 : cd.v).toFixed(2);
+  // bundle deal (same rule as the shop): 2+ items in the bag = 10% off, then any code on the rest
+  const count = lines.reduce((a: number, l: any) => a + l.qty, 0);
+  const bundle = count >= BUNDLE_MIN ? +(sub * BUNDLE_PCT / 100).toFixed(2) : 0;
+  let disc = bundle; const code = String(o.code || "").toUpperCase();
+  const cd = codes[code], rest = sub - bundle;
+  if (cd && !(cd.min && sub < cd.min)) disc = +(bundle + Math.min(rest, cd.type === "pct" ? rest * cd.v / 100 : cd.v)).toFixed(2);
   const total = +(sub - disc).toFixed(2);
-  return { lines, sub, disc, total, code: disc ? code : "", unknown: lines.filter((l: any) => !l.known).length };
+  return { lines, sub, disc, total, code: disc > bundle ? code : "", unknown: lines.filter((l: any) => !l.known).length };
 }
 
 async function create(o: any) {

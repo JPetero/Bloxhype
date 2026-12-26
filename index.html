@@ -723,6 +723,38 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 .xmas .btn:not(.ghost){background:linear-gradient(180deg,#E8274B,#B3122E);box-shadow:0 6px 24px rgba(232,39,75,.28)}
 #snow{position:fixed;inset:0;z-index:25;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#snow{display:none}.xmas .ann{animation:none}}
+
+/* ---------- premium pass ---------- */
+.pc .pimg{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:border-color .3s,box-shadow .4s var(--ease),transform .25s var(--ease)}
+.pc:hover .pimg{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px)}
+.pimg .glow{background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.22),transparent 60%),radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--rc) 40%,transparent),transparent 60%)}
+.pc:hover .pimg .glow{opacity:1}
+.pimg:has(.it) .vt::after{content:"";position:absolute;left:22%;right:22%;bottom:9%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);filter:blur(2px);pointer-events:none}
+.pc.prem .pimg{border-color:rgba(255,200,90,.55);box-shadow:0 0 0 1px rgba(255,200,90,.35),0 0 26px -8px rgba(255,190,60,.6);animation:prem 3.2s ease-in-out infinite}
+@keyframes prem{50%{box-shadow:0 0 0 1px rgba(255,200,90,.6),0 0 38px -6px rgba(255,190,60,.8)}}
+.pc.prem .badges::before{content:"✦ Premium";font:700 10px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:99px;background:linear-gradient(135deg,#FFE29A,#FFB547);color:#2a1a00}
+@media (prefers-reduced-motion:reduce){.pc.prem .pimg{animation:none}}
+.sk{border-radius:12px;background:linear-gradient(90deg,#17151c 0%,#25222c 50%,#17151c 100%);background-size:200% 100%;animation:skl 1.3s linear infinite;min-height:20px}
+@keyframes skl{to{background-position:-200% 0}}
+.proofw{padding:26px 0 0}
+.proof{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.proof .sk{height:76px}
+.proof .pf{display:flex;gap:12px;align-items:center;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+.proof .pf i{font-style:normal;font-size:22px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.05)}
+.proof .pf b{display:block;font:800 24px/1 var(--serif);letter-spacing:.01em}.proof .pf span{font-size:12.5px;color:var(--mut)}
+.proof .live{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px;box-shadow:0 0 0 4px rgba(47,203,114,.18)}
+@media(max-width:860px){.proof{grid-template-columns:1fr 1fr}}
+.rv-c{flex:0 0 300px;padding:20px;border-radius:18px;border:1px solid var(--line);background:var(--paper);display:flex;flex-direction:column;gap:10px}
+.rv-c .st{color:#FFC83D;letter-spacing:2px}.rv-c p{margin:0;color:var(--ink2);font-size:14px}.rv-c small{color:var(--mut)}
+.tick{position:fixed;left:18px;bottom:18px;z-index:60;display:flex;gap:10px;align-items:center;max-width:330px;padding:12px 16px 12px 12px;border-radius:14px;background:rgba(20,19,23,.92);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.45);font-size:13px;transform:translateY(140%);opacity:0;transition:transform .5s var(--ease),opacity .5s}
+.tick.on{transform:none;opacity:1}.tick img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.05)}.tick small{color:var(--mut)}
+@media(max-width:760px){.tick{left:10px;right:10px;bottom:76px;max-width:none}}
+.ppwrap{max-width:440px;margin:18px auto 0;border-radius:18px;padding:2px;background:linear-gradient(135deg,#E8274B,#B9A3FF 50%,#2FCB72)}
+.ppwrap>*{background:#fff;color:#1a1f36}
+.pphd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 10px;border-radius:16px 16px 0 0;font:600 13px var(--sans)}
+.pphd img{height:28px;width:auto}
+#ppB{padding:6px 14px 8px}
+.ppft{margin:0;padding:4px 16px 14px;border-radius:0 0 16px 16px;font-size:12px;color:#5b6170;text-align:center}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Bloxhype","url":"https://bloxhype.netlify.app/","description":"Curated Roblox game items for Murder Mystery 2 and Steal a Brainrot, delivered by real in-game trade. We never ask for your password.","currenciesAccepted":"USD"}</script>
 </head>
@@ -861,13 +893,20 @@ const P=[
 {id:61,n:'Chipso and Queso (100M/s)',img:'images/chipso-and-queso.webp?v=1',p:20.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'100M/s',alt:1},
 {id:62,n:'Chipso and Queso (300M/s)',img:'images/chipso-and-queso.webp?v=1',p:36.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'300M/s',alt:1},
 {id:63,n:'Los Puggies',img:'images/los-puggies.webp?v=1',p:8.99,was:19.99,g:'sab',k:'brainrot',r:'legend',e:'🐶',t:'New'},
+{id:79,n:'Orcaledon',img:'images/orcaledon.webp?v=1',p:5.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🐋',t:'New'},
+{id:80,n:'Ketchuru and Musturu',img:'images/ketchuru-and-musturu.webp?v=1',p:4.19,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🌭',t:'New'},
+{id:81,n:'Cursed Esok Sekolah',img:'images/cursed-esok-sekolah.webp?v=1',p:11.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🏫',t:'New'},
+{id:82,n:'Tang Tang Keletang',img:'images/tang-tang-keletang.webp?v=1',p:3.49,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🍞',t:'New'},
+{id:83,n:'Fragrama and Chocrama',img:'images/fragrama-and-chocrama.webp?v=1',p:31.99,was:59.99,g:'sab',k:'brainrot',r:'godly',e:'🥤',t:'New'},
+{id:84,n:'Bacuru and Egguru',img:'images/bacuru-and-egguru.webp?v=1',p:4.39,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🥓',t:'New'},
+{id:85,n:'Radioactive 67',img:'images/radioactive-67.webp?v=1',p:6.99,was:17.99,g:'sab',k:'brainrot',r:'godly',e:'☢️',t:'New'},
 {id:71,n:'La Taco Combinasion (35M/s)',img:'images/la-taco-combinasion.webp?v=1',p:17.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New',grp:'taco',vl:'35M/s'},
 {id:72,n:'La Taco Combinasion (110M/s)',img:'images/la-taco-combinasion.webp?v=1',p:23.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'110M/s',alt:1},
 {id:73,n:'La Taco Combinasion (220M/s)',img:'images/la-taco-combinasion.webp?v=1',p:30.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'220M/s',alt:1},
 {id:74,n:'La Taco Combinasion (350M/s)',img:'images/la-taco-combinasion.webp?v=1',p:36.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'350M/s',alt:1},
-{id:75,n:'Los 67 (22.5M/s)',img:'images/los-67.jpg?v=1',p:3.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',t:'New',grp:'los67',vl:'22.5M/s'},
-{id:76,n:'Los 67 (90M/s)',img:'images/los-67.jpg?v=1',p:11.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'90M/s',alt:1},
-{id:77,n:'Los 67 (135M/s)',img:'images/los-67.jpg?v=1',p:11.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'135M/s',alt:1},
+{id:75,n:'Los 67 (22.5M/s)',img:'images/los-67.webp?v=2',p:3.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',t:'New',grp:'los67',vl:'22.5M/s'},
+{id:76,n:'Los 67 (90M/s)',img:'images/los-67.webp?v=2',p:11.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'90M/s',alt:1},
+{id:77,n:'Los 67 (135M/s)',img:'images/los-67.webp?v=2',p:11.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'135M/s',alt:1},
 {id:78,n:'Yin Yang Los 67',img:'images/yin-yang-los-67.webp?v=1',p:16.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'☯️',t:'New'},
 {id:67,n:'La Jolly Grande (30M/s)',img:'images/la-jolly-grande.webp?v=1',p:4.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',t:'New',grp:'jolly',vl:'30M/s'},
 {id:68,n:'La Jolly Grande (100M/s)',img:'images/la-jolly-grande.webp?v=1',p:7.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'100M/s',alt:1},
@@ -926,7 +965,7 @@ const save=()=>{try{localStorage.setItem('bh-cart2',JSON.stringify(cart));code?l
 /* ---------- product card ---------- */
 function card(p,i=0,vt=true){if(!p||p.alt)return '';
 const sale=p.was?Math.round((1-p.p/p.was)*100):0;
-return `<a class="pc ${p.r}${p.out?' out':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
+return `<a class="pc ${p.r}${p.out?' out':''}${(p.grp?Math.max(...P.filter(x=>x.grp===p.grp).map(x=>x.p)):p.p)>=20?' prem':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
 <div class="pimg" style="--pbg:${bgOf(p)}"><div class="vt"${vt?` style="view-transition-name:p${p.id}"`:''}><div class="a1">${pic(p)}</div>${p.svg?`<div class="a2">${pic(p,1)}</div>`:''}</div><span class="glow"></span>
 <button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}">${HEART}</button>
 <div class="badges">${p.out?'<span class="bdg so">Sold out</span>':p.low?`<span class="bdg lo">${p.left?'Only '+p.left+' left':'Almost gone'}</span>`:''}${p.t&&!p.out?`<span class="bdg">${p.t}</span>`:''}${sale&&!p.out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
@@ -1018,6 +1057,7 @@ ${SHOW.map((p,i)=>`<div class="big hs${i?'':' on'}" data-i="${i}">${pic(p)}</div
 </section>
 <div class="marq" aria-label="Featured items"><div class="tr">${[0,1].map(k=>P.filter(p=>!p.alt&&['chroma','ancient','godly','legend'].includes(p.r)).map(p=>`<a href="#/item/${p.id}" style="--rc:var(--${p.r})"${k?' aria-hidden="true" tabindex="-1"':''}><i></i>${esc(p.n)}</a>`).join('')).join('')}</div></div>
 
+<section class="proofw"><div class="wrap"><div class="proof" id="proof"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></section>
 <section class="sec"><div class="wrap">
 <div class="sh rv"><div><span class="eyebrow" style="color:var(--accent)">● Lowest prices on Steal a Brainrot</span><h2 style="margin-top:10px">Cheap <em>brainrots</em></h2></div><a class="ulink" href="#/shop/sab/brainrot">Shop all brainrots</a></div>
 <div class="rail rv" id="brr">${P.filter(p=>p.k==='brainrot'&&!p.alt).sort((a,b)=>(b.was?1-b.p/b.was:0)-(a.was?1-a.p/a.was:0)).map((p,i)=>card(p,i,false)).join('')}</div>
@@ -1056,6 +1096,7 @@ ${[['brainrot','sab',byId(64)],['block','sab',byId(21)]].filter(x=>x[2]).map(([k
 
 ${recent.length?`<section class="sec" style="padding-top:0"><div class="wrap"><div class="sh rv"><h2>Recently <em>viewed</em></h2><button class="ulink" data-clearrecent>Clear</button></div><div class="rail rv">${recent.map((id,i)=>card(byId(id),i,false)).join('')}</div></div></section>`:''}
 
+<section class="sec" id="revs" hidden style="padding-top:0"><div class="wrap"><div class="sh"><div><span class="eyebrow" style="color:#FFC83D">★ Real buyers</span><h2 style="margin-top:10px">What customers <em>say</em></h2></div><span class="eyebrow" id="revsum"></span></div><div class="rail" id="revr"></div></div></section>
 <section id="deals" class="rv"><div class="wrap" style="padding-bottom:96px"><div class="edit">
 <div class="l"><div><span class="eyebrow" style="color:var(--ok)">● Promo codes</span><h2 style="margin-top:16px">Cheaper <em>loot</em>,<br>same godlies.</h2><p>We hide fresh codes in our videos. Watch, spot the code, then type it into your bag at checkout. New codes drop all the time, so follow so you never miss one.</p></div>
 <div class="codes">${SOCIAL.map(s=>`<a class="code soc" href="${s.url}" target="_blank" rel="noopener" style="--sc:${s.c}"><span class="si">${s.i}</span><b>${s.n}</b><span>${s.t}</span></a>`).join('')}</div></div>
@@ -1079,7 +1120,7 @@ ${recent.length?`<section class="sec" style="padding-top:0"><div class="wrap"><d
 <div><b>Made right</b><span>Item not as described? We replace it or refund you.</span></div>
 </div></div></section>
 <div style="height:96px"></div>`;
-$$('#brr .pc').forEach(e=>e.classList.add('in'));heroShow();
+$$('#brr .pc').forEach(e=>e.classList.add('in'));heroShow();loadProof();
 const BS=[67,70,64,66,62,63,65,60,10,1,7,11,9,34,12,13,3,22,36,2,15,42,28,5];
 const bsDraw=g=>{const L=BS.map(byId).filter(p=>p&&(g==='all'||p.g===g));$('#bsr').innerHTML=L.map((p,i)=>card(p,i,false)).join('');$$('#bsr .pc').forEach(e=>e.classList.add('in'))};
 $$('[data-bs]').forEach(b=>b.onclick=()=>{$$('[data-bs]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});bsDraw(b.dataset.bs)});bsDraw('all');
@@ -1169,6 +1210,7 @@ $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crum
 
 <div class="price${p.was?' on':''}">${money(p.p)}${p.was?`<s>${money(p.was)}</s><em>Save ${sale}% · ${money(p.was-p.p)} off</em>`:''}</div>${p.out?'':p.low?`<p class="left">🔥 ${p.left?`Only <b>${p.left}</b> left`:'Almost gone'}. Order now to secure yours.</p>`:p.left?`<p class="left" style="color:var(--mut)"><b style="color:var(--ink)">${p.left}</b> left in stock</p>`:''}
 ${p.grp?`<div class="vpick" role="group" aria-label="Choose money per second"><span class="eyebrow">Money per second</span><div>${P.filter(x=>x.grp===p.grp).map(x=>`<a href="#/item/${x.id}" class="${x.id===p.id?'on':''}"${x.id===p.id?' aria-current="true"':''}><b>${x.vl}</b><small>${money(x.p)}</small></a>`).join('')}</div></div>`:''}
+<p class="hint" style="margin-bottom:4px">🎁 <b>Bundle deal:</b> buy 2 or more items and save ${BUNDLE_PCT}% automatically</p>
 <p class="hint">Save more with codes from our <a href="#/" data-goto="deals" style="color:var(--accent);text-decoration:underline">TikTok and YouTube videos</a></p>
 <div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Sold out</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div><button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
 <div class="assure">
@@ -1261,7 +1303,7 @@ return `<div class="ok">✓</div><h2>Payment received</h2><p>Your order number i
 /* PayPal checkout on the page: PayPal account, or debit/credit card without an account */
 function payPal(ref,user,cid){const box=$('#doneBox');if(!box)return;
 box.innerHTML=`<div class="ok">🔒</div><h2>Almost done</h2><p>Pay securely below with PayPal or a debit/credit card (no PayPal account needed). Your order number appears here as soon as you've paid.</p>
-<div id="ppB" style="max-width:420px;margin:16px auto 0;background:#fff;border-radius:12px;padding:12px"><p class="fine">Loading secure checkout…</p></div><p class="fine" id="ppE" hidden></p>`;
+<div class="ppwrap"><div class="pphd"><img src="images/logo.png?v=6" alt="Bloxhype"><span>🔒 Secure checkout</span></div><div id="ppB"><div class="sk" style="height:46px;margin-bottom:10px"></div><div class="sk" style="height:46px"></div></div><p class="ppft">Processed by PayPal. Bloxhype never sees your card details.</p></div><p class="fine" id="ppE" hidden></p>`;
 const err=m=>{const e=$('#ppE');e.textContent=m;e.hidden=false};
 const go=()=>{$('#ppB').innerHTML='';paypal.Buttons({style:{layout:'vertical',shape:'rect',label:'pay'},
   createOrder:()=>BH.api.paypal({action:'ppCreate',ref,user}).then(r=>r.id),
@@ -1280,19 +1322,23 @@ function watchPay(ref,user,onPage){let tries=0,opened=false;const tick=()=>BH.ap
   if(r&&r.error&&b){b.textContent='Checkout is having trouble. Please try again shortly.'}
   if(onPage||tries<3)setTimeout(tick,++tries<40?3000:10000)}).catch(()=>setTimeout(tick,5000));tick()}
 /* ---------- bag ---------- */
-function discount(sub){if(!code||!CODES[code])return 0;const c=CODES[code];if(c.min&&sub<c.min)return 0;return Math.min(sub,c.type==='pct'?sub*c.v/100:c.v)}
+/* Bundle deal: 2+ items in the bag = 10% off (the server applies the same rule). Codes then apply to the rest. */
+const BUNDLE_MIN=2,BUNDLE_PCT=10;
+const bagCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const bundleOff=sub=>bagCount()>=BUNDLE_MIN?+(sub*BUNDLE_PCT/100).toFixed(2):0;
+function discount(sub){const b=bundleOff(sub);if(!code||!CODES[code])return b;const c=CODES[code];if(c.min&&sub<c.min)return b;const rest=sub-b;return +(b+Math.min(rest,c.type==='pct'?rest*c.v/100:c.v)).toFixed(2)}
 function drawBag(){
 const ids=Object.keys(cart),n=ids.reduce((a,i)=>a+cart[i],0),sub=ids.reduce((a,i)=>a+cart[i]*byId(i).p,0),d=discount(sub);
 const bc=$('#bagc');bc.textContent=n;bc.classList.toggle('on',n>0);
 $('#bagn').textContent=n?`(${n})`:'';
 $('#lines').innerHTML=ids.length?ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item/${p.id}" style="--pbg:${bgOf(p)}">${pic(p)}</a><div><h4><a href="#/item/${p.id}">${esc(p.n)}</a></h4><small>${G[p.g].n}</small><div class="q"><button data-q="${i}" data-d="-1" aria-label="Decrease ${esc(p.n)}">−</button><span>${cart[i]}</span><button data-q="${i}" data-d="1" aria-label="Increase ${esc(p.n)}">+</button></div><button class="rm" data-rm="${i}">Remove</button></div><span class="lp">${money(p.p*cart[i])}</span></div>`}).join(''):`<div class="bag-empty"><h3>Your bag is empty</h3><p>Start with this season’s most wanted.</p><a class="btn" href="#/shop">Shop the collection</a></div>`;
 const left=BONUS-sub;
-$('#prog').innerHTML=ids.length?(left>0?`You’re ${money(left)} away from unlocking bigger-order code deals`:`Big-order codes now work on your bag`)+`<div class="tr"><i style="width:${Math.min(100,sub/BONUS*100)}%"></i></div>`:'';
+const need=BUNDLE_MIN-n;$('#prog').innerHTML=ids.length?(need>0?`🎁 Add ${need} more item${need>1?'s':''} to unlock the <b>bundle deal: ${BUNDLE_PCT}% off</b>`:`🎉 <b>Bundle deal unlocked:</b> ${BUNDLE_PCT}% off your bag`)+`<div class="tr"><i style="width:${Math.min(100,n/BUNDLE_MIN*100)}%"></i></div>`:'';
 $('#prog').style.display=ids.length?'':'none';
 $('#bagf').style.display=ids.length?'':'none';
 $('#sub').textContent=money(sub);
 $('#discRow').hidden=!d;$('#disc').textContent='−'+money(d);
-$('#discLbl').innerHTML=code?`<span class="tag-code">${code}<button data-uncode aria-label="Remove code">×</button></span>`:'';
+$('#discLbl').innerHTML=(bundleOff(sub)?`<span class="tag-code">Bundle ${BUNDLE_PCT}%</span> `:'')+(code?`<span class="tag-code">${code}<button data-uncode aria-label="Remove code">×</button></span>`:'');
 const m=$('#dcmsg');
 if(code&&CODES[code]){const c=CODES[code];if(c.min&&sub<c.min){m.className='bad';m.textContent=`${code} applies to orders over ${money(c.min)}. Add ${money(c.min-sub)} more.`}else{m.className='ok';m.textContent=`${c.label}, applied.`}}else if(m.className==='ok'){m.textContent=''}
 $('#tot').textContent=money(sub-d);
@@ -1372,7 +1418,9 @@ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.targ
 function reveal(){$$('.rv:not(.in)').forEach(el=>still?el.classList.add('in'):io.observe(el))}
 
 /* cursor glow on cards */
-document.addEventListener('pointermove',e=>{const pi=e.target.closest&&e.target.closest('.pimg');if(!pi)return;const r=pi.getBoundingClientRect();pi.style.setProperty('--mx',(e.clientX-r.left)+'px');pi.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+const TILT=matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;let tiltEl=null;
+document.addEventListener('pointermove',e=>{const pi=e.target.closest&&e.target.closest('.pimg');if(tiltEl&&tiltEl!==pi){tiltEl.style.removeProperty('--rx');tiltEl.style.removeProperty('--ry');tiltEl=null}if(!pi)return;const r=pi.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;pi.style.setProperty('--mx',x+'px');pi.style.setProperty('--my',y+'px');
+  if(TILT&&pi.closest('.pc')){tiltEl=pi;pi.style.setProperty('--ry',((x/r.width-.5)*14).toFixed(2)+'deg');pi.style.setProperty('--rx',((.5-y/r.height)*12).toFixed(2)+'deg')}},{passive:true});
 
 drawFavc();drawBag();go();
 (async()=>{let ch=false;
@@ -1445,6 +1493,34 @@ addEventListener('scroll',e=>{if(still)return;const el=e.target===document?docum
   kick=cl(kick-vy*.07,.55);sway=cl(sway-vx*.06,.45)},{passive:true,capture:true});
 addEventListener('resize',build);build();
 if(still){for(let i=0;i<200;i++)phys();draw()}else loop()})();
+</script>
+<script>
+/* Real social proof: numbers, recent sales and reviews all come from the shop's own database. */
+let PROOF=null;
+async function getProof(){if(PROOF)return PROOF;try{const c=JSON.parse(sessionStorage.getItem('bh-proof')||'null');if(c&&Date.now()-c.t<60000)return PROOF=c.d}catch(e){}
+  try{const d=await BH.api.stats();if(d){PROOF=d;sessionStorage.setItem('bh-proof',JSON.stringify({t:Date.now(),d}))}return d}catch(e){return null}}
+const regionName=c=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(c)}catch(e){return c}};
+const agoTxt=t=>{const m=Math.max(1,Math.round((Date.now()-new Date(t))/60000));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const findItem=n=>P.find(p=>p.n===n)||P.find(p=>n&&n.startsWith(p.n.replace(/\s*\(.*\)$/,'')));
+async function loadProof(){const box=document.getElementById('proof');if(!box)return;const d=await getProof();if(!document.getElementById('proof'))return;
+  const f=[];
+  if(d&&d.delivered>0)f.push(['📦',d.delivered.toLocaleString(),'orders delivered']);
+  if(d&&d.avg_min)f.push(['⚡',d.avg_min+' min','average delivery time']);
+  if(d&&d.reviews>0)f.push(['★',d.rating+' / 5',`from ${d.reviews} review${d.reviews>1?'s':''}`]);
+  f.push(['🛡️','PayPal','secure checkout, any card']);
+  if(d&&d.online>0)f.push(['🟢',`<span class="live"></span>${d.online}`,`trader${d.online>1?'s':''} online now`]);
+  else f.push(['🔒','Never','asks for your password']);
+  box.innerHTML=f.slice(0,4).map(([i,b,t])=>`<div class="pf"><i>${i}</i><div><b>${b}</b><span>${t}</span></div></div>`).join('');
+  const rv=d&&d.top||[],sec=document.getElementById('revs');
+  if(sec&&rv.length){sec.hidden=false;document.getElementById('revsum').textContent=`${d.rating} / 5 · ${d.reviews} review${d.reviews>1?'s':''}`;
+    document.getElementById('revr').innerHTML=rv.map(r=>`<div class="rv-c"><span class="st">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>${r.body?`<p>“${esc(r.body)}”</p>`:''}<small><b>${esc(r.name)}</b>${r.item?' · bought '+esc(r.item):''} · ${agoTxt(r.at)}</small></div>`).join('')}}
+/* live sales pop-up: only real paid orders from the last 14 days, a few per visit */
+(async function(){const d=await getProof();const L=(d&&d.recent||[]).filter(r=>r.item);if(!L.length)return;
+  const el=document.createElement('div');el.className='tick';el.setAttribute('role','status');document.body.appendChild(el);let i=0,shown=0;
+  const show=()=>{if(shown>=6||document.hidden||/checkout/.test(location.hash))return;const r=L[i++%L.length],p=findItem(r.item);shown++;
+    el.innerHTML=`${p&&p.img?`<img src="${p.img}" alt="">`:'<span style="font-size:26px">🛍️</span>'}<div><b>Someone${r.country?' in '+esc(regionName(r.country)):''}</b> bought <b>${esc(r.item)}</b><br><small>🟢 ${agoTxt(r.at)} · verified order</small></div>`;
+    el.classList.add('on');setTimeout(()=>el.classList.remove('on'),6000)};
+  setTimeout(()=>{show();setInterval(show,28000)},9000)})();
 </script>
 </body>
 </html>
