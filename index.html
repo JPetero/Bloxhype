@@ -916,7 +916,7 @@ try{const s=JSON.parse(localStorage.getItem('bh-cart2')||'{}');for(const k in s)
 const save=()=>{try{localStorage.setItem('bh-cart2',JSON.stringify(cart));code?localStorage.setItem('bh-code',code):localStorage.removeItem('bh-code');localStorage.setItem('bh-cols',view.cols)}catch(e){}};
 
 /* ---------- product card ---------- */
-function card(p,i=0,vt=true){if(p.alt)return '';
+function card(p,i=0,vt=true){if(!p||p.alt)return '';
 const sale=p.was?Math.round((1-p.p/p.was)*100):0;
 return `<a class="pc ${p.r}${p.out?' out':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
 <div class="pimg" style="--pbg:${bgOf(p)}"><div class="vt"${vt?` style="view-transition-name:p${p.id}"`:''}><div class="a1">${pic(p)}</div>${p.svg?`<div class="a2">${pic(p,1)}</div>`:''}</div><span class="glow"></span>
@@ -1403,8 +1403,8 @@ function build(){const r=devicePixelRatio||1;W=hdr.clientWidth;c.width=W*r;c.hei
   for(let k=0;k<n;k++){const ax=k*step,bx=(k+1)*step,len=step*1.035,cnt=Math.max(6,Math.round(len/SP)),seg=len/cnt,pts=[];
     for(let i=0;i<=cnt;i++){const u=i/cnt,px=ax+(bx-ax)*u,py=2+Math.sin(u*Math.PI)*step*.1;pts.push({x:px,y:py,ox:px,oy:py})}
     const bulbs=[];for(let i=2;i<cnt-1;i+=2)bulbs.push({i,c:COLS[bi++%COLS.length],ph:Math.random()*6.28});
-    ropes.push({pts,seg,bulbs})}for(let i=0;i<150;i++)step()}
-function step(){t+=1/60;const g=.32,damp=.985;
+    ropes.push({pts,seg,bulbs})}for(let i=0;i<150;i++)phys()}
+function phys(){t+=1/60;const g=.32,damp=.985;
   for(const R of ropes){const P=R.pts,L=P.length;
     for(let i=1;i<L-1;i++){const q=P[i],vx=(q.x-q.ox)*damp,vy=(q.y-q.oy)*damp;q.ox=q.x;q.oy=q.y;
       q.x+=vx+sway*Math.sin(i/L*Math.PI);q.y+=vy+g+kick*Math.sin(i/L*Math.PI)}
@@ -1429,12 +1429,12 @@ function draw(){x.clearRect(0,0,W,H);
     const gr=x.createRadialGradient(-2,5,1,0,7,9);gr.addColorStop(0,'#fff');gr.addColorStop(.35,b.c);gr.addColorStop(1,b.c);
     x.fillStyle=gr;x.beginPath();x.moveTo(-4,0);x.quadraticCurveTo(-6.5,9,0,15);x.quadraticCurveTo(6.5,9,4,0);x.closePath();x.fill();
     x.restore()}}}
-function loop(){if(!document.hidden){step();draw()}requestAnimationFrame(loop)}
+function loop(){if(!document.hidden){phys();draw()}requestAnimationFrame(loop)}
 addEventListener('scroll',()=>{const dy=scrollY-lastY;lastY=scrollY;if(still)return;
   // the page moving under a sticky header: give the rope a jolt and a little sideways swing
   kick+=Math.max(-4,Math.min(4,-dy*.06));sway+=Math.max(-1.5,Math.min(1.5,dy*.02*(Math.random()-.5)*2))},{passive:true});
 addEventListener('resize',build);build();
-if(still){for(let i=0;i<200;i++)step();draw()}else loop()})();
+if(still){for(let i=0;i<200;i++)phys();draw()}else loop()})();
 </script>
 </body>
 </html>
