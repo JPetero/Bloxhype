@@ -714,10 +714,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 /* ---------- Christmas theme (html.xmas) ---------- */
 .xmas .ann{background:linear-gradient(90deg,#B3122E,#0F6B3A,#B3122E);background-size:200% 100%;animation:annx 8s linear infinite;color:#fff}
 @keyframes annx{to{background-position:200% 0}}
-.xmas header::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;
- background:radial-gradient(circle,#FF3B47 3px,transparent 4px) 0 0/56px 14px,radial-gradient(circle,#2FCB72 3px,transparent 4px) 14px 0/56px 14px,radial-gradient(circle,#FFC83D 3px,transparent 4px) 28px 0/56px 14px,radial-gradient(circle,#4FB3FF 3px,transparent 4px) 42px 0/56px 14px;
- filter:drop-shadow(0 0 4px rgba(255,220,120,.7));animation:twk 1.6s steps(2) infinite}
-@keyframes twk{50%{opacity:.55}}
+#garland{position:absolute;left:0;right:0;top:100%;width:100%;height:70px;pointer-events:none;z-index:2}
 .xmas .hero-r{background:radial-gradient(circle at 50% 45%,#6A1A26,#1A0F16 70%)}
 .xmas .hero-r::before{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 20% 100%,rgba(255,255,255,.18),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(255,255,255,.14),transparent 55%)}
 .xmas .hero h1 em{color:#FF3B47;text-shadow:0 0 30px rgba(255,59,71,.35)}
@@ -725,7 +722,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 .xmas .logo::after{content:"🎅";position:absolute;top:-10px;left:-8px;font-size:20px;transform:rotate(-18deg);pointer-events:none}
 .xmas .btn:not(.ghost){background:linear-gradient(180deg,#E8274B,#B3122E);box-shadow:0 6px 24px rgba(232,39,75,.28)}
 #snow{position:fixed;inset:0;z-index:25;pointer-events:none}
-@media (prefers-reduced-motion:reduce){#snow{display:none}.xmas .ann,.xmas header::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}.xmas .ann{animation:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Bloxhype","url":"https://bloxhype.netlify.app/","description":"Curated Roblox game items for Murder Mystery 2 and Steal a Brainrot, delivered by real in-game trade. We never ask for your password.","currenciesAccepted":"USD"}</script>
 </head>
@@ -739,7 +736,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 <div class="mega"><div class="wrap">
 
 <div><h4><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot</h4><ul><li><a href="#/shop/sab/brainrot">Brainrots</a></li><li><a href="#/shop/sab/block">Lucky blocks</a></li><li><a href="#/shop/sab">Shop all SAB</a></li></ul></div>
-<div><h4>Curated</h4><ul><li><a href="#/shop/all/all/new">New in</a></li><li><a href="#/shop/all/all/sale">On sale</a></li><li><a href="#/shop/all/all/chroma">The Chroma edit</a></li><li><a href="#/shop">Everything</a></li></ul></div>
+<div><h4>Curated</h4><ul><li><a href="#/shop/all/all/new">New in</a></li><li><a href="#/shop/all/all/sale">On sale</a></li><li><a href="#/shop">Everything</a></li></ul></div>
 <div class="mfeat" id="mfeat"></div>
 </div></div></div>
 
@@ -1138,7 +1135,7 @@ const rars=RO.filter(x=>base.some(p=>p.r===x)).map(x=>`<label class="chk"><input
 return `<div class="fg"><h4>Game</h4><a class="chk" href="#/shop"><span style="${cur.g==='all'?'font-weight:600;text-decoration:underline;text-underline-offset:3px':''}">All games</span><span class="n">${P.length}</span></a>${games}</div>
 
 <div class="fg"><h4>Price</h4><input class="rng" type="range" min="2" max="30" step="1" value="${view.max}" data-max aria-label="Maximum price"><div class="rngl"><span>$0</span><span>${view.max>=30?'Any price':'Up to '+money(view.max)}</span></div></div>
-<div class="fg"><h4>Collections</h4><a class="chk" href="#/shop/all/all/new">New in</a><a class="chk" href="#/shop/all/all/sale">On sale</a><a class="chk" href="#/shop/all/all/chroma">The Chroma edit</a></div>
+<div class="fg"><h4>Collections</h4><a class="chk" href="#/shop/all/all/new">New in</a><a class="chk" href="#/shop/all/all/sale">On sale</a></div>
 ${view.rar.size||view.max<30?'<button class="clr" data-clear>Clear filters</button>':''}`}
 document.addEventListener('change',e=>{const c=e.target.closest('[data-rar]');if(c){c.checked?view.rar.add(c.dataset.rar):view.rar.delete(c.dataset.rar);shop(cur,true)}});
 document.addEventListener('input',e=>{const m=e.target.closest('[data-max]');if(m){view.max=+m.value;$$('.rngl span:last-child').forEach(s=>s.textContent=view.max>=30?'Any price':'Up to '+money(view.max));clearTimeout(m._t);m._t=setTimeout(()=>{const keep=document.activeElement===m;const inDrawer=!!m.closest('#filt');shop(cur,true);if(keep){const n=$(inDrawer?'#filtBody [data-max]':'#side [data-max]');n&&n.focus()}},120)}});
@@ -1390,6 +1387,54 @@ const c=document.createElement('canvas');c.id='snow';c.setAttribute('aria-hidden
 const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);const n=Math.min(110,Math.round(W/12));F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,s:.3+Math.random()*.9,d:Math.random()*6.28}))};
 size();addEventListener('resize',size);
 (function t(){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();for(const f of F){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.moveTo(f.x,f.y);x.arc(f.x,f.y,f.r,0,6.28)}x.fill()}requestAnimationFrame(t)})()})();
+</script>
+<script>
+/* Christmas garland: a wire hanging under the header in loops, with glass bulbs.
+   Verlet rope physics: scrolling shakes it, bulbs swing and settle. */
+(function(){if(!document.documentElement.classList.contains('xmas'))return;
+const hdr=document.getElementById('hdr');if(!hdr)return;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const c=document.createElement('canvas');c.id='garland';c.setAttribute('aria-hidden','true');hdr.appendChild(c);const x=c.getContext('2d');
+const COLS=['#FF3B47','#2FCB72','#FFC83D','#4FB3FF','#FF7AD9','#FF9A2F'];
+let W=0,H=70,ropes=[],t=0,lastY=scrollY,kick=0,sway=0;
+const SP=9; // distance between rope points
+function build(){const r=devicePixelRatio||1;W=hdr.clientWidth;c.width=W*r;c.height=H*r;c.style.height=H+'px';x.setTransform(r,0,0,r,0,0);
+  ropes=[];const span=W<700?150:190,n=Math.ceil(W/span),step=W/n;let bi=0;
+  for(let k=0;k<n;k++){const ax=k*step,bx=(k+1)*step,len=step*1.12,cnt=Math.max(6,Math.round(len/SP)),seg=len/cnt,pts=[];
+    for(let i=0;i<=cnt;i++){const u=i/cnt,px=ax+(bx-ax)*u,py=2+Math.sin(u*Math.PI)*step*.17;pts.push({x:px,y:py,ox:px,oy:py})}
+    const bulbs=[];for(let i=2;i<cnt-1;i+=2)bulbs.push({i,c:COLS[bi++%COLS.length],ph:Math.random()*6.28});
+    ropes.push({pts,seg,bulbs})}}
+function step(){t+=1/60;const g=.32,damp=.985;
+  for(const R of ropes){const P=R.pts,L=P.length;
+    for(let i=1;i<L-1;i++){const q=P[i],vx=(q.x-q.ox)*damp,vy=(q.y-q.oy)*damp;q.ox=q.x;q.oy=q.y;
+      q.x+=vx+sway*Math.sin(i/L*Math.PI);q.y+=vy+g+kick*Math.sin(i/L*Math.PI)}
+    for(let it=0;it<6;it++)for(let i=0;i<L-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-R.seg)/d*.5;
+      if(i>0){a.x+=dx*df;a.y+=dy*df}if(i+1<L-1){b.x-=dx*df;b.y-=dy*df}}
+    for(const q of P){if(q.y>H-14){q.y=H-14}}}
+  kick*=.6;sway*=.6}
+function draw(){x.clearRect(0,0,W,H);
+  // wire
+  x.lineWidth=2;x.strokeStyle='#1d3b26';x.lineCap='round';
+  for(const R of ropes){const P=R.pts;x.beginPath();x.moveTo(P[0].x,P[0].y);for(let i=1;i<P.length;i++)x.lineTo(P[i].x,P[i].y);x.stroke()}
+  // hooks at the anchors
+  x.fillStyle='#2c5a38';for(const R of ropes){x.beginPath();x.arc(R.pts[0].x,R.pts[0].y+1,2.6,0,6.28);x.fill()}
+  // bulbs
+  for(const R of ropes){const P=R.pts;for(const b of R.bulbs){const a=P[b.i-1],q=P[b.i],n=P[b.i+1];
+    const ang=Math.atan2(n.y-a.y,n.x-a.x); // hang perpendicular to the wire
+    const on=still?1:.55+.45*Math.max(0,Math.sin(t*2.2+b.ph));
+    x.save();x.translate(q.x,q.y);x.rotate(ang);
+    x.fillStyle='#3a3f3a';x.fillRect(-3,1,6,5); // socket
+    x.translate(0,6);
+    x.shadowColor=b.c;x.shadowBlur=16*on;x.globalAlpha=.55+.45*on;
+    const gr=x.createRadialGradient(-2,5,1,0,7,9);gr.addColorStop(0,'#fff');gr.addColorStop(.35,b.c);gr.addColorStop(1,b.c);
+    x.fillStyle=gr;x.beginPath();x.moveTo(-4,0);x.quadraticCurveTo(-6.5,9,0,15);x.quadraticCurveTo(6.5,9,4,0);x.closePath();x.fill();
+    x.restore()}}}
+function loop(){if(!document.hidden){step();draw()}requestAnimationFrame(loop)}
+addEventListener('scroll',()=>{const dy=scrollY-lastY;lastY=scrollY;if(still)return;
+  // the page moving under a sticky header: give the rope a jolt and a little sideways swing
+  kick+=Math.max(-4,Math.min(4,-dy*.06));sway+=Math.max(-1.5,Math.min(1.5,dy*.02*(Math.random()-.5)*2))},{passive:true});
+addEventListener('resize',build);build();
+if(still){for(let i=0;i<200;i++)step();draw()}else loop()})();
 </script>
 </body>
 </html>
