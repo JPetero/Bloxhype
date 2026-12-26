@@ -80,6 +80,9 @@ const demo = {
     o.updated_at = new Date().toISOString(); save(d);
   },
   async team(){ return load().staff.map(pub); },
+  async ping(){}, async offline(){},
+  async live(){ const d = load(), me = await demo.me(); return {now:new Date().toISOString(), staff:d.staff.map(s => ({...pub(s), last_seen: me && s.id === me.id ? new Date().toISOString() : null, viewing:null})), feed:d.messages.slice(-80).reverse()}; },
+  async peek(ref){ return load().messages.filter(m => m.ref === ref); },
   async catalog(){ try { return JSON.parse(localStorage.getItem('bh-demo-cat')) || []; } catch(e) { return []; } },
   async saveCatalog(rows){
     const me = await demo.me(); if(!me || me.role !== 'admin') throw new Error('Admins only');
@@ -128,6 +131,10 @@ const live = {
   async staffSend(ref, body, internal){ return q((await client()).rpc('staff_send', {p_ref:ref, p_body:body, p_internal:!!internal})); },
   async update(ref, patch){ return q((await client()).rpc('staff_update', {p_ref:ref, p_status:patch.status ?? null, p_assigned:'assigned' in patch ? (patch.assigned || '') : null, p_note:patch.note || null})); },
   async team(){ return q((await client()).from('staff').select('id,name,role')); },
+  async ping(viewing){ return q((await client()).rpc('staff_ping', {p_viewing:viewing || ''})); },
+  async offline(){ return q((await client()).rpc('staff_offline')); },
+  async live(){ return q((await client()).rpc('staff_live')); },
+  async peek(ref){ return q((await client()).from('messages').select('*').eq('ref', ref).order('id')); }, // read-only: doesn't clear unread
   async catalog(){
     // plain fetch so the shop doesn't need to load the Supabase library just to read prices
     const r = await fetch(`${C.supabaseUrl}/rest/v1/catalog_public?select=id,price,was,stock,hidden,left_qty`, {headers:{apikey:C.supabaseKey}});

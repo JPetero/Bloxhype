@@ -168,11 +168,11 @@ function header(){
   <button class="ib${on?'':' off'}" id="hS" title="${on?'Mute sounds':'Turn sounds on'}" aria-label="Toggle sounds">${on?I.sound:I.mute}</button>
   <button class="ib" id="hK" title="Stock tracker" aria-label="Stock tracker">${I.box}</button>
   <button class="ib" id="hG" title="Settings" aria-label="Settings">${I.gear}</button>
-  ${me.role==='admin'?`<button class="ib" id="hC" title="Catalog: prices and stock" aria-label="Catalog">${I.tag}</button><button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button><button class="ib" id="hD" title="Discount codes" aria-label="Discount codes" style="font-weight:800">%</button>`:''}
+  ${me.role==='admin'?`<button class="ib" id="hC" title="Catalog: prices and stock" aria-label="Catalog">${I.tag}</button><button class="ib" id="hL" title="Live monitor: who's online and chats in progress" aria-label="Live monitor" style="font-weight:800;color:#3ddc84">●</button><button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button><button class="ib" id="hD" title="Discount codes" aria-label="Discount codes" style="font-weight:800">%</button>`:''}
   <button class="ib" id="hO" title="Sign out" aria-label="Sign out">${I.out}</button>`;
   $('#hS').onclick=()=>{N.set('bh-snd',on?'off':'on');header();if(!on)N.sound('message')};
-  $('#hG').onclick=settings;$('#hO').onclick=async()=>{await api.logout();clearInterval(poll);me=null;prev=null;header();N.badge(0);loginView()};
-  $('#hK').onclick=()=>stockView();if($('#hT'))$('#hT').onclick=teamView;if($('#hD'))$('#hD').onclick=codesView;if($('#hC'))$('#hC').onclick=catalogView;
+  $('#hG').onclick=settings;$('#hO').onclick=async()=>{await api.offline().catch(()=>{});await api.logout();clearInterval(poll);me=null;prev=null;header();N.badge(0);loginView()};
+  $('#hK').onclick=()=>stockView();if($('#hT'))$('#hT').onclick=teamView;if($('#hL'))$('#hL').onclick=liveView;if($('#hD'))$('#hD').onclick=codesView;if($('#hC'))$('#hC').onclick=catalogView;
 }
 function loginView(msg){
   header();
@@ -194,7 +194,7 @@ async function start(){
   $('#find').oninput=e=>{find=e.target.value.toLowerCase();drawList()};$('#newO').onclick=newOrder;
   team=await api.team().catch(()=>[]);
   if('Notification' in window&&Notification.permission==='default')N.toast('Get alerts when this tab is hidden','Click here to allow desktop notifications.',getComputedStyle(document.documentElement).getPropertyValue('--lav'),()=>N.askDesktop());
-  await refresh(true);clearInterval(poll);poll=setInterval(()=>refresh(false),4000);
+  await refresh(true);clearInterval(poll);poll=setInterval(()=>refresh(false),4000);beat();
 }
 function detect(){
   const now=new Map(orders.map(o=>[o.ref,o]));
@@ -208,7 +208,10 @@ function detect(){
   prev=new Map([...now].map(([k,o])=>[k,{updated_at:o.updated_at,status:o.status,assigned:o.assigned}]));
   N.badge(orders.filter(o=>o.unread).length);
 }
-async function refresh(force){
+let lastBeat=0,beatRef=null;
+function beat(){const r=document.hidden?'':(sel&&$('#msgs')?sel.ref:'');if(Date.now()-lastBeat<15000&&r===beatRef)return;lastBeat=Date.now();beatRef=r;api.ping(r).catch(()=>{})}
+addEventListener('visibilitychange',()=>me&&beat());
+async function refresh(force){beat();
   try{orders=await api.orders()}catch(e){if(/sign|jwt|auth/i.test(e.message)){clearInterval(poll);return loginView('Your session ended. Sign in again.')}return}
   const sig=orders.map(o=>o.ref+o.updated_at+o.status+o.unread+o.assigned).join();
   if(!force&&sig===lastSig){if(sel)drawChat(false);drawKpi();return}lastSig=sig;
@@ -251,7 +254,7 @@ function openOrder(ref){
     const box=$('#msgs'),d=document.createElement('div');d.className='m me'+(it.checked?' int':'');d.innerHTML=`<small>${esc(me.name)}${it.checked?' · staff note':''} · sending…</small>`;d.append(b);box.appendChild(d);box.scrollTop=box.scrollHeight;
     try{await api.staffSend(sel.ref,b,it.checked);N.sound('sent')}catch(x){N.sound('error');d.querySelector('small').textContent='Not sent: '+x.message;return}
     refresh(true);drawChat(true)};
-  drawSide();drawChat(true);drawList();if(innerWidth>760)ta.focus();
+  drawSide();drawChat(true);drawList();beat();if(innerWidth>760)ta.focus();
 }
 async function setStatus(s){
   if(!sel||sel.status===s)return;
@@ -521,6 +524,40 @@ async function teamView(){
   d.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm(`Remove ${b.dataset.n} from the team? Their login is deleted and their open orders become unassigned.`))return;try{await api.removeStaff(b.dataset.rm);teamView()}catch(x){err(x.message)}});
   d.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api.setRole(s.dataset.role,s.value);teamView()}catch(x){err(x.message)}});
   if(!d.open)d.showModal();
+}
+async function liveView(){
+  const d=$('#dlg');d.style.maxWidth='1200px';let pick=null,tm=null,lastTx='';
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Live monitor</h2><span class="mut" id="lvT" style="font-size:12px">Updating every 3 seconds</span><button class="btn g" id="lvX">Close</button></div>
+  <div style="display:grid;grid-template-columns:minmax(200px,1fr) minmax(240px,1.2fr) minmax(280px,1.6fr);gap:12px;min-height:60vh">
+   <section class="card" style="padding:10px;overflow:auto;max-height:70vh"><h3 style="margin:0 0 8px">Staff</h3><div id="lvS"></div></section>
+   <section class="card" style="padding:10px;overflow:auto;max-height:70vh"><h3 style="margin:0 0 8px">Chats in progress</h3><div id="lvC"></div></section>
+   <section class="card" style="padding:10px;display:flex;flex-direction:column;max-height:70vh"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><h3 style="margin:0 0 8px" id="lvH">Live conversations</h3><span><button class="btn g" id="lvA" style="padding:4px 10px;display:none">All chats</button> <button class="btn g" id="lvO" style="padding:4px 10px;display:none">Open order</button></span></div><div id="lvF" style="overflow:auto;flex:1"></div></section>
+  </div>`;
+  const stop=()=>{clearInterval(tm);d.style.maxWidth=''};
+  $('#lvX').onclick=()=>{stop();d.close()};d.addEventListener('close',stop,{once:true});
+  $('#lvA').onclick=()=>{pick=null;lastTx='';draw()};
+  $('#lvO').onclick=()=>{const r=pick;stop();d.close();Q='all';drawQ();drawList();openOrder(r)};
+  const nm=id=>(team.find(t=>t.id===id)||{}).name;
+  const who=m=>m.sender==='customer'?'Customer':m.sender==='system'?'System':esc(m.staff_name||'Staff');
+  const bub=m=>`<div style="margin:0 0 8px;padding:7px 9px;border-radius:10px;background:${m.internal?'rgba(255,200,0,.08)':m.sender==='customer'?'rgba(255,255,255,.05)':'rgba(61,220,132,.08)'}"><div class="mut" style="font-size:11px">${pick?'':`<a href="#" data-p="${m.ref}" style="font-family:ui-monospace,monospace">${m.ref}</a> · `}<b>${who(m)}</b>${m.internal?' · staff note':''} · ${ago(m.created_at)}</div><div style="white-space:pre-wrap;word-break:break-word">${esc(m.body)}</div></div>`;
+  async function draw(){
+    let L;try{L=await api.live()}catch(x){$('#lvS').innerHTML=`<p class="err">${esc(x.message)}</p><p class="mut">If this says the function is missing, run supabase-live.sql in Supabase first.</p>`;return}
+    const now=new Date(L.now).getTime(),on=s=>s.last_seen&&now-new Date(s.last_seen).getTime()<45000;
+    const open=orders.filter(o=>OPEN.includes(o.status));
+    $('#lvS').innerHTML=L.staff.sort((a,b)=>on(b)-on(a)).map(s=>{const mine=open.filter(o=>o.assigned===s.id);return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:7px"><span style="width:9px;height:9px;border-radius:50%;background:${on(s)?'#3ddc84':'#555'}"></span><b>${esc(s.name)}</b><span class="mut" style="font-size:11px">${s.role==='admin'?'Admin':'Agent'}</span></div>
+      <div class="mut" style="font-size:12px;margin-top:3px">${on(s)?(s.viewing?`Looking at <a href="#" data-p="${s.viewing}">${esc(s.viewing)}</a>`:'Online · no chat open'):s.last_seen?'Last seen '+ago(s.last_seen):'Offline'}</div>
+      <div class="mut" style="font-size:12px">Taking ${mine.length} chat${mine.length===1?'':'s'}${mine.length?': '+mine.map(o=>`<a href="#" data-p="${o.ref}">${o.ref}</a>`).join(', '):''}</div></div>`}).join('');
+    const last=new Map();L.feed.forEach(m=>{if(!last.has(m.ref))last.set(m.ref,m)});
+    const act=open.filter(o=>o.assigned||last.has(o.ref)).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
+    $('#lvC').innerHTML=act.length?act.map(o=>{const m=last.get(o.ref),v=L.staff.filter(s=>on(s)&&s.viewing===o.ref).map(s=>esc(s.name));return `<button class="row${pick===o.ref?' on':''}" data-p="${o.ref}" style="width:100%;text-align:left"><div class="t"><b>${o.ref}</b><span class="pill" style="--c:${STATUS[o.status].c}">${STATUS[o.status].l}</span></div><small>${esc(o.username)} · ${o.assigned?'Taken by <b>'+esc(nm(o.assigned)||'?')+'</b>':'<span style="color:var(--accent)">Nobody has taken it</span>'}</small>${v.length?`<br><small style="color:#3ddc84">● ${v.join(', ')} viewing now</small>`:''}${m?`<br><small class="mut">${who(m)}: ${esc(m.body.slice(0,70))}</small>`:''}</button>`}).join(''):'<p class="mut">No open chats right now.</p>';
+    $('#lvA').style.display=$('#lvO').style.display=pick?'':'none';
+    let msgs,tx;if(pick){$('#lvH').textContent=pick+' · '+((orders.find(o=>o.ref===pick)||{}).username||'');msgs=await api.peek(pick).catch(()=>[])}else{$('#lvH').textContent='Live conversations (last 24h)';msgs=L.feed}
+    tx=pick+':'+msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:'');
+    if(tx!==lastTx){const f=$('#lvF');f.innerHTML=msgs.length?msgs.map(bub).join(''):'<p class="mut">No messages yet.</p>';if(pick)f.scrollTop=f.scrollHeight;lastTx=tx}
+    $('#lvT').textContent='Updated '+new Date().toLocaleTimeString();
+    d.querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();pick=a.dataset.p;lastTx='';draw()});
+  }
+  if(!d.open)d.showModal();await draw();tm=setInterval(()=>{if(d.open&&!document.hidden)draw()},3000);
 }
 async function codesView(){
   const d=$('#dlg');let cs=[];try{cs=await api.codes()}catch(x){alert(x.message);return}
