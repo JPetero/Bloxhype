@@ -166,13 +166,14 @@ function header(){
   const on=N.get('bh-snd','on')==='on';
   h.innerHTML=`<span class="who"><span>${esc(me.name)} · ${me.role==='admin'?'Admin':'Agent'}</span></span><span class="av" title="${esc(me.name)}">${esc(me.name[0]||'?').toUpperCase()}</span>
   <button class="ib${on?'':' off'}" id="hS" title="${on?'Mute sounds':'Turn sounds on'}" aria-label="Toggle sounds">${on?I.sound:I.mute}</button>
+  <button class="ib" id="hU" title="Who's online" aria-label="Who's online" style="width:auto;padding:0 10px;gap:5px;font-size:12px;font-weight:700"><span style="width:8px;height:8px;border-radius:50%;background:#3ddc84;display:inline-block"></span><span id="hUn">…</span></button>
   <button class="ib" id="hK" title="Stock tracker" aria-label="Stock tracker">${I.box}</button>
   <button class="ib" id="hG" title="Settings" aria-label="Settings">${I.gear}</button>
   ${me.role==='admin'?`<button class="ib" id="hC" title="Catalog: prices and stock" aria-label="Catalog">${I.tag}</button><button class="ib" id="hL" title="Live monitor: who's online and chats in progress" aria-label="Live monitor" style="font-weight:800;color:#3ddc84">●</button><button class="ib" id="hT" title="Team" aria-label="Team">${I.team}</button><button class="ib" id="hD" title="Discount codes" aria-label="Discount codes" style="font-weight:800">%</button>`:''}
   <button class="ib" id="hO" title="Sign out" aria-label="Sign out">${I.out}</button>`;
   $('#hS').onclick=()=>{N.set('bh-snd',on?'off':'on');header();if(!on)N.sound('message')};
   $('#hG').onclick=settings;$('#hO').onclick=async()=>{await api.offline().catch(()=>{});await api.logout();clearInterval(poll);me=null;prev=null;header();N.badge(0);loginView()};
-  $('#hK').onclick=()=>stockView();if($('#hT'))$('#hT').onclick=teamView;if($('#hL'))$('#hL').onclick=liveView;if($('#hD'))$('#hD').onclick=codesView;if($('#hC'))$('#hC').onclick=catalogView;
+  $('#hK').onclick=()=>stockView();$('#hU').onclick=onlineView;countOnline();if($('#hT'))$('#hT').onclick=teamView;if($('#hL'))$('#hL').onclick=liveView;if($('#hD'))$('#hD').onclick=codesView;if($('#hC'))$('#hC').onclick=catalogView;
 }
 function loginView(msg){
   header();
@@ -525,6 +526,14 @@ async function teamView(){
   d.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{try{await api.setRole(s.dataset.role,s.value);teamView()}catch(x){err(x.message)}});
   if(!d.open)d.showModal();
 }
+let onl=[];
+async function countOnline(){if(!me||document.hidden)return;try{onl=await api.online()}catch(e){return}const n=onl.filter(s=>s.online).length,el=$('#hUn');if(el)el.textContent=n+' online'}
+setInterval(countOnline,20000);
+async function onlineView(){
+  await countOnline();const d=$('#dlg');
+  d.innerHTML=`<h2 style="margin:0 0 10px;font:800 28px var(--serif);text-transform:uppercase">Who's online</h2><ul style="list-style:none;padding:0;margin:0 0 14px">${onl.sort((a,b)=>b.online-a.online).map(s=>`<li style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span style="width:9px;height:9px;border-radius:50%;background:${s.online?'#3ddc84':'#555'}"></span><b>${esc(s.name)}</b>${s.id===me.id?' <span class="mut">(you)</span>':''}<span class="mut" style="font-size:12px">${s.role==='admin'?'Admin':'Agent'}</span><span class="mut" style="margin-left:auto;font-size:12px">${s.online?'Online':s.last_seen?'Seen '+ago(s.last_seen):'Offline'} · ${s.taking} chat${s.taking==1?'':'s'}</span></li>`).join('')}</ul><button class="btn g" onclick="this.closest('dialog').close()">Close</button>`;
+  if(!d.open)d.showModal();
+}
 async function liveView(){
   const d=$('#dlg');d.style.maxWidth='1200px';let pick=null,tm=null,lastTx='';
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Live monitor</h2><span class="mut" id="lvT" style="font-size:12px">Updating every 3 seconds</span><button class="btn g" id="lvX">Close</button></div>
@@ -553,7 +562,7 @@ async function liveView(){
     $('#lvA').style.display=$('#lvO').style.display=pick?'':'none';
     let msgs,tx;if(pick){$('#lvH').textContent=pick+' · '+((orders.find(o=>o.ref===pick)||{}).username||'');msgs=await api.peek(pick).catch(()=>[])}else{$('#lvH').textContent='Live conversations (last 24h)';msgs=L.feed}
     tx=pick+':'+msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:'');
-    if(tx!==lastTx){const f=$('#lvF');f.innerHTML=msgs.length?msgs.map(bub).join(''):'<p class="mut">No messages yet.</p>';if(pick)f.scrollTop=f.scrollHeight;lastTx=tx}
+    if(tx!==lastTx){const f=$('#lvF'),first=!lastTx,end=f.scrollHeight-f.scrollTop-f.clientHeight<40,top=f.scrollTop;f.innerHTML=(pick&&msgs.length?`<p class="mut" style="font-size:12px;text-align:center">Start of conversation · ${msgs.length} message${msgs.length===1?'':'s'}</p>`:'')+(msgs.length?msgs.map(bub).join(''):'<p class="mut">No messages yet.</p>')+(pick&&msgs.length?'<p class="mut" style="font-size:12px;text-align:center">Latest message ↑ · updates live</p>':'');f.scrollTop=first?0:(pick&&end?f.scrollHeight:top);lastTx=tx}
     $('#lvT').textContent='Updated '+new Date().toLocaleTimeString();
     d.querySelectorAll('[data-p]').forEach(a=>a.onclick=e=>{e.preventDefault();pick=a.dataset.p;lastTx='';draw()});
   }

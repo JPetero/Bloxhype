@@ -81,6 +81,7 @@ const demo = {
   },
   async team(){ return load().staff.map(pub); },
   async ping(){}, async offline(){},
+  async online(){ const me = await demo.me(); return load().staff.map(s => ({...pub(s), online: !!me && s.id === me.id, taking:0})); },
   async live(){ const d = load(), me = await demo.me(); return {now:new Date().toISOString(), staff:d.staff.map(s => ({...pub(s), last_seen: me && s.id === me.id ? new Date().toISOString() : null, viewing:null})), feed:d.messages.slice(-80).reverse()}; },
   async peek(ref){ return load().messages.filter(m => m.ref === ref); },
   async catalog(){ try { return JSON.parse(localStorage.getItem('bh-demo-cat')) || []; } catch(e) { return []; } },
@@ -134,6 +135,7 @@ const live = {
   async ping(viewing){ return q((await client()).rpc('staff_ping', {p_viewing:viewing || ''})); },
   async offline(){ return q((await client()).rpc('staff_offline')); },
   async live(){ return q((await client()).rpc('staff_live')); },
+  async online(){ return q((await client()).rpc('staff_online')); },
   async peek(ref){ return q((await client()).from('messages').select('*').eq('ref', ref).order('id')); }, // read-only: doesn't clear unread
   async catalog(){
     // plain fetch so the shop doesn't need to load the Supabase library just to read prices
