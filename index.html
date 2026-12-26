@@ -710,6 +710,22 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 .sg div{padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(10,10,12,.5);display:flex;flex-direction:column;gap:4px}
 .sg span{font-size:24px}.sg small{color:var(--mut);font-size:13px}
 @media(max-width:860px){.secure{grid-template-columns:1fr;padding:26px}.sg{grid-template-columns:1fr}}
+
+/* ---------- Christmas theme (html.xmas) ---------- */
+.xmas .ann{background:linear-gradient(90deg,#B3122E,#0F6B3A,#B3122E);background-size:200% 100%;animation:annx 8s linear infinite;color:#fff}
+@keyframes annx{to{background-position:200% 0}}
+.xmas header::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;
+ background:radial-gradient(circle,#FF3B47 3px,transparent 4px) 0 0/56px 14px,radial-gradient(circle,#2FCB72 3px,transparent 4px) 14px 0/56px 14px,radial-gradient(circle,#FFC83D 3px,transparent 4px) 28px 0/56px 14px,radial-gradient(circle,#4FB3FF 3px,transparent 4px) 42px 0/56px 14px;
+ filter:drop-shadow(0 0 4px rgba(255,220,120,.7));animation:twk 1.6s steps(2) infinite}
+@keyframes twk{50%{opacity:.55}}
+.xmas .hero-r{background:radial-gradient(circle at 50% 45%,#6A1A26,#1A0F16 70%)}
+.xmas .hero-r::before{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 20% 100%,rgba(255,255,255,.18),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(255,255,255,.14),transparent 55%)}
+.xmas .hero h1 em{color:#FF3B47;text-shadow:0 0 30px rgba(255,59,71,.35)}
+.xmas .logo{position:relative}
+.xmas .logo::after{content:"🎅";position:absolute;top:-10px;left:-8px;font-size:20px;transform:rotate(-18deg);pointer-events:none}
+.xmas .btn:not(.ghost){background:linear-gradient(180deg,#E8274B,#B3122E);box-shadow:0 6px 24px rgba(232,39,75,.28)}
+#snow{position:fixed;inset:0;z-index:25;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#snow{display:none}.xmas .ann,.xmas header::after{animation:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Bloxhype","url":"https://bloxhype.netlify.app/","description":"Curated Roblox game items for Murder Mystery 2 and Steal a Brainrot, delivered by real in-game trade. We never ask for your password.","currenciesAccepted":"USD"}</script>
 </head>
@@ -818,6 +834,9 @@ const G={mm2:{n:'Murder Mystery 2',s:'MM2',blurb:'Godly knives and guns for Murd
 const K={knife:'Knives',gun:'Guns',bundle:'Bundles',brainrot:'Brainrots',block:'Lucky blocks'};
 const R={chroma:'Chroma',ancient:'Ancient',godly:'Godly',legend:'Legendary',rare:'Rare',common:'Common'};
 const RO=Object.keys(R);
+/* Christmas theme: on from Dec 1 to Jan 6 every year, off the rest of the year automatically. */
+const XMAS=(()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();return (m===11)||(m===0&&n<=6)})();
+if(XMAS)document.documentElement.classList.add('xmas');
 const P=[
 {id:10,n:'Harvester',img:'images/harvester.png?v=6',p:14.99,was:18.99,g:'mm2',k:'knife',r:'ancient',art:()=>knife('#E9E2C9','#7A4BD1','#3A2410','#FFFFFF'),t:'Bestseller'},
 {id:7,n:'Nightblade',img:'images/nightblade.png?v=6',p:5.99,g:'mm2',k:'knife',r:'godly',art:()=>knife('#2B2F45','#7B5CFF','#11131C','#4A5070'),t:'New'},
@@ -976,7 +995,7 @@ SHOW=[64,62,1,63,65,60].map(byId).filter(Boolean);const fang=byId(64),newIn=P.fi
 const word=(w,d)=>[...w].map((c,i)=>`<span style="animation-delay:${d+i*35}ms">${c===' '?'&nbsp;':c}</span>`).join('');
 $('#app').innerHTML=`
 <section class="hero">
-<div class="hero-l"><span class="eyebrow hpill"><i></i>Trusted Roblox item store · traders online</span>
+<div class="hero-l"><span class="eyebrow hpill"><i></i>${XMAS?'🎄 Holiday deals are live · traders online':'Trusted Roblox item store · traders online'}</span>
 <h1 class="chars">${word('Cheap brainrots.',100)}<br><em>${word('Secure trades.',550)}</em></h1>
 <p>Rare Steal a Brainrot brainrots for less. Pay safely with PayPal or any card, then a real trader delivers to you in-game. We never ask for your password.</p>
 <div class="cta"><a class="btn" href="#/shop/sab/brainrot">Shop brainrots</a><a class="btn ghost" href="#/shop/all/all/sale">See today's deals</a></div>
@@ -1329,7 +1348,7 @@ try{localStorage.setItem('bh-curmode',curMode);localStorage.setItem('bh-cur',cur
 if(curMode==='manual'&&curr!==payCur())toast(`<span>Showing prices in ${curr}. Checkout is charged in ${payCur()}, converted automatically by PayPal or your bank.</span>`)};
 const tb=()=>{const h=location.hash||'#/';const k=h.startsWith('#/shop')||h.startsWith('#/item')?'shop':h.startsWith('#/saved')?'saved':'home';document.querySelectorAll('.tabbar [data-tb]').forEach(e=>e.classList.toggle('on',e.dataset.tb===k));const bc=document.getElementById('bagc'),t=document.getElementById('tbc');if(bc&&t)t.textContent=bc.textContent==='0'?'':bc.textContent};
 addEventListener('hashchange',tb);setInterval(tb,800);tb()})();
-const ANN=['🔥 Cheap brainrots, delivered in minutes','🔒 Secure checkout with PayPal or any card','We never ask for your password. Ever.','New in: Eviledon, Chipso and Queso, Mariachi Corazoni, Los Puggies'];
+const ANN=(XMAS?['🎄 Happy holidays from Bloxhype! Holiday deals on brainrots']:[]).concat(['🔥 Cheap brainrots, delivered in minutes','🔒 Secure checkout with PayPal or any card','We never ask for your password. Ever.','New in: Eviledon, Chipso and Queso, Mariachi Corazoni, Los Puggies']);
 $('#ann').innerHTML=ANN.map((a,i)=>`<span class="${i?'':'on'}">${a}</span>`).join('');
 let ai=0;if(!still)setInterval(()=>{const s=$$('#ann span');s[ai].classList.remove('on');s[ai].classList.add('out');const o=ai;setTimeout(()=>s[o].classList.remove('out'),700);ai=(ai+1)%s.length;s[ai].classList.add('on')},4000);
 
@@ -1358,6 +1377,14 @@ if(r.hidden){P.splice(i,1);continue}
 if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=r.stock==='out';p.low=r.stock==='low';p.left=r.left_qty||0}
 for(const k in cart)if(!byId(k))delete cart[k];drawBag();window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}})();
 try{const pd=JSON.parse(localStorage.getItem('bh-pending')||'null');if(pd&&pd.ref&&Date.now()-pd.t<7*864e5)watchPay(pd.ref,pd.user,false)}catch(e){}
+</script>
+<script>
+/* falling snow for the Christmas theme */
+(function(){if(!document.documentElement.classList.contains('xmas')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const c=document.createElement('canvas');c.id='snow';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');let W,H,F=[];
+const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);const n=Math.min(110,Math.round(W/12));F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,s:.3+Math.random()*.9,d:Math.random()*6.28}))};
+size();addEventListener('resize',size);
+(function t(){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();for(const f of F){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.moveTo(f.x,f.y);x.arc(f.x,f.y,f.r,0,6.28)}x.fill()}requestAnimationFrame(t)})()})();
 </script>
 </body>
 </html>
