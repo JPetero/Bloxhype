@@ -861,6 +861,14 @@ const P=[
 {id:61,n:'Chipso and Queso (100M/s)',img:'images/chipso-and-queso.webp?v=1',p:20.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'100M/s',alt:1},
 {id:62,n:'Chipso and Queso (300M/s)',img:'images/chipso-and-queso.webp?v=1',p:36.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'300M/s',alt:1},
 {id:63,n:'Los Puggies',img:'images/los-puggies.webp?v=1',p:8.99,was:19.99,g:'sab',k:'brainrot',r:'legend',e:'🐶',t:'New'},
+{id:71,n:'La Taco Combinasion (35M/s)',img:'images/la-taco-combinasion.webp?v=1',p:17.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New',grp:'taco',vl:'35M/s'},
+{id:72,n:'La Taco Combinasion (110M/s)',img:'images/la-taco-combinasion.webp?v=1',p:23.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'110M/s',alt:1},
+{id:73,n:'La Taco Combinasion (220M/s)',img:'images/la-taco-combinasion.webp?v=1',p:30.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'220M/s',alt:1},
+{id:74,n:'La Taco Combinasion (350M/s)',img:'images/la-taco-combinasion.webp?v=1',p:36.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'350M/s',alt:1},
+{id:75,n:'Los 67 (22.5M/s)',img:'images/los-67.jpg?v=1',p:3.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',t:'New',grp:'los67',vl:'22.5M/s'},
+{id:76,n:'Los 67 (90M/s)',img:'images/los-67.jpg?v=1',p:11.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'90M/s',alt:1},
+{id:77,n:'Los 67 (135M/s)',img:'images/los-67.jpg?v=1',p:11.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'135M/s',alt:1},
+{id:78,n:'Yin Yang Los 67',img:'images/yin-yang-los-67.webp?v=1',p:16.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'☯️',t:'New'},
 {id:67,n:'La Jolly Grande (30M/s)',img:'images/la-jolly-grande.webp?v=1',p:4.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',t:'New',grp:'jolly',vl:'30M/s'},
 {id:68,n:'La Jolly Grande (100M/s)',img:'images/la-jolly-grande.webp?v=1',p:7.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'100M/s',alt:1},
 {id:69,n:'La Jolly Grande (300M/s)',img:'images/la-jolly-grande.webp?v=1',p:12.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'300M/s',alt:1},
@@ -1411,7 +1419,7 @@ function phys(){t+=1/60;const g=.32,damp=.985;
     for(let it=0;it<6;it++)for(let i=0;i<L-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-R.seg)/d*.5;
       if(i>0){a.x+=dx*df;a.y+=dy*df}if(i+1<L-1){b.x-=dx*df;b.y-=dy*df}}
     for(const q of P){if(q.y>H-20){q.y=H-20}}}
-  kick*=.6;sway*=.6}
+  kick*=.5;sway*=.5}
 function draw(){x.clearRect(0,0,W,H);
   // wire
   x.lineWidth=2;x.strokeStyle='#1d3b26';x.lineCap='round';
@@ -1430,9 +1438,12 @@ function draw(){x.clearRect(0,0,W,H);
     x.fillStyle=gr;x.beginPath();x.moveTo(-4,0);x.quadraticCurveTo(-6.5,9,0,15);x.quadraticCurveTo(6.5,9,4,0);x.closePath();x.fill();
     x.restore()}}}
 function loop(){if(!document.hidden){phys();draw()}requestAnimationFrame(loop)}
-addEventListener('scroll',()=>{const dy=scrollY-lastY;lastY=scrollY;if(still)return;
-  // the page moving under a sticky header: give the rope a jolt and a little sideways swing
-  kick+=Math.max(-4,Math.min(4,-dy*.06));sway+=Math.max(-1.5,Math.min(1.5,dy*.02*(Math.random()-.5)*2))},{passive:true});
+/* react to scroll SPEED (px per ms), on the page and in any sideways-scrolling row */
+const last=new WeakMap(),cl=(v,m)=>Math.max(-m,Math.min(m,v));
+addEventListener('scroll',e=>{if(still)return;const el=e.target===document?document.scrollingElement:e.target;if(!el)return;
+  const now=performance.now(),x0=el.scrollLeft,y0=el.scrollTop,pv=last.get(el);last.set(el,{x:x0,y:y0,t:now});if(!pv)return;
+  const dt=Math.max(8,Math.min(100,now-pv.t)),vx=(x0-pv.x)/dt,vy=(y0-pv.y)/dt;
+  kick=cl(kick-vy*.07,.55);sway=cl(sway-vx*.06,.45)},{passive:true,capture:true});
 addEventListener('resize',build);build();
 if(still){for(let i=0;i<200;i++)phys();draw()}else loop()})();
 </script>
