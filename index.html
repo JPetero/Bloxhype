@@ -714,7 +714,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 /* ---------- Christmas theme (html.xmas) ---------- */
 .xmas .ann{background:linear-gradient(90deg,#B3122E,#0F6B3A,#B3122E);background-size:200% 100%;animation:annx 8s linear infinite;color:#fff}
 @keyframes annx{to{background-position:200% 0}}
-#garland{position:absolute;left:0;right:0;top:100%;width:100%;height:70px;pointer-events:none;z-index:2}
+#garland{position:absolute;left:0;right:0;top:100%;width:100%;height:58px;pointer-events:none;z-index:2}
 .xmas .hero-r{background:radial-gradient(circle at 50% 45%,#6A1A26,#1A0F16 70%)}
 .xmas .hero-r::before{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 20% 100%,rgba(255,255,255,.18),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(255,255,255,.14),transparent 55%)}
 .xmas .hero h1 em{color:#FF3B47;text-shadow:0 0 30px rgba(255,59,71,.35)}
@@ -1396,21 +1396,21 @@ const hdr=document.getElementById('hdr');if(!hdr)return;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const c=document.createElement('canvas');c.id='garland';c.setAttribute('aria-hidden','true');hdr.appendChild(c);const x=c.getContext('2d');
 const COLS=['#FF3B47','#2FCB72','#FFC83D','#4FB3FF','#FF7AD9','#FF9A2F'];
-let W=0,H=70,ropes=[],t=0,lastY=scrollY,kick=0,sway=0;
+let W=0,H=58,ropes=[],t=0,lastY=scrollY,kick=0,sway=0;
 const SP=9; // distance between rope points
 function build(){const r=devicePixelRatio||1;W=hdr.clientWidth;c.width=W*r;c.height=H*r;c.style.height=H+'px';x.setTransform(r,0,0,r,0,0);
   ropes=[];const span=W<700?150:190,n=Math.ceil(W/span),step=W/n;let bi=0;
-  for(let k=0;k<n;k++){const ax=k*step,bx=(k+1)*step,len=step*1.12,cnt=Math.max(6,Math.round(len/SP)),seg=len/cnt,pts=[];
-    for(let i=0;i<=cnt;i++){const u=i/cnt,px=ax+(bx-ax)*u,py=2+Math.sin(u*Math.PI)*step*.17;pts.push({x:px,y:py,ox:px,oy:py})}
+  for(let k=0;k<n;k++){const ax=k*step,bx=(k+1)*step,len=step*1.035,cnt=Math.max(6,Math.round(len/SP)),seg=len/cnt,pts=[];
+    for(let i=0;i<=cnt;i++){const u=i/cnt,px=ax+(bx-ax)*u,py=2+Math.sin(u*Math.PI)*step*.1;pts.push({x:px,y:py,ox:px,oy:py})}
     const bulbs=[];for(let i=2;i<cnt-1;i+=2)bulbs.push({i,c:COLS[bi++%COLS.length],ph:Math.random()*6.28});
-    ropes.push({pts,seg,bulbs})}}
+    ropes.push({pts,seg,bulbs})}for(let i=0;i<150;i++)step()}
 function step(){t+=1/60;const g=.32,damp=.985;
   for(const R of ropes){const P=R.pts,L=P.length;
     for(let i=1;i<L-1;i++){const q=P[i],vx=(q.x-q.ox)*damp,vy=(q.y-q.oy)*damp;q.ox=q.x;q.oy=q.y;
       q.x+=vx+sway*Math.sin(i/L*Math.PI);q.y+=vy+g+kick*Math.sin(i/L*Math.PI)}
     for(let it=0;it<6;it++)for(let i=0;i<L-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-R.seg)/d*.5;
       if(i>0){a.x+=dx*df;a.y+=dy*df}if(i+1<L-1){b.x-=dx*df;b.y-=dy*df}}
-    for(const q of P){if(q.y>H-14){q.y=H-14}}}
+    for(const q of P){if(q.y>H-20){q.y=H-20}}}
   kick*=.6;sway*=.6}
 function draw(){x.clearRect(0,0,W,H);
   // wire
