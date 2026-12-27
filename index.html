@@ -283,7 +283,6 @@ img.gi{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:
 .hdots button i{display:block;height:100%;width:0;background:#fff}
 .hdots button.on i{width:100%;transition:width 4.2s linear}
 .hero-r .cap{z-index:3}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .hw{position:relative;border:1px solid var(--line);border-radius:16px;padding:26px;background:linear-gradient(160deg,rgba(255,255,255,.04),transparent)}
 .hw .hn{position:absolute;top:18px;right:22px;font:800 54px/1 var(--serif);color:rgba(255,255,255,.07)}
 .hw .he{font-size:34px;display:block;margin-bottom:14px}
@@ -1117,11 +1116,6 @@ ${recent.length?`<section class="sec" style="padding-top:0"><div class="wrap"><d
 <div class="codes">${SOCIAL.map(s=>`<a class="code soc" href="${s.url}" target="_blank" rel="noopener" style="--sc:${s.c}"><span class="si">${s.i}</span><b>${s.n}</b><span>${s.t}</span></a>`).join('')}</div></div>
 <a class="r" href="#/item/64"><div class="cd"><span class="eyebrow" style="color:#8A857D">Eviledon deal · ends in</span><b id="cdt">--:--:--</b></div>${fang.svg2}</a>
 </div></div></section>
-
-<section class="sec" style="padding-top:0"><div class="wrap">
-<div class="sh rv"><h2>How it <em>works</em></h2><span class="eyebrow">Three steps · no password</span></div>
-<div class="how">${[['🛒','Pick your item','Add it to your bag and check out. All you give us is your Roblox username.'],['🎮','Join the server','We send you a private server link. Hop in and wait for our trader.'],['🤝','Accept the trade','Our trader sends the item over. Accept it and it is yours to keep.']].map(([e,t,d],i)=>`<div class="hw rv" style="transition-delay:${i*.1}s"><span class="hn">${i+1}</span><span class="he">${e}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>
-</div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap faq-w">
 <div class="sh rv"><h2>Got <em>questions?</em></h2></div>
