@@ -85,13 +85,13 @@ async function shopPrices() {
   const items = new Map<number, Item>();
   const re = /\{id:(\d+),n:'((?:[^'\\]|\\.)*)',(?:img:'[^']*',)?p:([\d.]+)/g; let m;
   while ((m = re.exec(src))) items.set(+m[1], { id: +m[1], n: m[2].replace(/\\'/g, "'"), p: +m[3] });
-  const codes: Record<string, { type: string; v: number; min?: number }> = {};
+  const codes: Record<string, { type: string; v: number; min?: number; first?: boolean }> = {};
   const block = src.match(/const CODES=\{([\s\S]*?)\n\};/)?.[1] || "";
   const cre = /(\w+):\{type:'(pct|amt)',v:([\d.]+)(?:,min:([\d.]+))?/g; let c;
   while ((c = cre.exec(block))) codes[c[1].toUpperCase()] = { type: c[2], v: +c[3], min: c[4] ? +c[4] : undefined };
   // discount codes are managed by admins in the staff page (discount_codes table)
-  const dc = await db("discount_codes?active=eq.true&select=code,type,value,min_total");
-  if (Array.isArray(dc)) { for (const k in codes) delete codes[k]; for (const r of dc) codes[String(r.code).toUpperCase()] = { type: r.type, v: +r.value, min: r.min_total ? +r.min_total : undefined }; }
+  const dc = await db("discount_codes?active=eq.true&select=code,type,value,min_total,label");
+  if (Array.isArray(dc)) { for (const k in codes) delete codes[k]; for (const r of dc) codes[String(r.code).toUpperCase()] = { type: r.type, v: +r.value, min: r.min_total ? +r.min_total : undefined, first: /first order/i.test(String(r.label || "")) }; }
   const over = await db("catalog?select=id,price,hidden");
   if (Array.isArray(over)) for (const r of over) { const it = items.get(r.id); if (it && r.price != null) it.p = +r.price; }
   return { items, codes };
@@ -108,7 +108,13 @@ async function verify(o: any) {
   const count = lines.reduce((a: number, l: any) => a + l.qty, 0);
   const bundle = count >= BUNDLE_MIN ? +(sub * BUNDLE_PCT / 100).toFixed(2) : 0;
   let disc = bundle; const code = String(o.code || "").toUpperCase();
-  const cd = codes[code], rest = sub - bundle;
+  let cd = codes[code]; const rest = sub - bundle;
+  // codes labelled "first order" only work if this buyer (Roblox username or email) has no earlier paid order
+  if (cd?.first) {
+    const q = (f: string, v: string) => db(`orders?paid_at=not.is.null&ref=neq.${encodeURIComponent(o.ref || "")}&${f}=ilike.${encodeURIComponent(String(v || "").trim())}&select=ref&limit=1`);
+    const prev = [...(o.username ? await q("username", o.username) : []), ...(o.email ? await q("email", o.email) : [])];
+    if (prev.length) cd = undefined;
+  }
   if (cd && !(cd.min && sub < cd.min)) disc = +(bundle + Math.min(rest, cd.type === "pct" ? rest * cd.v / 100 : cd.v)).toFixed(2);
   const total = +(sub - disc).toFixed(2);
   return { lines, sub, disc, total, code: disc > bundle ? code : "", unknown: lines.filter((l: any) => !l.known).length };
