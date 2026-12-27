@@ -755,6 +755,17 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 .pphd img{height:28px;width:auto}
 #ppB{padding:6px 14px 8px}
 .ppft{margin:0;padding:4px 16px 14px;border-radius:0 0 16px 16px;font-size:12px;color:#5b6170;text-align:center}
+
+.vpl{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}.vpl i{font-style:normal;font-size:10.5px;font-weight:600;padding:3px 7px;border-radius:99px;border:1px solid var(--line);color:var(--ink2)}
+.pp .fr{font-size:11px;font-weight:500;color:var(--mut)}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.hw{position:relative;padding:22px 20px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+.hw .hn{position:absolute;top:16px;right:18px;font:800 34px/1 var(--serif);color:rgba(255,255,255,.08)}
+.hw i{font-style:normal;font-size:26px;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.05);margin-bottom:12px}
+.hw h3{margin:0 0 6px;font-size:17px}.hw p{margin:0 0 10px;color:var(--mut);font-size:14px}.hw small{color:var(--ok);font-weight:600;font-size:12.5px}
+@media(max-width:860px){.how{grid-template-columns:1fr 1fr}}@media(max-width:520px){.how{grid-template-columns:1fr}}
+.buynow{width:100%;margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.instock{margin:10px 0 0;font-size:13px;color:var(--ok);font-weight:600}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"Bloxhype","url":"https://bloxhype.pages.dev/","description":"Curated Roblox game items for Murder Mystery 2 and Steal a Brainrot, delivered by real in-game trade. We never ask for your password.","currenciesAccepted":"USD"}</script>
 </head>
@@ -970,7 +981,7 @@ return `<a class="pc ${p.r}${p.out?' out':''}${(p.grp?Math.max(...P.filter(x=>x.
 <button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}">${HEART}</button>
 <div class="badges">${p.out?'<span class="bdg so">Sold out</span>':p.low?`<span class="bdg lo">${p.left?'Only '+p.left+' left':'Almost gone'}</span>`:''}${p.t&&!p.out?`<span class="bdg">${p.t}</span>`:''}${sale&&!p.out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
 ${p.out?'':`<button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button>`}</div>
-<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.n)}</h3><span class="pp${p.was?' on':''}">${p.was?`<s>${money(p.was)}</s>`:''}${money(p.p)}</span><span class="rr"><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
+<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.grp?p.n.replace(/\s*\(.*\)$/,''):p.n)}</h3>${p.grp?`<span class="vpl">${P.filter(x=>x.grp===p.grp).map(x=>`<i>${x.vl}</i>`).join('')}</span>`:''}<span class="pp${p.was?' on':''}">${p.was?`<s>${money(p.was)}</s>`:''}${p.grp?'<small class="fr">from </small>':''}${money(p.p)}</span><span class="rr"><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
 
 
 /* ---------- info pages ---------- */
@@ -1068,6 +1079,10 @@ ${SHOW.map((p,i)=>`<div class="big hs${i?'':' on'}" data-i="${i}">${pic(p)}</div
 <div class="pays"><b>PayPal</b><b>VISA</b><b>Mastercard</b><b>AMEX</b><b>Discover</b></div></div>
 <div class="sg">${[['🔒','Encrypted checkout','Pay with PayPal or a debit/credit card, no account needed.'],['🛡️','Username only','We never ask for your Roblox password. Ever.'],['🤝','Real traders','A staff member joins you in-game and trades the item.'],['🧾','Receipt + order chat','Get a receipt and chat with your trader until it is delivered.']].map(([e,t,d])=>`<div><span>${e}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
 </div></div></section>
+
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="sh rv"><div><span class="eyebrow" style="color:var(--accent)">● Simple process</span><h2 style="margin-top:10px">Get your brainrot <em>in minutes</em></h2></div><a class="ulink" href="orders.html">Track an order</a></div>
+<div class="how rv">${[['🛒','Place your order','Add items to your bag and pay with PayPal or any debit/credit card.','Secure checkout'],['📧','Get your order number','It shows on screen right after you pay and arrives in your email too.','Saved for you'],['💬','Claim it','Open My orders, enter your username and order number, and chat with our staff.','No password needed'],['🎮','Accept the trade','A real trader joins your server and sends the trade. Done!','Usually minutes']].map(([i,h,t,c],n)=>`<div class="hw"><span class="hn">${n+1}</span><i>${i}</i><h3>${h}</h3><p>${t}</p><small>✓ ${c}</small></div>`).join('')}</div>
+</div></section>
 
 <section class="sec" style="padding-top:0"><div class="wrap">
 <div class="sh rv"><h2>Shop by <em>game</em></h2><a class="ulink" href="#/shop">View all</a></div>
@@ -1212,10 +1227,11 @@ $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crum
 ${p.grp?`<div class="vpick" role="group" aria-label="Choose money per second"><span class="eyebrow">Money per second</span><div>${P.filter(x=>x.grp===p.grp).map(x=>`<a href="#/item/${x.id}" class="${x.id===p.id?'on':''}"${x.id===p.id?' aria-current="true"':''}><b>${x.vl}</b><small>${money(x.p)}</small></a>`).join('')}</div></div>`:''}
 <p class="hint" style="margin-bottom:4px">🎁 <b>Bundle deal:</b> buy 2 or more items and save ${BUNDLE_PCT}% automatically</p>
 <p class="hint">Save more with codes from our <a href="#/" data-goto="deals" style="color:var(--accent);text-decoration:underline">TikTok and YouTube videos</a></p>
-<div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Sold out</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div><button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
+<div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Sold out</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div>${p.out?'':`<button class="btn buynow" id="buyNow">Buy now</button><p class="instock">● In stock, ready to deliver</p>`}<button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
 <div class="assure">
 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b style="color:var(--ink)">No password, ever.</b><br>Username only.</span></div>
 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b style="color:var(--ink)">Traded in minutes.</b><br>By a real person.</span></div>
+<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span><b style="color:var(--ink)">Full refund</b><br>if we can't deliver in 48h.</span></div>
 </div>
 <div class="acc">
 <details open><summary>Details<i></i></summary><div class="ab"><p style="margin:0">${DESC[p.k]}</p><dl><dt>Game</dt><dd>${G[p.g].n}</dd><dt>Type</dt><dd>${K[p.k].replace(/s$/,'')}</dd></dl></div></details>
@@ -1231,6 +1247,7 @@ mi.onclick=()=>mi.classList.toggle('zoom');
 mi.onmousemove=e=>{if(!mi.classList.contains('zoom'))return;const r=mi.getBoundingClientRect();mi.querySelector('.stage').style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`};
 $$('[data-qd]').forEach(b=>b.onclick=()=>{qty=Math.max(1,Math.min(9,qty+ +b.dataset.qd));$('#qty').textContent=qty;$('#addMain').textContent=`Add to bag — ${money(p.p*qty)}`});
 $('#addMain').onclick=()=>{add(p.id,qty)};
+if($('#buyNow'))$('#buyNow').onclick=()=>{cart[p.id]=Math.min(9,(cart[p.id]||0)+qty);save();drawBag();location.hash='#/checkout'};
 $('#shareBtn').onclick=async()=>{const u=location.href;try{if(navigator.share){await navigator.share({title:p.n+' — Bloxhype',url:u});return}await navigator.clipboard.writeText(u);toast('<span>Link copied</span>')}catch(e){}};
 recent=[p.id,...recent.filter(x=>x!==p.id)].slice(0,8);saveFavs();
 $('#app').insertAdjacentHTML('beforeend',`<div class="sbuy" id="sbuy"><div class="th" style="--pbg:${bgOf(p)}">${pic(p)}</div><div><b>${esc(p.n)}</b><small>${money(p.p)}</small></div>${p.out?'<button class="btn" disabled>Sold out</button>':`<button class="btn" data-add="${p.id}">Add to bag</button>`}</div>`);
