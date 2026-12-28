@@ -984,6 +984,11 @@ const P=[
 {id:155,n:'Churrito Bunnito',img:'images/churrito-bunnito.webp?v=1',p:2.49,was:5.99,g:'sab',k:'brainrot',r:'godly',e:'🐰'},
 {id:156,n:'Tictac Sahur',img:'images/tictac-sahur.webp?v=1',p:4.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'⏰'},
 {id:157,n:'Reinito Sleighito',img:'images/reinito-sleighito.webp?v=1',p:14.99,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'🦌'},
+{id:158,n:'La Grande Combinasion',img:'images/la-grande-combinasion.webp?v=1',p:2.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'lagrande',hs:1,out:1},
+{id:159,n:'Lavadorito Spinito',img:'images/lavadorito-spinito.webp?v=1',p:2.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'lavadorito',hs:1,out:1},
+{id:160,n:'Ventoliero Pavonero',img:'images/ventoliero-pavonero.webp?v=1',p:2.99,was:7.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'pavonero'},
+{id:161,n:'Rainbow La Secret Combinasion',img:'images/rainbow-la-secret-combinasion.webp?v=1',p:12.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'lasecret',mu:'Rainbow',hs:1,out:1},
+{id:162,n:'Cyber Garama and Madundung',img:'images/cyber-garama-and-madundung.webp?v=1',p:9.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'garama',mu:'Cyber',hs:1,out:1},
 {id:121,n:'Unicorn',img:'images/unicorn.webp',p:0.02,g:'gag2',k:'pet',r:'common',e:'🦄',t:'Test'},
 {id:120,n:'Popcuru and Fizzuru (500M/s)',img:'images/popcuru-and-fizzuru.webp?v=1',p:5.89,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🍿'},
 {id:71,n:'La Taco Combinasion (35M/s)',img:'images/la-taco-combinasion.webp?v=1',p:17.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New',grp:'taco',vl:'35M/s'},
@@ -1026,7 +1031,7 @@ const baseName=p=>p.n.replace(/\s*\(.*\)$/,'').replace(p.mu!=='Normal'?p.mu+' ':
 const vLabel=x=>[x.mu!=='Normal'?x.mu:'',x.vl||''].join(' ').trim()||'Normal';
 /* One card per photo: variants that look the same share a card; the card leads to an in-stock one. */
 function regroup(){const C={};P.forEach(p=>{const k=p.grp?p.grp+'|'+(p.img||''):'i'+p.id;(C[k]=C[k]||[]).push(p)});
-for(const k in C){const L=C[k],rep=L.find(x=>!x.out&&x.img)||L.find(x=>x.img)||L[0];L.forEach(x=>{x.cl=L;x.alt=(x!==rep||!x.img)?1:0})}}
+for(const k in C){const L=C[k],rep=L.find(x=>!x.out&&x.img&&!x.hs)||L.find(x=>x.img&&!x.hs)||L[0];L.forEach(x=>{x.cl=L;x.alt=(x!==rep||!x.img||x.hs)?1:0})}}
 regroup();
 const DESC={pet:'A Grow a Garden 2 pet, delivered to you through an in-game trade.',gear:'A Steal a Brainrot gear, delivered to you through an in-game trade.',knife:'A melee knife for Murderer rounds, delivered to your inventory through an in-game trade.',gun:'A gun skin for Sheriff and Hero rounds, delivered to your inventory through an in-game trade.',bundle:'A matching set of items, traded to you together in one session.',brainrot:'A brainrot for your base, delivered by in-game trade on your server.',block:'A lucky block that opens into a random reward.'};
 
@@ -1504,7 +1509,7 @@ $('#nl').onsubmit=e=>{e.preventDefault();$('#nlmsg').textContent='Thanks. Signup
 
 /* search */
 function search(){const q=$('#sIn').value.trim().toLowerCase();
-const W=q.replace(/[^a-z0-9 ]/g,' ').split(' ').filter(Boolean);const L=q?P.filter(p=>{const h=(p.n+' '+G[p.g].n+' '+G[p.g].s+' '+K[p.k]+' '+R[p.r]).toLowerCase().replace(/[^a-z0-9 ]/g,' ');return W.every(w=>h.includes(w)||h.includes(w.replace(/s$/,'')))}):[];
+const W=q.replace(/[^a-z0-9 ]/g,' ').split(' ').filter(Boolean);const L=q?P.filter(p=>!p.hs).filter(p=>{const h=(p.n+' '+G[p.g].n+' '+G[p.g].s+' '+K[p.k]+' '+R[p.r]).toLowerCase().replace(/[^a-z0-9 ]/g,' ');return W.every(w=>h.includes(w)||h.includes(w.replace(/s$/,'')))}):[];
 $('#sOut').innerHTML=q?(L.length?`<p class="eyebrow" style="margin:24px 0 0">${L.length} results</p><div class="sres">${L.slice(0,12).map((p,i)=>card(p,i,false)).join('')}</div>`:`<p style="margin-top:26px;color:var(--ink2)">No results for “${esc(q)}”.</p>`):`<div class="sugg"><span class="eyebrow" style="margin-right:6px">Popular</span>${['Harvester','Chroma','Knives','Godly','Brainrot','Lucky block'].map(s=>`<button data-s="${s}">${s}</button>`).join('')}</div><p class="eyebrow" style="margin:30px 0 0">Trending now</p><div class="sres">${[64,62,63,65,80,60].map(byId).filter(Boolean).map((p,i)=>card(p,i,false)).join('')}</div>`}
 $('#sIn').oninput=search;
 $('#sOut').onclick=e=>{const s=e.target.closest('[data-s]');if(s){$('#sIn').value=s.dataset.s;search()}};
@@ -1556,7 +1561,7 @@ if(ch&&window.bhCurFill)bhCurFill()})();
 const m=new Map(rows.map(r=>[r.id,r]));
 for(let i=P.length-1;i>=0;i--){const p=P[i],r=m.get(p.id);if(!r)continue;
 if(r.hidden){P.splice(i,1);continue}
-if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=r.stock==='out';p.low=r.stock==='low';p.left=r.left_qty||0}
+if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=p.hs?true:r.stock==='out';p.low=r.stock==='low';p.left=r.left_qty||0}
 regroup();for(const k in cart)if(!byId(k))delete cart[k];drawBag();window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}})();
 try{const pd=JSON.parse(localStorage.getItem('bh-pending')||'null');if(pd&&pd.ref&&Date.now()-pd.t<7*864e5)watchPay(pd.ref,pd.user,false)}catch(e){}
 </script>
