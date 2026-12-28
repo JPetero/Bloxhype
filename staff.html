@@ -63,7 +63,7 @@ body{display:flex;flex-direction:column}
 .cp{cursor:pointer;border-bottom:1px dashed var(--line)}
 .empty{display:grid;place-items:center;color:var(--mut);height:100%;padding:20px;text-align:center}
 .empty svg{width:48px;height:48px;opacity:.35;margin-bottom:8px}
-.ihd{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ihd .who2{overflow:hidden;white-space:nowrap}.ihd{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .qr{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}
 .qr button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--ink2);transition:.2s;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qr button:hover{border-color:var(--lav);color:var(--ink)}
@@ -256,7 +256,8 @@ const inQ=(o,q)=>q==='open'?OPEN.includes(o.status):q==='mine'?o.assigned===me.i
 let lastCounts={};
 function drawQ(){
   const B=(k,l,c)=>{const n=orders.filter(o=>inQ(o,k)).length,b=lastCounts[k]!==undefined&&n>lastCounts[k];lastCounts[k]=n;return `<button data-q="${k}" class="${Q===k?'on':''}"><span>${c?`<span class="dot" style="--c:${c}"></span>`:''}${l}</span><i${b?' class="bump"':''}>${n}</i></button>`};
-  $('#q').innerHTML=`<div class="lbl">Inbox</div>`+B('open','All open')+B('unread','Unread')+B('mine','Assigned to me')+B('unassigned','Unassigned')+'<hr><div class="lbl">By status</div>'+Object.entries(STATUS).map(([k,s])=>B(k,s.l,s.c)).join('')+'<hr>'+B('all','Everything');
+  $('#q').innerHTML=`<div class="lbl">Inbox</div>`+B('open','All open')+B('unread','Unread')+B('mine','Assigned to me')+B('unassigned','Unassigned')+`<hr><details id="qst"${N.get('bh-qst','open')==='open'?' open':''}><summary class="lbl" style="cursor:pointer;list-style:none">By status ▾</summary>`+Object.entries(STATUS).map(([k,s])=>B(k,s.l,s.c)).join('')+'</details><hr>'+B('all','Everything');
+  $('#qst').ontoggle=e=>N.set('bh-qst',e.target.open?'open':'closed');
   $$('#q [data-q]').forEach(b=>b.onclick=()=>{Q=b.dataset.q;drawQ();drawList()});
 }
 function drawKpi(){
@@ -273,7 +274,7 @@ function drawList(){
 function openOrder(ref){
   if(sel&&sel.ref===ref&&$('#msgs'))return $('#desk').classList.add('open');
   sel=orders.find(o=>o.ref===ref);if(!sel)return;$('#desk').classList.add('open');seenMsg=new Set();lastC='';
-  $('#dv').innerHTML=`<div class="det"><div class="chat"><div class="ihd"><span style="display:flex;align-items:center;gap:8px"><button class="ib back" id="bk" aria-label="Back">←</button><span class="who2" id="hw"><b style="font-family:ui-monospace,monospace">${sel.ref}</b><span class="mut">·</span><span class="at">@${esc(sel.username)}</span></span></span><span class="mut" style="font-size:12px">Enter to send · Shift+Enter new line · paste a picture to send it</span></div><div class="msgs" id="msgs"></div>
+  $('#dv').innerHTML=`<div class="det"><div class="chat"><div class="ihd"><span style="display:flex;align-items:center;gap:8px"><button class="ib back" id="bk" aria-label="Back">←</button><span class="who2" id="hw"><b style="font-family:ui-monospace,monospace">${sel.ref}</b><span class="mut">·</span><span class="at">@${esc(sel.username)}</span></span></span><span class="mut" style="font-size:12px;white-space:nowrap" title="Enter sends · Shift+Enter makes a new line · paste or drop a picture to send it">Enter to send · 📎 or paste a picture</span></div><div class="msgs" id="msgs"></div>
   <div class="qr" id="qr"${N.get('bh-qrs','off')==='on'?'':' hidden'}></div>
   <form class="send" id="sf"><textarea name="b" placeholder="Reply to @${esc(sel.username)}…" aria-label="Message"></textarea><div style="display:flex;flex-direction:column;gap:6px"><div class="sendx"><button type="button" class="ib" id="att" title="Send a picture (screenshot of the trade, etc.)" aria-label="Send a picture">📎</button><button type="button" class="ib" id="qrT" title="Quick replies" aria-label="Quick replies">⚡</button><input type="file" id="attF" accept="image/*" multiple hidden></div><label class="int-t" title="Only staff can see notes"><input type="checkbox" id="int"> Staff note</label><button class="btn">Send</button></div></form></div><aside class="side" id="side"></aside></div>`;
   rbx(sel.username).then(r=>{const h=$('#hw');if(!h||!r||!r.found)return;h.innerHTML=`${r.avatar?`<img src="${r.avatar}" alt="">`:''}<b style="font-family:ui-monospace,monospace">${sel.ref}</b><span class="mut">·</span><span>${esc(r.displayName)}</span><span class="at">@${esc(r.name)}</span>`});
