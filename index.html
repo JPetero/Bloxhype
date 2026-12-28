@@ -689,7 +689,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 @media(min-width:901px){.fbtn{display:none}}
 @media(max-width:560px){.codes{grid-template-columns:1fr}.assure{grid-template-columns:1fr}.qa{transform:none;height:38px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
-.vpick{margin:14px 0 4px}.vpick>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vpick a{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:9px 14px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.vpick a.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.vpick small{opacity:.7}
+.vpick{margin:14px 0 4px}.vpick>div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.vpick a{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:9px 14px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}.vpick a.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.vpick span.na{display:flex;flex-direction:column;align-items:center;min-width:92px;padding:9px 14px;border:1.5px dashed var(--line);border-radius:12px;opacity:.5;cursor:not-allowed}.vpick a.na{border-style:dashed;opacity:.6}.vpick a.na.on{opacity:1}.vpick small{opacity:.7}
 
 .hero h1{font-size:clamp(46px,6.4vw,104px)}
 .hero-r{background:radial-gradient(circle at 50% 45%,#6A1A26,#1A0F16 70%)}
@@ -904,69 +904,105 @@ const P=[
 {id:53,n:'Steakini Fattini',img:'images/steakini-fattini.png?v=6',p:3.49,g:'sab',k:'brainrot',r:'rare',e:'🍔',t:'New'},
 {id:12,n:'Elderwood Bundle',img:'images/elderwood-bundle.png?v=6',p:9.99,g:'mm2',k:'bundle',r:'legend',e:'🌳'},
 {id:60,n:'Chipso and Queso (25M/s)',img:'images/chipso-and-queso.webp?v=1',p:13.39,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',t:'New',grp:'chipso',vl:'25M/s'},
-{id:61,n:'Chipso and Queso (100M/s)',img:'images/chipso-and-queso.webp?v=1',p:20.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'100M/s',alt:1},
-{id:62,n:'Chipso and Queso (300M/s)',img:'images/chipso-and-queso.webp?v=1',p:27.69,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'300M/s',alt:1},
+{id:61,n:'Chipso and Queso (100M/s)',img:'images/chipso-and-queso.webp?v=1',p:20.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'100M/s'},
+{id:62,n:'Chipso and Queso (300M/s)',img:'images/chipso-and-queso.webp?v=1',p:27.69,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🧀',grp:'chipso',vl:'300M/s'},
 {id:63,n:'Los Puggies',img:'images/los-puggies.webp?v=1',p:6.69,was:19.99,g:'sab',k:'brainrot',r:'legend',e:'🐶',t:'New'},
 {id:79,n:'Orcaledon',img:'images/orcaledon.webp?v=1',p:5.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🐋',t:'New'},
-{id:80,n:'Ketchuru and Musturu (Normal)',img:'images/ketchuru-and-musturu.webp?v=1',p:3.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🌭',t:'New',grp:'ketchuru',vl:'Normal'},
-{id:81,n:'Cursed Esok Sekolah',img:'images/cursed-esok-sekolah.webp?v=1',p:8.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🏫',t:'New'},
+{id:80,n:'Ketchuru and Musturu (50M/s)',img:'images/ketchuru-and-musturu.webp?v=1',p:3.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🌭',t:'New',grp:'ketchuru',vl:'50M/s'},
+{id:81,n:'Cursed Esok Sekolah',img:'images/cursed-esok-sekolah.webp?v=1',p:7.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🏫',t:'New',grp:'esok',mu:'Cursed'},
 {id:82,n:'Tang Tang Keletang (32.5M/s)',img:'images/tang-tang-keletang.webp?v=1',p:2.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🍞',t:'New',grp:'tang',vl:'32.5M/s'},
 {id:83,n:'Fragrama and Chocrama (100M/s+)',img:'images/fragrama-and-chocrama.webp?v=1',p:8.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🥤',t:'New',grp:'fragrama',vl:'100M/s+'},
 {id:84,n:'Bacuru and Egguru',img:'images/bacuru-and-egguru.webp?v=1',p:3.19,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🥓',t:'New'},
 {id:85,n:'Radioactive 67',img:'images/radioactive-67.webp?v=1',p:5.19,was:17.99,g:'sab',k:'brainrot',r:'godly',e:'☢️',t:'New'},
-{id:86,n:'Tang Tang Keletang (100M/s)',img:'images/tang-tang-keletang.webp?v=1',p:3.19,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',vl:'100M/s',alt:1},
-{id:87,n:'Tang Tang Keletang (200M/s)',img:'images/tang-tang-keletang.webp?v=1',p:3.39,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',vl:'200M/s',alt:1},
-{id:88,n:'Ketchuru and Musturu (500M/s)',img:'images/ketchuru-and-musturu.webp?v=1',p:23.19,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'ketchuru',vl:'500M/s',alt:1},
-{id:89,n:'Fragrama and Chocrama (400M/s)',img:'images/fragrama-and-chocrama.webp?v=1',p:11.49,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'fragrama',vl:'400M/s',alt:1},
-{id:90,n:'Fragrama and Chocrama (600M/s)',img:'images/fragrama-and-chocrama.webp?v=1',p:11.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'fragrama',vl:'600M/s',alt:1},
-{id:91,n:'Fragrama and Chocrama (900M/s)',img:'images/fragrama-and-chocrama.webp?v=1',p:12.49,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'fragrama',vl:'900M/s',alt:1},
-{id:92,n:'Garama and Madundung (400M/s)',img:'images/garama-and-madundung.png?v=6',p:3.29,was:9.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'garama',vl:'400M/s',alt:1},
-{id:93,n:'Garama and Madundung (500M/s)',img:'images/garama-and-madundung.png?v=6',p:26.89,was:54.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'garama',vl:'500M/s',alt:1},
-{id:94,n:'Cerberus (125M/s)',p:9.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'cerberus',vl:'125M/s'},
-{id:95,n:'Cerberus (1B/s)',p:39.69,was:79.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'cerberus',vl:'1B/s',alt:1},
-{id:96,n:'Yin Yang Mieteteira Bicicleteira',p:11.19,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:97,n:'Candy Tang Tang Keletang (100M/s)',p:12.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:98,n:'Yin Yang Tang Tang Keletang',p:4.59,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:99,n:'Cyber Tang Tang Keletang',p:4.39,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:100,n:'Radioactive Tang Tang Keletang',p:24.69,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:101,n:'Cursed La Secret Combinasion',p:33.69,was:69.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:102,n:'Yin Yang La Secret Combinasion',p:8.79,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:103,n:'Phantom Burguro and Fryuro',p:29.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:104,n:'Cooki and Milki',p:6.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:105,n:'Cyber Spaghetti Tualetti',p:4.29,was:9.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:106,n:'Cash or Card',p:11.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:107,n:'Rosetti Tualetti',p:5.29,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
+{id:86,n:'Tang Tang Keletang (100M/s)',img:'images/tang-tang-keletang.webp?v=1',p:3.19,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',vl:'100M/s'},
+{id:87,n:'Tang Tang Keletang (200M/s)',img:'images/tang-tang-keletang.webp?v=1',p:3.39,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',vl:'200M/s'},
+{id:88,n:'Ketchuru and Musturu (500M/s)',img:'images/ketchuru-and-musturu.webp?v=1',p:23.19,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'ketchuru',vl:'500M/s'},
+{id:89,n:'Fragrama and Chocrama (400M/s)',img:'images/fragrama-and-chocrama.webp?v=1',p:11.49,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'fragrama',vl:'400M/s'},
+{id:90,n:'Fragrama and Chocrama (600M/s)',img:'images/fragrama-and-chocrama.webp?v=1',p:11.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'fragrama',vl:'600M/s'},
+{id:91,n:'Fragrama and Chocrama (900M/s)',img:'images/fragrama-and-chocrama.webp?v=1',p:12.49,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'fragrama',vl:'900M/s'},
+{id:92,n:'Garama and Madundung (400M/s)',img:'images/garama-and-madundung.png?v=6',p:19.99,was:9.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'garama',vl:'400M/s'},
+{id:93,n:'Garama and Madundung (500M/s)',img:'images/garama-and-madundung.png?v=6',p:26.89,was:54.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'garama',vl:'500M/s'},
+{id:94,n:'Cerberus (125M/s)',img:'images/cerberus.webp?v=1',p:9.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🐺',grp:'cerberus',vl:'125M/s'},
+{id:95,n:'Cerberus (1B/s)',img:'images/cerberus.webp?v=1',p:39.69,was:79.99,g:'sab',k:'brainrot',r:'godly',e:'🐺',grp:'cerberus',vl:'1B/s'},
+{id:96,n:'Yin Yang Mieteteira Bicicleteira',p:7.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'mieteteira',mu:'Yin Yang'},
+{id:97,n:'Candy Tang Tang Keletang (100M/s)',p:7.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',mu:'Candy',vl:'100M/s'},
+{id:98,n:'Yin Yang Tang Tang Keletang',p:5.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',mu:'Yin Yang'},
+{id:99,n:'Cyber Tang Tang Keletang',p:4.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',mu:'Cyber'},
+{id:100,n:'Radioactive Tang Tang Keletang',p:9.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'tang',mu:'Radioactive'},
+{id:101,n:'Cursed La Secret Combinasion',img:'images/cursed-la-secret-combinasion.webp?v=1',p:19.99,was:69.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'lasecret',mu:'Cursed'},
+{id:102,n:'Yin Yang La Secret Combinasion',p:8.79,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'lasecret',mu:'Yin Yang'},
+{id:103,n:'Phantom Burguro and Fryuro',p:29.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🍔',grp:'burguro',mu:'Phantom'},
+{id:104,n:'Cooki and Milki',img:'images/cooki-and-milki.webp?v=1',p:6.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🍪'},
+{id:105,n:'Cyber Spaghetti Tualetti',p:4.29,was:9.99,g:'sab',k:'brainrot',r:'godly',e:'🍝',grp:'spaghetti',mu:'Cyber'},
+{id:106,n:'Cash or Card',img:'images/cash-or-card.webp?v=1',p:11.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'💳'},
+{id:107,n:'Rosetti Tualetti',img:'images/rosetti-tualetti.webp?v=1',p:5.29,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🌹'},
 {id:108,n:'Waverider',p:5.29,was:9.99,g:'sab',k:'gear',r:'godly',e:'✨'},
 {id:109,n:'Radioactive Airstrike',p:5.99,was:12.99,g:'sab',k:'gear',r:'godly',e:'✨'},
-{id:110,n:'Yin Yang Lavadorito Spinito',p:8.79,was:17.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:111,n:'Phantom Lavadorito Spinito',p:6.69,was:17.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:112,n:'Rainbow Garama and Madundung',p:8.79,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:113,n:'Galaxy Esok Sekolah',p:8.69,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:114,n:'Esok Sekolah',p:0.45,was:2.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:115,n:'La Ginger Esok Sekolah',p:10.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:116,n:'Capitano Moby',p:12.69,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
+{id:110,n:'Yin Yang Lavadorito Spinito',p:8.79,was:17.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'lavadorito',mu:'Yin Yang'},
+{id:111,n:'Phantom Lavadorito Spinito',p:5.99,was:17.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'lavadorito',mu:'Phantom'},
+{id:112,n:'Rainbow Garama and Madundung',p:16.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'garama',mu:'Rainbow'},
+{id:113,n:'Galaxy Esok Sekolah',img:'images/galaxy-esok-sekolah.webp?v=1',p:6.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🏫',grp:'esok',mu:'Galaxy'},
+{id:114,n:'Esok Sekolah',p:0.45,was:2.99,g:'sab',k:'brainrot',r:'godly',e:'🏫',grp:'esok'},
+{id:115,n:'La Ginger Sekolah',img:'images/la-ginger-esok-sekolah.webp?v=1',p:7.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🍪'},
+{id:116,n:'Capitano Moby',p:12.69,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'✨',grp:'capitano'},
 {id:117,n:'Tralaledon',p:13.39,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:118,n:'La Casa Boo',p:32.89,was:69.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
-{id:119,n:'Celestial Pegasus',p:11.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
+{id:118,n:'La Casa Boo',img:'images/la-casa-boo.webp?v=1',p:26.99,was:69.99,g:'sab',k:'brainrot',r:'godly',e:'🏠'},
+{id:119,n:'Celestial Pegasus',img:'images/celestial-pegasus.webp?v=1',p:11.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🦄'},
+{id:122,n:'Divine Esok Sekolah',img:'images/divine-esok-sekolah.webp?v=1',p:6.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🏫',t:'New',grp:'esok',mu:'Divine'},
+{id:123,n:'Phantom Esok Sekolah',p:3.99,was:9.99,g:'sab',k:'brainrot',r:'godly',e:'🏫',grp:'esok',mu:'Phantom'},
+{id:124,n:'Phantom La Secret Combinasion',p:9.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🤫',grp:'lasecret',mu:'Phantom'},
+{id:125,n:'Galaxy La Secret Combinasion',p:14.99,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'🤫',grp:'lasecret',mu:'Galaxy'},
+{id:126,n:'Galaxy Garama and Madundung',img:'images/galaxy-garama-and-madundung.webp?v=1',p:19.99,was:44.99,g:'sab',k:'brainrot',r:'godly',e:'🍝',t:'New',grp:'garama',mu:'Galaxy'},
+{id:127,n:'Phantom Garama and Madundung',img:'images/phantom-garama-and-madundung.webp?v=1',p:12.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🍝',t:'New',grp:'garama',mu:'Phantom'},
+{id:128,n:'Burguro and Fryuro',img:'images/burguro-and-fryuro.webp?v=1',p:4.49,was:9.99,g:'sab',k:'brainrot',r:'godly',e:'🍔',grp:'burguro'},
+{id:129,n:'Spaghetti Tualetti',img:'images/spaghetti-tualetti.webp?v=1',p:1.49,was:4.99,g:'sab',k:'brainrot',r:'godly',e:'🍝',grp:'spaghetti'},
+{id:130,n:'Yin Yang Cerberus',img:'images/yin-yang-cerberus.webp?v=1',p:19.99,was:39.99,g:'sab',k:'brainrot',r:'godly',e:'🐺',t:'New',grp:'cerberus',mu:'Yin Yang'},
+{id:131,n:'Sammyni Fattini',img:'images/sammyni-fattini.webp?v=1',p:9.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New'},
+{id:132,n:'Bunny and Eggy',img:'images/bunny-and-eggy.webp?v=1',p:39.99,was:69.99,g:'sab',k:'brainrot',r:'godly',e:'🐰',t:'New'},
+{id:133,n:'Centrucci Nuclucci',img:'images/centrucci-nuclucci.webp?v=1',p:17.99,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'☢️',t:'New'},
+{id:134,n:'Ketchuru and Musturu (200M/s)',p:8.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🌭',grp:'ketchuru',vl:'200M/s'},
+{id:135,n:'Rainbow Ketchuru and Musturu',p:8.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🌭',grp:'ketchuru',mu:'Rainbow'},
+{id:136,n:'Cyber Ketchuru and Musturu',p:5.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🌭',grp:'ketchuru',mu:'Cyber'},
+{id:137,n:'Phantom Ketchuru and Musturu',p:6.49,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🌭',grp:'ketchuru',mu:'Phantom'},
+{id:138,n:'Divine Tang Tang Keletang',p:6.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🍞',grp:'tang',mu:'Divine'},
+{id:139,n:'Rainbow Tang Tang Keletang',p:11.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🍞',grp:'tang',mu:'Rainbow'},
+{id:140,n:'Rainbow Lavadorito Spinito',p:6.49,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🌀',grp:'lavadorito',mu:'Rainbow'},
+{id:141,n:'Cyber Lavadorito Spinito',p:5.49,was:12.99,g:'sab',k:'brainrot',r:'godly',e:'🌀',grp:'lavadorito',mu:'Cyber'},
+{id:142,n:'Rainbow Ventoliero Pavonero',p:6.49,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🦚',grp:'pavonero',mu:'Rainbow'},
+{id:143,n:'Divine Ventoliero Pavonero',p:5.49,was:12.99,g:'sab',k:'brainrot',r:'godly',e:'🦚',grp:'pavonero',mu:'Divine'},
+{id:144,n:'Yin Yang Ventoliero Pavonero',p:5.99,was:12.99,g:'sab',k:'brainrot',r:'godly',e:'🦚',grp:'pavonero',mu:'Yin Yang'},
+{id:145,n:'Mieteteira Bicicleteira',p:2.99,was:7.99,g:'sab',k:'brainrot',r:'godly',e:'🚲',grp:'mieteteira'},
+{id:146,n:'Rainbow Capitano Moby',p:24.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🐳',grp:'capitano',mu:'Rainbow'},
+{id:147,n:'Rainbow Swag Soda',p:12.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🥤',grp:'swag',mu:'Rainbow'},
+{id:148,n:'La Food Combinasion',p:11.99,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🍱'},
+{id:149,n:'Los Sekolahs',p:13.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🏫'},
+{id:150,n:'Rainbow La Grande Combinasion',p:6.49,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'lagrande',mu:'Rainbow'},
+{id:151,n:'Gobblino Uniciclino',p:5.99,was:12.99,g:'sab',k:'brainrot',r:'godly',e:'🦃'},
+{id:152,n:'Los Candies',p:1.99,was:4.99,g:'sab',k:'brainrot',r:'godly',e:'🍬'},
+{id:153,n:'Lovin Rose',p:5.49,was:12.99,g:'sab',k:'brainrot',r:'godly',e:'🌹'},
+{id:154,n:'Los Cupids',p:3.49,was:7.99,g:'sab',k:'brainrot',r:'godly',e:'💘'},
+{id:155,n:'Churrito Bunnito',p:2.49,was:5.99,g:'sab',k:'brainrot',r:'godly',e:'🐰'},
+{id:156,n:'Tictac Sahur',p:4.99,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'⏰'},
+{id:157,n:'Reinito Sleighito',p:14.99,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'🦌'},
 {id:121,n:'Unicorn',img:'images/unicorn.webp',p:0.02,g:'gag2',k:'pet',r:'common',e:'🦄',t:'Test'},
-{id:120,n:'Popcuru and Fizzuru (500M/s)',p:5.89,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
+{id:120,n:'Popcuru and Fizzuru (500M/s)',img:'images/popcuru-and-fizzuru.webp?v=1',p:5.89,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'🍿'},
 {id:71,n:'La Taco Combinasion (35M/s)',img:'images/la-taco-combinasion.webp?v=1',p:17.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New',grp:'taco',vl:'35M/s'},
-{id:72,n:'La Taco Combinasion (110M/s)',img:'images/la-taco-combinasion.webp?v=1',p:23.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'110M/s',alt:1},
-{id:73,n:'La Taco Combinasion (220M/s)',img:'images/la-taco-combinasion.webp?v=1',p:30.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'220M/s',alt:1},
-{id:74,n:'La Taco Combinasion (350M/s)',img:'images/la-taco-combinasion.webp?v=1',p:32.49,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'350M/s',alt:1},
+{id:72,n:'La Taco Combinasion (110M/s)',img:'images/la-taco-combinasion.webp?v=1',p:23.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'110M/s'},
+{id:73,n:'La Taco Combinasion (220M/s)',img:'images/la-taco-combinasion.webp?v=1',p:30.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'220M/s'},
+{id:74,n:'La Taco Combinasion (350M/s)',img:'images/la-taco-combinasion.webp?v=1',p:32.49,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'350M/s'},
 {id:75,n:'Los 67 (22.5M/s)',img:'images/los-67.webp?v=2',p:2.89,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',t:'New',grp:'los67',vl:'22.5M/s'},
-{id:76,n:'Los 67 (90M/s)',img:'images/los-67.webp?v=2',p:11.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'90M/s',alt:1},
-{id:77,n:'Los 67 (135M/s)',img:'images/los-67.webp?v=2',p:11.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'135M/s',alt:1},
+{id:76,n:'Los 67 (90M/s)',img:'images/los-67.webp?v=2',p:11.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'90M/s'},
+{id:77,n:'Los 67 (135M/s)',img:'images/los-67.webp?v=2',p:11.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'6️⃣',grp:'los67',vl:'135M/s'},
 {id:78,n:'Yin Yang Los 67',img:'images/yin-yang-los-67.webp?v=1',p:16.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'☯️',t:'New'},
 {id:67,n:'La Jolly Grande (30M/s)',img:'images/la-jolly-grande.webp?v=1',p:4.49,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',t:'New',grp:'jolly',vl:'30M/s'},
-{id:68,n:'La Jolly Grande (100M/s)',img:'images/la-jolly-grande.webp?v=1',p:7.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'100M/s',alt:1},
-{id:69,n:'La Jolly Grande (300M/s)',img:'images/la-jolly-grande.webp?v=1',p:12.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'300M/s',alt:1},
+{id:68,n:'La Jolly Grande (100M/s)',img:'images/la-jolly-grande.webp?v=1',p:7.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'100M/s'},
+{id:69,n:'La Jolly Grande (300M/s)',img:'images/la-jolly-grande.webp?v=1',p:12.99,was:19.99,g:'sab',k:'brainrot',r:'godly',e:'🎁',grp:'jolly',vl:'300M/s'},
 {id:70,n:'Tacorita Bicicleta',img:'images/tacorita-bicicleta.webp?v=1',p:10.09,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New'},
 {id:66,n:'Yin Yang 67',img:'images/yin-yang-67.webp?v=1',p:8.89,was:24.99,g:'sab',k:'brainrot',r:'godly',e:'☯️',t:'New'},
 {id:64,n:'Eviledon',img:'images/eviledon.webp?v=1',p:9.99,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'🦖',t:'New'},
 {id:65,n:'Mariachi Corazoni',img:'images/mariachi-corazoni.webp?v=1',p:2.59,was:14.99,g:'sab',k:'brainrot',r:'legend',e:'💀',t:'New'},
 {id:1,n:'Dragon Cannelloni',img:'images/dragon-cannelloni.png?v=6',p:24.99,g:'sab',k:'brainrot',r:'godly',e:'🐉',t:'Rare find'},
-{id:3,n:'La Secret Combinasion (300M/s)',img:'images/la-secret-combinasion.png?v=6',p:3.29,was:9.99,g:'sab',k:'brainrot',r:'ancient',e:'🤫'},
+{id:3,n:'La Secret Combinasion (300M/s)',img:'images/la-secret-combinasion.png?v=6',p:3.29,was:9.99,g:'sab',k:'brainrot',r:'ancient',e:'🤫',grp:'lasecret',vl:'300M/s'},
 {id:2,n:'Garama and Madundung (50M/s)',img:'images/garama-and-madundung.png?v=6',p:2.39,was:9.99,g:'sab',k:'brainrot',r:'legend',e:'🍝',grp:'garama',vl:'50M/s',t:'Restocked'},
 {id:4,n:'Caylusaurus',img:'images/caylusaurus.png?v=6',p:4.99,g:'sab',k:'brainrot',r:'rare',e:'🦖'},
 {id:5,n:'Pizza and Ranch',img:'images/pizza-ranch.png?v=6',p:6.49,was:7.99,g:'sab',k:'brainrot',r:'rare',e:'🍕'},
@@ -975,9 +1011,23 @@ const P=[
 ];
 /* Hidden for now (no stock): all MM2 items and Pizza and Ranch. Remove an id/game here to show it again. */
 const HIDDEN_GAMES=['mm2'],HIDDEN_IDS=[5,53,1,4,6,21];
-for(let i=P.length-1;i>=0;i--)if(HIDDEN_GAMES.includes(P[i].g)||HIDDEN_IDS.includes(P[i].id)||(P[i].g==='sab'&&!P[i].img))P.splice(i,1);
+for(let i=P.length-1;i>=0;i--)if(HIDDEN_GAMES.includes(P[i].g)||HIDDEN_IDS.includes(P[i].id))P.splice(i,1);
+/* Mutations: items share a family (grp). A mutation without its own photo uses the family's normal photo.
+   Items with no photo at all stay off the grid, but can still be picked on a family member's page. */
+P.forEach(p=>{p.mu=p.mu||'Normal'});
+const FAM={};P.forEach(p=>{if(p.grp)(FAM[p.grp]=FAM[p.grp]||[]).push(p)});
+P.forEach(p=>{if(!p.img&&p.grp){const b=FAM[p.grp].find(x=>x.mu==='Normal'&&x.img);if(b)p.img=b.img}});
+for(let i=P.length-1;i>=0;i--){const p=P[i];if(p.g==='sab'&&!p.img&&!(p.grp&&FAM[p.grp].some(x=>x.img)))P.splice(i,1)}
 P.forEach((p,i)=>{if(p.img){p.svg=p.svg2=`<img class="it" src="${p.img}" alt="">`}else{p.svg=p.art?p.art():null;p.svg2=p.art?p.art():null}p.o=i});
 const byId=id=>P.find(p=>p.id==id);
+const MUO=['Normal','Gold','Diamond','Rainbow','Galaxy','Divine','Cursed','Yin Yang','Phantom','Cyber','Radioactive','Candy','Lava','Bloodrot'],MUCORE=['Normal','Gold','Diamond','Rainbow'];
+const famOf=p=>p.grp?P.filter(x=>x.grp===p.grp):[p];
+const baseName=p=>p.n.replace(/\s*\(.*\)$/,'').replace(p.mu!=='Normal'?p.mu+' ':'\u0000','');
+const vLabel=x=>[x.mu!=='Normal'?x.mu:'',x.vl||''].join(' ').trim()||'Normal';
+/* One card per photo: variants that look the same share a card; the card leads to an in-stock one. */
+function regroup(){const C={};P.forEach(p=>{const k=p.grp?p.grp+'|'+(p.img||''):'i'+p.id;(C[k]=C[k]||[]).push(p)});
+for(const k in C){const L=C[k],rep=L.find(x=>!x.out&&x.img)||L.find(x=>x.img)||L[0];L.forEach(x=>{x.cl=L;x.alt=(x!==rep||!x.img)?1:0})}}
+regroup();
 const DESC={pet:'A Grow a Garden 2 pet, delivered to you through an in-game trade.',gear:'A Steal a Brainrot gear, delivered to you through an in-game trade.',knife:'A melee knife for Murderer rounds, delivered to your inventory through an in-game trade.',gun:'A gun skin for Sheriff and Hero rounds, delivered to your inventory through an in-game trade.',bundle:'A matching set of items, traded to you together in one session.',brainrot:'A brainrot for your base, delivered by in-game trade on your server.',block:'A lucky block that opens into a random reward.'};
 
 /* ---------- Discount codes: edit these ---------- */
@@ -1014,14 +1064,16 @@ const save=()=>{try{localStorage.setItem('bh-cart2',JSON.stringify(cart));code?l
 
 /* ---------- product card ---------- */
 function card(p,i=0,vt=true){if(!p||p.alt)return '';
-const sale=p.was?Math.round((1-p.p/p.was)*100):0;
-return `<a class="pc ${p.r}${p.out?' out':''}${(p.grp?Math.max(...P.filter(x=>x.grp===p.grp).map(x=>x.p)):p.p)>=20?' prem':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
+const cl=p.cl||[p],inS=cl.filter(x=>!x.out),av=inS.length?inS:cl,out=!inS.length,multi=cl.length>1,from=Math.min(...av.map(x=>x.p));
+const sale=!multi&&p.was?Math.round((1-p.p/p.was)*100):0,mixed=new Set(cl.map(x=>x.mu)).size>1;
+const title=mixed?baseName(p):(p.grp?p.n.replace(/\s*\(.*\)$/,''):p.n);
+const tags=multi?[...new Set([...av].sort((a,b)=>MUO.indexOf(a.mu)-MUO.indexOf(b.mu)||a.p-b.p).map(vLabel))]:[];
+return `<a class="pc ${p.r}${out?' out':''}${Math.max(...cl.map(x=>x.p))>=20?' prem':''}" href="#/item/${p.id}" style="--rc:var(--${p.r});animation-delay:${Math.min(i,12)*55}ms" data-pid="${p.id}">
 <div class="pimg" style="--pbg:${bgOf(p)}"><div class="vt"${vt?` style="view-transition-name:p${p.id}"`:''}><div class="a1">${pic(p)}</div>${p.svg?`<div class="a2">${pic(p,1)}</div>`:''}</div><span class="glow"></span>
-<button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}">${HEART}</button>
-<div class="badges">${p.out?'<span class="bdg so">Sold out</span>':p.low?`<span class="bdg lo">${p.left?'Only '+p.left+' left':'Almost gone'}</span>`:''}${p.t&&!p.out?`<span class="bdg">${p.t}</span>`:''}${sale&&!p.out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
-${p.out?'':`<button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button>`}</div>
-<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(p.grp?p.n.replace(/\s*\(.*\)$/,''):p.n)}</h3>${p.grp?`<span class="vpl">${P.filter(x=>x.grp===p.grp).map(x=>`<i>${x.vl}</i>`).join('')}</span>`:''}<span class="pp${p.was?' on':''}">${p.was?`<s>${money(p.was)}</s>`:''}${p.grp?'<small class="fr">from </small>':''}${money(p.p)}</span><span class="rr"><span class="dl" title="Typical delivery time">⚡ ~5 min</span></span></div></a>`}
-
+<button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(title)}">${HEART}</button>
+<div class="badges">${out?'<span class="bdg so">Out of stock</span>':!multi&&p.low?`<span class="bdg lo">${p.left?'Only '+p.left+' left':'Almost gone'}</span>`:''}${p.t&&!out?`<span class="bdg">${p.t}</span>`:''}${sale&&!out?`<span class="bdg sale">−${sale}%</span>`:''}</div>
+${out||multi?'':`<button class="qa" data-add="${p.id}" aria-label="Add ${esc(p.n)} to bag">Quick add</button>`}</div>
+<div class="pmeta"><span class="pg">${G[p.g].n}</span><h3>${esc(title)}</h3>${tags.length?`<span class="vpl">${tags.slice(0,5).map(t=>`<i>${esc(t)}</i>`).join('')}${tags.length>5?`<i>+${tags.length-5}</i>`:''}</span>`:''}<span class="pp${sale?' on':''}">${sale?`<s>${money(p.was)}</s>`:''}${multi?'<small class="fr">from </small>':''}${money(from)}</span><span class="rr">${out?'<span class="dl" style="color:var(--mut)">Out of stock</span>':'<span class="dl" title="Typical delivery time">⚡ ~5 min</span>'}</span></div></a>`}
 
 /* ---------- info pages ---------- */
 const UPDATED='November 2026';
@@ -1191,13 +1243,14 @@ set(0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)go()}
 
 /* ---------- SHOP ---------- */
 function shopList(r){
-return P.filter(p=>(r.g==='all'||p.g===r.g)&&(r.k==='all'||p.k===r.k)
+return P.filter(p=>!p.alt&&(r.g==='all'||p.g===r.g)&&(r.k==='all'||p.k===r.k)
 &&(r.x!=='new'||p.t)&&(r.x!=='sale'||p.was)&&(r.x!=='chroma'||p.r==='chroma'))}
 function shop(r,same){
 const base=shopList(r);
 let L=base.filter(p=>(!view.rar.size||view.rar.has(p.r))&&(view.max>=30||p.p<=view.max));
 const s=view.sort;
 if(s==='lo')L.sort((a,b)=>a.p-b.p);else if(s==='hi')L.sort((a,b)=>b.p-a.p);else if(s==='rar')L.sort((a,b)=>RO.indexOf(a.r)-RO.indexOf(b.r));else if(s==='az')L.sort((a,b)=>a.n.localeCompare(b.n));else L.sort((a,b)=>a.o-b.o);
+const isOut=p=>(p.cl||[p]).every(x=>x.out);L.sort((a,b)=>isOut(a)-isOut(b));
 const title=r.x==='new'?'New in':r.x==='sale'?'On sale':r.x==='chroma'?'The Chroma edit':r.k!=='all'?K[r.k]:r.g!=='all'?G[r.g].n:'Everything';
 const sub=r.g!=='all'?G[r.g].blurb:'Every item from every game, curated by rarity and value.';
 const kinds=[...new Set(P.filter(p=>r.g==='all'||p.g===r.g).map(p=>p.k))];
@@ -1217,7 +1270,7 @@ $('#fbtn').onclick=()=>openD('filt');
 $$('.dens button').forEach(b=>b.onclick=()=>{view.cols=+b.dataset.cols;save();paintDens()});
 }
 $('#sTitle').textContent=title;$('#sSub').textContent=sub;
-$('#cats').innerHTML=catL.map(([k,n])=>{const on=(r.k===k&&!r.x)||(k==='all'&&r.k==='all'&&!r.x);const c=P.filter(p=>(r.g==='all'||p.g===r.g)&&(k==='all'||p.k===k)).length;return `<a class="cat${on?' on':''}" role="tab" aria-selected="${on}" href="#/shop/${gpath}/${k}">${on?'<span class="pill"></span>':''}${n}<sup>${c}</sup></a>`}).join('');
+$('#cats').innerHTML=catL.map(([k,n])=>{const on=(r.k===k&&!r.x)||(k==='all'&&r.k==='all'&&!r.x);const c=P.filter(p=>!p.alt&&(r.g==='all'||p.g===r.g)&&(k==='all'||p.k===k)).length;return `<a class="cat${on?' on':''}" role="tab" aria-selected="${on}" href="#/shop/${gpath}/${k}">${on?'<span class="pill"></span>':''}${n}<sup>${c}</sup></a>`}).join('');
 $('#sortSel').value=view.sort;
 $('#side').innerHTML=filtersHTML;$('#filtBody').innerHTML=filtersHTML;
 $('#cnt').textContent=`${L.length} ${L.length===1?'item':'items'}`;
@@ -1243,6 +1296,15 @@ const u=e.target.closest('[data-unrar]');if(u){view.rar.delete(u.dataset.unrar);
 if(e.target.closest('[data-unmax]')){view.max=30;shop(cur,true)}});
 
 /* ---------- PRODUCT ---------- */
+function pickers(p){const fam=famOf(p),cheap=L=>Math.min(...L.map(x=>x.p));let h='';
+if(p.g==='sab'&&p.k==='brainrot'){const mus=MUO.filter(m=>MUCORE.includes(m)||fam.some(x=>x.mu===m));fam.forEach(x=>{if(!mus.includes(x.mu))mus.push(x.mu)});
+h+=`<div class="vpick" role="group" aria-label="Choose mutation"><span class="eyebrow">Mutation</span><div>${mus.map(m=>{const vs=fam.filter(x=>x.mu===m),inS=vs.filter(x=>!x.out);
+if(!vs.length)return `<span class="na" aria-disabled="true"><b>${m}</b><small>Out of stock</small></span>`;
+const to=vs.includes(p)?p:(inS[0]||vs[0]),on=m===p.mu;
+return `<a href="#/item/${to.id}" class="${on?'on':''}${inS.length?'':' na'}"${on?' aria-current="true"':''}><b>${m}</b><small>${inS.length?(inS.length>1?'from ':'')+money(cheap(inS)):'Out of stock'}</small></a>`}).join('')}</div></div>`}
+const tiers=fam.filter(x=>x.mu===p.mu&&x.vl);
+if(tiers.length>1)h+=`<div class="vpick" role="group" aria-label="Choose money per second"><span class="eyebrow">Money per second</span><div>${tiers.map(x=>`<a href="#/item/${x.id}" class="${x.id===p.id?'on':''}${x.out?' na':''}"${x.id===p.id?' aria-current="true"':''}><b>${x.vl}</b><small>${x.out?'Out of stock':money(x.p)}</small></a>`).join('')}</div></div>`;
+return h}
 function item(id){
 const p=byId(id),sale=p.was?Math.round((1-p.p/p.was)*100):0;
 const rel=P.filter(x=>x.id!==p.id&&!x.alt&&(!p.grp||x.grp!==p.grp)&&(x.k===p.k||x.g===p.g)).sort((a,b)=>(b.k===p.k)-(a.k===p.k)).slice(0,4);
@@ -1258,10 +1320,10 @@ $('#app').innerHTML=`<div class="wrap" style="padding-top:28px"><nav class="crum
 <h1>${esc(p.n)}</h1>
 
 <div class="price${p.was?' on':''}">${money(p.p)}${p.was?`<s>${money(p.was)}</s><em>Save ${sale}% · ${money(p.was-p.p)} off</em>`:''}</div>${p.out?'':p.low?`<p class="left">🔥 ${p.left?`Only <b>${p.left}</b> left`:'Almost gone'}. Order now to secure yours.</p>`:p.left?`<p class="left" style="color:var(--mut)"><b style="color:var(--ink)">${p.left}</b> left in stock</p>`:''}
-${p.grp?`<div class="vpick" role="group" aria-label="Choose money per second"><span class="eyebrow">Money per second</span><div>${P.filter(x=>x.grp===p.grp).map(x=>`<a href="#/item/${x.id}" class="${x.id===p.id?'on':''}"${x.id===p.id?' aria-current="true"':''}><b>${x.vl}</b><small>${money(x.p)}</small></a>`).join('')}</div></div>`:''}
+${pickers(p)}
 <p class="hint" style="margin-bottom:4px">🎁 <b>Bundle deal:</b> buy 2 or more items and save ${BUNDLE_PCT}% automatically</p>
 <p class="hint">Save more with codes from our <a href="#/" data-goto="deals" style="color:var(--accent);text-decoration:underline">TikTok and YouTube videos</a></p>
-<div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Sold out</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div>${p.out?'':`<button class="btn buynow" id="buyNow">Buy now</button><p class="instock">● In stock, ready to deliver</p>`}<button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
+<div class="buy"><div class="step"><button data-qd="-1" aria-label="Decrease quantity">−</button><span id="qty">1</span><button data-qd="1" aria-label="Increase quantity">+</button></div>${p.out?`<button class="btn" id="addMain" disabled>Out of stock</button>`:`<button class="btn" id="addMain">Add to bag — ${money(p.p)}</button>`}</div>${p.out?'':`<button class="btn buynow" id="buyNow">Buy now</button><p class="instock">● In stock, ready to deliver</p>`}${p.out?`<p class="instock" style="color:var(--mut)">○ Out of stock right now${famOf(p).some(x=>!x.out&&x!==p)?'. Pick another mutation above that is in stock.':'. Check back soon.'}</p>`:''}<button class="ulink share" id="shareBtn" style="margin-top:12px">Share this item</button>
 <div class="assure">
 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b style="color:var(--ink)">No password, ever.</b><br>Username only.</span></div>
 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b style="color:var(--ink)">Traded in minutes.</b><br>By a real person.</span></div>
@@ -1284,7 +1346,7 @@ $('#addMain').onclick=()=>{add(p.id,qty)};
 if($('#buyNow'))$('#buyNow').onclick=()=>{cart[p.id]=Math.min(9,(cart[p.id]||0)+qty);save();drawBag();location.hash='#/checkout'};
 $('#shareBtn').onclick=async()=>{const u=location.href;try{if(navigator.share){await navigator.share({title:p.n+' — Bloxhype',url:u});return}await navigator.clipboard.writeText(u);toast('<span>Link copied</span>')}catch(e){}};
 recent=[p.id,...recent.filter(x=>x!==p.id)].slice(0,8);saveFavs();
-$('#app').insertAdjacentHTML('beforeend',`<div class="sbuy" id="sbuy"><div class="th" style="--pbg:${bgOf(p)}">${pic(p)}</div><div><b>${esc(p.n)}</b><small>${money(p.p)}</small></div>${p.out?'<button class="btn" disabled>Sold out</button>':`<button class="btn" data-add="${p.id}">Add to bag</button>`}</div>`);
+$('#app').insertAdjacentHTML('beforeend',`<div class="sbuy" id="sbuy"><div class="th" style="--pbg:${bgOf(p)}">${pic(p)}</div><div><b>${esc(p.n)}</b><small>${money(p.p)}</small></div>${p.out?'<button class="btn" disabled>Out of stock</button>':`<button class="btn" data-add="${p.id}">Add to bag</button>`}</div>`);
 sbuyCheck();
 $('.info h1').insertAdjacentHTML('afterend',`<button class="fav${favs.has(p.id)?' on':''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="Save ${esc(p.n)}" style="position:static;margin-top:14px;background:var(--paper);border:1px solid var(--line)">${HEART}</button>`)}
 
@@ -1406,7 +1468,7 @@ const m=$('#dcmsg');
 if(code&&CODES[code]){const c=CODES[code];if(c.min&&sub<c.min){m.className='bad';m.textContent=`${code} applies to orders over ${money(c.min)}. Add ${money(c.min-sub)} more.`}else{m.className='ok';m.textContent=`${c.label}, applied.`}}else if(m.className==='ok'){m.textContent=''}
 $('#tot').textContent=money(sub-d);
 save()}
-function add(id,q=1){if(byId(id)&&byId(id).out){toast('<span>Sorry, that item is sold out right now.</span>');return}cart[id]=Math.min(9,(cart[id]||0)+q);drawBag();const b=$('#bagc');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const p=byId(id);toast(`<span class="tth" style="--pbg:${bgOf(p)}">${pic(p)}</span><span><b>${esc(p.n)}</b><br><span style="opacity:.7">Added to your bag</span></span><button data-openbag>View bag</button>`)}
+function add(id,q=1){if(byId(id)&&byId(id).out){toast('<span>Sorry, that item is out of stock right now.</span>');return}cart[id]=Math.min(9,(cart[id]||0)+q);drawBag();const b=$('#bagc');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const p=byId(id);toast(`<span class="tth" style="--pbg:${bgOf(p)}">${pic(p)}</span><span><b>${esc(p.n)}</b><br><span style="opacity:.7">Added to your bag</span></span><button data-openbag>View bag</button>`)}
 function change(id,d){cart[id]=Math.min(9,(cart[id]||0)+d);if(cart[id]<=0)delete cart[id];drawBag()}
 async function apply(raw){const c=raw.trim().toUpperCase(),m=$('#dcmsg');if(!c){m.className='bad';m.textContent='Enter a code.';return false}m.className='';m.textContent='Checking…';let r=null;try{r=await BH.api.checkCode(c)}catch(e){}if(!r){delete CODES[c];m.className='bad';m.textContent=`“${c}” isn’t a valid code.`;return false}CODES[c]=r;code=c;m.className='ok';drawBag();return true}
 
@@ -1495,7 +1557,7 @@ const m=new Map(rows.map(r=>[r.id,r]));
 for(let i=P.length-1;i>=0;i--){const p=P[i],r=m.get(p.id);if(!r)continue;
 if(r.hidden){P.splice(i,1);continue}
 if(r.price!=null)p.p=+r.price;p.was=r.was!=null&&+r.was>p.p?+r.was:undefined;p.out=r.stock==='out';p.low=r.stock==='low';p.left=r.left_qty||0}
-for(const k in cart)if(!byId(k))delete cart[k];drawBag();window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}})();
+regroup();for(const k in cart)if(!byId(k))delete cart[k];drawBag();window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){}})();
 try{const pd=JSON.parse(localStorage.getItem('bh-pending')||'null');if(pd&&pd.ref&&Date.now()-pd.t<7*864e5)watchPay(pd.ref,pd.user,false)}catch(e){}
 </script>
 <script>
