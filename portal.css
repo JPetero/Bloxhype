@@ -61,3 +61,5 @@ h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--lav
 @keyframes tin{from{opacity:0;transform:translateX(30px)}}
 @keyframes tout{to{opacity:0;transform:translateX(30px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.mimg{display:block;max-width:min(260px,100%);max-height:260px;border-radius:10px;margin-top:4px;object-fit:cover;cursor:zoom-in}

@@ -83,7 +83,7 @@ async function draw(force){
   const st=ms.filter(m=>m.sender==='staff').length;if(lastStaff>=0&&st>lastStaff&&!force){BHN.sound('reply');BHN.toast('New reply from Bloxhype staff',S.sel.ref);if(document.hidden){BHN.badge(st-lastStaff);BHN.desktop('Bloxhype replied','About order '+S.sel.ref)}}lastStaff=st;
   if(!force&&ms.length===lastN)return;lastN=ms.length;
   const box=$('#msgs');if(!box)return;
-  const sn=window.__seen||(window.__seen=new Set());box.innerHTML=ms.map(m=>{const od=sn.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${od}">${esc(m.body)}</div>`:`<div class="m${m.sender==='customer'?' me':''}${od}"><small>${m.sender==='customer'?'You':esc(m.staff_name||'Bloxhype staff')+(m.role==='admin'?' · Admin':' · Staff')} · ${when(m.created_at)}</small>${esc(m.body)}</div>`}).join('');ms.forEach(m=>sn.add(m.id));
+  const sn=window.__seen||(window.__seen=new Set());box.innerHTML=ms.map(m=>{const od=sn.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${od}">${esc(m.body)}</div>`:`<div class="m${m.sender==='customer'?' me':''}${od}"><small>${m.sender==='customer'?'You':esc(m.staff_name||'Bloxhype staff')+(m.role==='admin'?' · Admin':' · Staff')} · ${when(m.created_at)}</small>${BH.msgHTML(m.body,esc)}</div>`}).join('');ms.forEach(m=>sn.add(m.id));
   box.scrollTop=box.scrollHeight;
   try{const fresh=await api.claim(S.user,S.key);const n=fresh.find(x=>x.ref===S.sel.ref);if(n&&n.status!==S.sel.status){S.orders=fresh;S.sel=n;view()}}catch(e){}
 }

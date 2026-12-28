@@ -345,13 +345,33 @@ async function paypalAction(body: any) {
   return reply({ error: "Unknown action" }, 400);
 }
 
+// Roblox profile lookup (Roblox's own APIs block browsers): username -> id, @name, display name, headshot
+const rbxCache = new Map<string, { t: number; v: unknown }>();
+async function rbxUser(b: any) {
+  const u = String(b.user || "").trim();
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) return reply({ found: false });
+  const k = u.toLowerCase(), hit = rbxCache.get(k);
+  if (hit && Date.now() - hit.t < 6 * 3600e3) return reply(hit.v);
+  const r = await fetch("https://users.roblox.com/v1/usernames/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usernames: [u], excludeBannedUsers: true }) });
+  if (!r.ok) return reply({ error: "Roblox lookup failed" }, 502);
+  const d = (await r.json().catch(() => ({})))?.data?.[0];
+  let v: Record<string, unknown> = { found: false };
+  if (d) {
+    const t = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${d.id}&size=150x150&format=Png&isCircular=false`).then(x => x.json()).catch(() => ({}));
+    v = { found: true, id: d.id, name: d.name, displayName: d.displayName, avatar: t?.data?.[0]?.imageUrl || null, profile: `https://www.roblox.com/users/${d.id}/profile` };
+  }
+  rbxCache.set(k, { t: Date.now(), v });
+  return reply(v);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return new Response("ok");
   const raw = await req.text();
   if (!req.headers.get("x-shopify-hmac-sha256") && !req.headers.get("x-bh-secret")) {
     try { const b = JSON.parse(raw || "{}"); if (String(b.action || "").startsWith("team")) return await teamAction(req, b);
-      if (String(b.action || "").startsWith("pp")) return await paypalAction(b); } catch (_) { /* fall through */ }
+      if (String(b.action || "").startsWith("pp")) return await paypalAction(b);
+      if (b.action === "rbxUser") return await rbxUser(b); } catch (_) { /* fall through */ }
   }
   // Shopify webhook
   const sig = req.headers.get("x-shopify-hmac-sha256");

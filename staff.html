@@ -71,6 +71,39 @@ body{display:flex;flex-direction:column}
 .int-t input{width:auto;accent-color:var(--lav)}
 .send.int textarea{border-color:var(--note-line);background:var(--note-bg)}
 .back{display:none}
+.det{grid-template-columns:minmax(0,1fr) 330px}
+.cust{display:flex;gap:12px;align-items:center}
+.cav{width:58px;height:58px;border-radius:14px;background:var(--paper2);flex:none;overflow:hidden;display:grid;place-items:center;font-size:22px}.cav img{width:100%;height:100%;object-fit:cover}
+.cust .dn{display:block;font-size:17px;line-height:1.2}
+.cust .at{font-family:ui-monospace,monospace;font-size:14px;color:var(--lav);cursor:pointer}
+.cust a{font-size:12.5px;color:var(--mut);display:block;margin-top:2px}
+.cust .warn{font-size:12.5px;color:#F5B83D;display:block;margin-top:2px}
+.payb{margin-top:12px;padding:8px 11px;border-radius:10px;font-weight:700;font-size:13.5px}
+.payb.ok{background:color-mix(in srgb,#3ddc84 14%,transparent);color:#3ddc84}.payb.no{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.oitems{display:flex;flex-direction:column;gap:8px}
+.oi{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.oth{width:46px;height:46px;border-radius:9px;background:var(--paper2);display:grid;place-items:center;overflow:hidden;font-size:20px}.oth img{width:100%;height:100%;object-fit:contain}
+.oi b{font-size:14px;display:block;line-height:1.25}.oi small{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center;margin-top:3px}
+.gtag{font:700 10.5px var(--sans);letter-spacing:.04em;background:var(--paper2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink)}
+.oq{text-align:right;white-space:nowrap}.oq b{font:800 20px var(--sans);display:block}.oq small{font-size:11.5px;font-weight:700}.oq .ok{color:#3ddc84}.oq .pt{color:#F5B83D}
+.btn.dlv{width:100%;margin-top:14px;padding:15px;font-size:16.5px;font-weight:800;background:#22c55e;border-color:#22c55e;color:#06210f;box-shadow:0 8px 22px -8px #22c55e}
+.btn.dlv:hover{filter:brightness(1.08)}
+.dlvd{margin-top:14px;padding:11px;border-radius:12px;background:color-mix(in srgb,#3ddc84 12%,transparent);color:#3ddc84;font-weight:700;font-size:13.5px;text-align:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.row2 label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;flex-direction:column;gap:4px}.row2 select{padding:7px 8px;font-size:13px}
+details.more{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+details.more summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink2);list-style:none;display:flex;justify-content:space-between}
+details.more summary::-webkit-details-marker{display:none}details.more summary::after{content:'▾';opacity:.5}details.more[open] summary::after{content:'▴'}
+details.more>div{margin-top:10px}
+.ihd .who2{display:flex;align-items:center;gap:8px;min-width:0}.ihd .who2 img{width:28px;height:28px;border-radius:50%;background:var(--paper2)}
+.ihd .who2 .at{font-family:ui-monospace,monospace;color:var(--lav)}
+.sendx{display:flex;gap:6px;align-items:center}
+.sendx .ib{width:34px;height:34px}
+.qr[hidden]{display:none}
+.dl2{display:grid;grid-template-columns:46px 1fr 64px 64px 84px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.dl2h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding-bottom:4px}
+.dl2 .c{text-align:center}.dl2 b.c{font-size:17px}.dl2 input{text-align:center;font-weight:700}
+.dl2 small{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:12px;margin-top:3px}
+.dl2 select{margin-top:4px;padding:5px 6px;font-size:12px}
 .hctl{display:flex;gap:6px;align-items:center}
 .hctl .ib.off{opacity:.45}
 .who{font-size:13.5px;color:var(--mut);margin-right:4px}
@@ -240,14 +273,23 @@ function drawList(){
 function openOrder(ref){
   if(sel&&sel.ref===ref&&$('#msgs'))return $('#desk').classList.add('open');
   sel=orders.find(o=>o.ref===ref);if(!sel)return;$('#desk').classList.add('open');seenMsg=new Set();lastC='';
-  $('#dv').innerHTML=`<div class="det"><div class="chat"><div class="ihd"><span style="display:flex;align-items:center;gap:8px"><button class="ib back" id="bk" aria-label="Back">←</button><b style="font-family:ui-monospace,monospace">${sel.ref}</b><span class="mut">· ${esc(sel.username)}</span></span><span class="mut" style="font-size:12px">Enter to send · Shift+Enter new line</span></div><div class="msgs" id="msgs"></div>
-  <div class="qr" id="qr"></div>
-  <form class="send" id="sf"><textarea name="b" placeholder="Reply to ${esc(sel.username)}…" aria-label="Message"></textarea><div style="display:flex;flex-direction:column;gap:6px"><label class="int-t" title="Only staff can see notes"><input type="checkbox" id="int"> Staff note</label><button class="btn">Send</button></div></form></div><aside class="side" id="side"></aside></div>`;
+  $('#dv').innerHTML=`<div class="det"><div class="chat"><div class="ihd"><span style="display:flex;align-items:center;gap:8px"><button class="ib back" id="bk" aria-label="Back">←</button><span class="who2" id="hw"><b style="font-family:ui-monospace,monospace">${sel.ref}</b><span class="mut">·</span><span class="at">@${esc(sel.username)}</span></span></span><span class="mut" style="font-size:12px">Enter to send · Shift+Enter new line · paste a picture to send it</span></div><div class="msgs" id="msgs"></div>
+  <div class="qr" id="qr"${N.get('bh-qrs','off')==='on'?'':' hidden'}></div>
+  <form class="send" id="sf"><textarea name="b" placeholder="Reply to @${esc(sel.username)}…" aria-label="Message"></textarea><div style="display:flex;flex-direction:column;gap:6px"><div class="sendx"><button type="button" class="ib" id="att" title="Send a picture (screenshot of the trade, etc.)" aria-label="Send a picture">📎</button><button type="button" class="ib" id="qrT" title="Quick replies" aria-label="Quick replies">⚡</button><input type="file" id="attF" accept="image/*" multiple hidden></div><label class="int-t" title="Only staff can see notes"><input type="checkbox" id="int"> Staff note</label><button class="btn">Send</button></div></form></div><aside class="side" id="side"></aside></div>`;
+  rbx(sel.username).then(r=>{const h=$('#hw');if(!h||!r||!r.found)return;h.innerHTML=`${r.avatar?`<img src="${r.avatar}" alt="">`:''}<b style="font-family:ui-monospace,monospace">${sel.ref}</b><span class="mut">·</span><span>${esc(r.displayName)}</span><span class="at">@${esc(r.name)}</span>`});
   $('#bk').onclick=()=>{$('#desk').classList.remove('open')};
   const ta=$('#sf textarea'),it=$('#int');
   $('#qr').innerHTML=qrList().map((t,i)=>`<button type="button" data-qr="${i}" title="${esc(t)}">${esc(t)}</button>`).join('')+`<button type="button" id="qrE" title="Edit quick replies">✎ Edit</button>`;
   $$('#qr [data-qr]').forEach(b=>b.onclick=()=>{ta.value=qrList()[b.dataset.qr];ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);grow()});
   $('#qrE').onclick=editQR;
+  $('#qrT').onclick=()=>{const q=$('#qr');q.hidden=!q.hidden;N.set('bh-qrs',q.hidden?'off':'on')};
+  const sendPics=async fs=>{const ref=sel.ref,note=it.checked;for(const f of [...fs].filter(f=>f&&f.type.startsWith('image/'))){
+    const box=$('#msgs'),d=document.createElement('div');d.className='m me'+(note?' int':'');d.innerHTML=`<small>${esc(me.name)} · sending picture…</small>`;box.appendChild(d);box.scrollTop=box.scrollHeight;
+    try{await api.chatImage(ref,f,note);N.sound('sent')}catch(x){N.sound('error');d.querySelector('small').textContent='Picture not sent: '+x.message;return}}
+    await refresh(true);drawChat(true);drawProofs()};
+  $('#att').onclick=()=>$('#attF').click();$('#attF').onchange=e=>{sendPics(e.target.files);e.target.value=''};
+  ta.onpaste=e=>{const fs=[...(e.clipboardData||{}).items||[]].filter(i=>i.kind==='file').map(i=>i.getAsFile());if(fs.length){e.preventDefault();sendPics(fs)}};
+  $('#msgs').ondragover=e=>e.preventDefault();$('#msgs').ondrop=e=>{e.preventDefault();sendPics(e.dataTransfer.files)};
   const grow=()=>{ta.style.height='46px';ta.style.height=Math.min(140,ta.scrollHeight+2)+'px'};ta.oninput=grow;
   it.onchange=()=>{$('#sf').classList.toggle('int',it.checked);ta.placeholder=it.checked?'Private note — only staff can see this':'Reply to '+sel.username+'…'};
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#sf').requestSubmit()}};
@@ -262,24 +304,38 @@ async function setStatus(s){
   try{await api.update(sel.ref,{status:s});N.sound('status');N.toast(sel.ref+' moved',STATUS[s].l,STATUS[s].c)}catch(x){N.sound('error');return alert(x.message)}
   await refresh(true);drawChat(true);
 }
+const RBX={};
+function rbx(u){const k=String(u||'').toLowerCase();if(!RBX[k])RBX[k]=api.roblox(u).catch(()=>({found:false,err:1}));return RBX[k]}
+const GM=/\s*\((SAB|GAG2|MM2)\)\s*$/,gameOf=i=>(GM.exec(i.n||'')||[])[1]||'',lineName=i=>(i.n||'').replace(GM,''),gave=(o,k)=>Number((o.given||{})[k]||0);
 function drawSide(){
-  const o=sel;
-  $('#side').innerHTML=`<h4>Move to</h4><div class="sts">${SKEYS.map((k,i)=>`<button data-s="${k}" class="${o.status===k?'on':''}" style="--c:${STATUS[k].c}" title="Shortcut: Alt+${i+1}">${STATUS[k].l}<kbd>${i+1}</kbd></button>`).join('')}</div>
-  <h4>Assigned to</h4><div style="display:flex;gap:6px"><select id="as"><option value="">Nobody</option>${team.map(t=>`<option value="${t.id}"${o.assigned===t.id?' selected':''}>${esc(t.name)}${t.id===me.id?' (me)':''}</option>`).join('')}</select>${o.assigned!==me.id?`<button class="btn g" id="take" style="padding:8px 12px;white-space:nowrap">Take it</button>`:''}</div>
-  ${o.geo_flag?`<p class="err" style="margin:0 0 8px">⚠ ${esc(o.geo_flag)}</p>`:''}<h4>Customer</h4><div class="kv"><span>Roblox</span><b class="cp" data-cp="${esc(o.username)}" title="Click to copy">${esc(o.username)}</b><span>Email</span><b class="cp" data-cp="${esc(o.email)}" title="Click to copy">${esc(o.email)}</b>${o.discord?`<span>Discord</span><b class="cp" data-cp="${esc(o.discord)}" title="Click to copy">${esc(o.discord)}</b>`:''}<span>Placed</span><b>${when(o.created_at)}</b>${o.ip_country?`<span>Location</span><b>${esc(o.ip_country)} · pays ${esc(o.currency)}</b>`:''}<span>Other orders</span><b>${orders.filter(x=>x.username.toLowerCase()===o.username.toLowerCase()&&x.ref!==o.ref).length}</b></div>
-  <h4>Items</h4><ul class="items" style="margin:0">${(o.items||[]).map(i=>`<li><span>${esc(i.n)} ×${i.qty}</span><span>${usd(i.price*i.qty)}</span></li>`).join('')}</ul>
-  ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Code ${esc(o.code)}</span><span>−${usd(o.discount)}</span></div>`:''}
-  <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>${o.currency&&o.currency!=='USD'?`<p class="mut" style="font-size:12.5px;margin:4px 0 0">Shopper viewed prices in ${o.currency}${loc(o)}</p>`:''}
-  <p class="mut" style="font-size:12px">Prices come from the customer's browser. Check them before taking payment.</p>
-  <h4>Delivery</h4>${o.delivered_at&&o.status!=='pending_fulfillment'?`<div class="kv"><span>By</span><b>${esc(o.delivered_by||'')}</b><span>When</span><b>${when(o.delivered_at)}</b><span>To</span><b>${esc(o.username)}</b></div>`:o.status==='cancelled'?'<p class="mut" style="font-size:13px;margin:0">Cancelled, nothing to deliver.</p>':`${o.delivered_by?`<p class="mut" style="font-size:12.5px;margin:0 0 6px">Partly delivered by ${esc(o.delivered_by)}. Log the rest when it's given.</p>`:''}<button class="btn" id="dlv" style="padding:8px 14px;width:100%">Log delivery</button>`}
-  <h4>Screenshots</h4><div id="pf"><p class="mut" style="font-size:13px;margin:0">Loading…</p></div>
-  <button class="btn g" id="dsp" style="padding:8px 14px;width:100%;margin-top:6px" title="Order, chat and delivery log on one printable page">Dispute record</button>
-  ${LIVE?`<h4>Payment</h4>${payBox(o)}`:''}`;
-  if($('#dlv'))$('#dlv').onclick=logDelivery;$('#dsp').onclick=disputeRecord;drawProofs();
+  const o=sel,items=o.items||[],total=items.reduce((a,i)=>a+i.qty,0),left=items.reduce((a,i,k)=>a+Math.max(0,i.qty-gave(o,k)),0);
+  const canDel=!['cancelled','fulfilled'].includes(o.status),pp=/^PayPal /.test(o.shopify_name||'');
+  $('#side').innerHTML=`<div class="cust" id="cust"><div class="cav">👤</div><div style="min-width:0"><b class="dn">${esc(o.username)}</b><span class="at cp" data-cp="${esc(o.username)}" title="Click to copy">@${esc(o.username)}</span><span class="mut" style="font-size:12px">Checking Roblox…</span></div></div>
+  ${o.geo_flag?`<p class="err" style="margin:10px 0 0">⚠ ${esc(o.geo_flag)}</p>`:''}
+  <div class="payb ${o.paid_at?'ok':'no'}">${o.paid_at?'✓ Paid':'✗ Not paid yet'} · ${usd(o.total)}${o.paid_at?' · '+(pp?'PayPal / card':'checked by staff'):''}</div>
+  <h4>Order · ${total} item${total>1?'s':''}</h4>
+  <div class="oitems">${items.map((i,k)=>{const c=CAT&&itemFor(i),g=gave(o,k),gm=gameOf(i);return `<div class="oi"><span class="oth">${c&&c.img?`<img src="${c.img}" alt="">`:'📦'}</span><div style="min-width:0"><b>${esc(lineName(i))}</b><small>${gm?`<span class="gtag">${gm}</span>`:''}${usd(i.price)} each</small></div><div class="oq"><b>×${i.qty}</b>${g?`<small class="${g>=i.qty?'ok':'pt'}">${g} of ${i.qty} given</small>`:''}</div></div>`}).join('')}</div>
+  ${Number(o.discount)?`<div class="tot" style="font-weight:500"><span>Discount${o.code?' '+esc(o.code):''}</span><span>−${usd(o.discount)}</span></div>`:''}
+  <div class="tot"><span>Total</span><span>${usd(o.total)}</span></div>
+  ${canDel?`<button class="btn dlv" id="dlv">${left<total?`Deliver the rest · ${left} left`:'✓ Deliver order'}</button>`:o.status==='fulfilled'?`<div class="dlvd">✓ Delivered${o.delivered_by?' by '+esc(o.delivered_by):''}${o.delivered_at?' · '+when(o.delivered_at):''}</div>`:''}
+  <div class="row2"><label>Status<select id="stSel" title="Shortcut: Alt+1 to Alt+${SKEYS.length}">${SKEYS.map(k=>`<option value="${k}"${o.status===k?' selected':''}>${STATUS[k].l}</option>`).join('')}</select></label>
+  <label>Assigned to<select id="as"><option value="">Nobody</option>${team.map(t=>`<option value="${t.id}"${o.assigned===t.id?' selected':''}>${esc(t.name)}${t.id===me.id?' (me)':''}</option>`).join('')}</select></label></div>
+  ${o.assigned!==me.id?`<button class="btn g" id="take" style="width:100%;padding:8px;margin-top:8px">Take this order</button>`:''}
+  <details class="more" open><summary>Screenshots</summary><div id="pf"><p class="mut" style="font-size:13px;margin:0">Loading…</p></div></details>
+  <details class="more"><summary>Customer and payment details</summary><div><div class="kv"><span>Email</span><b class="cp" data-cp="${esc(o.email)}" title="Click to copy">${esc(o.email)}</b>${o.discord?`<span>Discord</span><b class="cp" data-cp="${esc(o.discord)}" title="Click to copy">${esc(o.discord)}</b>`:''}<span>Placed</span><b>${when(o.created_at)}</b>${o.ip_country?`<span>Location</span><b>${esc(o.ip_country)} · pays ${esc(o.currency)}</b>`:''}<span>Other orders</span><b>${orders.filter(x=>x.username.toLowerCase()===o.username.toLowerCase()&&x.ref!==o.ref).length}</b></div>
+  ${o.currency&&o.currency!=='USD'?`<p class="mut" style="font-size:12.5px;margin:6px 0 0">Shopper viewed prices in ${o.currency}${loc(o)}</p>`:''}
+  ${LIVE?`<h4>Payment</h4>${payBox(o)}`:''}
+  <button class="btn g" id="dsp" style="padding:8px 14px;width:100%;margin-top:10px" title="Order, chat and delivery log on one printable page">Dispute record</button></div></details>`;
+  const ref=o.ref;rbx(o.username).then(r=>{const c=$('#cust');if(!c||!sel||sel.ref!==ref)return;
+    c.innerHTML=r&&r.found?`<div class="cav">${r.avatar?`<img src="${r.avatar}" alt="">`:'👤'}</div><div style="min-width:0"><b class="dn">${esc(r.displayName)}</b><span class="at cp" data-cp="${esc(r.name)}" title="Click to copy">@${esc(r.name)}</span><a href="${r.profile}" target="_blank" rel="noopener">Open Roblox profile ↗</a></div>`
+      :`<div class="cav">👤</div><div style="min-width:0"><b class="dn">${esc(o.username)}</b><span class="at cp" data-cp="${esc(o.username)}" title="Click to copy">@${esc(o.username)}</span><span class="warn">${r&&r.err?'Could not reach Roblox right now':'⚠ No Roblox account with this username. Check with the customer.'}</span></div>`;
+    $$('#cust [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp)}catch(e){}N.toast('Copied',b.dataset.cp)})});
+  if(!CAT)loadItems().then(()=>{if(sel&&sel.ref===ref)drawSide()});
+  if($('#dlv'))$('#dlv').onclick=()=>{if(!o.paid_at&&!confirm(o.ref+' is not paid yet. Deliver anyway?'))return;logDelivery()};$('#dsp').onclick=disputeRecord;drawProofs();
+  $('#stSel').onchange=e=>setStatus(e.target.value);
   if($('#shL'))$('#shL').onclick=()=>{try{navigator.clipboard.writeText(sel.pay_url)}catch(e){}N.toast('Pay link copied',sel.ref)};
   if($('#shP'))$('#shP').onclick=async()=>{if(!confirm('Mark '+sel.ref+' as paid? Only do this after you checked the payment yourself (e.g. a GCash or bank screenshot).'))return;$('#shP').disabled=true;try{await api.markPaid(sel.ref);N.toast('Marking paid…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),5000)};
   if($('#shR'))$('#shR').onclick=async()=>{$('#shR').disabled=true;try{await api.shopifyRetry(sel.ref);N.toast('Sending to Shopify…',sel.ref)}catch(x){N.sound('error');alert(x.message)}setTimeout(()=>refresh(true),4000)};
-  $$('#side [data-s]').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
   const assign=async(v,note)=>{try{await api.update(sel.ref,{assigned:v,note});N.sound('status');N.toast(sel.ref,v?(v===me.id?'You took this order':'Assigned to '+((team.find(t=>t.id===v)||{}).name||'')):'Unassigned')}catch(x){N.sound('error');alert(x.message)}await refresh(true);drawChat(true)};
   $('#as').onchange=e=>{const v=e.target.value;if(!v||v===me.id)return assign(v);handOver(v,sel.assigned||'',assign)};if($('#take'))$('#take').onclick=()=>assign(me.id);
   $$('#side [data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp)}catch(e){}N.toast('Copied',b.dataset.cp)});
@@ -338,7 +394,7 @@ async function drawChat(force){
   if(!sel||sel.ref!==ref)return;
   const sig=ms.length+'|'+ref;if(!force&&sig===lastC)return;lastC=sig;
   const box=$('#msgs'),atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80||force;
-  box.innerHTML=ms.map(m=>{const old=seenMsg.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${old}">${m.internal?'🔒 ':''}${esc(m.body)} · ${ago(m.created_at)}</div>`:`<div class="m${m.sender==='staff'?' me':''}${m.internal?' int':''}${old}"><small>${m.sender==='customer'?esc(sel.username)+' (customer)':esc(m.staff_name)+' · '+((team.find(t=>t.id===m.staff_id)||{}).role==='admin'?'Admin':'Staff')+(m.internal?' · staff note':'')} · <span title="${when(m.created_at)}">${ago(m.created_at)}</span></small>${esc(m.body)}</div>`}).join('');
+  box.innerHTML=ms.map(m=>{const old=seenMsg.has(m.id)?' old':'';return m.sender==='system'?`<div class="m sys${old}">${m.internal?'🔒 ':''}${esc(m.body)} · ${ago(m.created_at)}</div>`:`<div class="m${m.sender==='staff'?' me':''}${m.internal?' int':''}${old}"><small>${m.sender==='customer'?esc(sel.username)+' (customer)':esc(m.staff_name)+' · '+((team.find(t=>t.id===m.staff_id)||{}).role==='admin'?'Admin':'Staff')+(m.internal?' · staff note':'')} · <span title="${when(m.created_at)}">${ago(m.created_at)}</span></small>${BH.msgHTML(m.body,esc)}</div>`}).join('');
   ms.forEach(m=>seenMsg.add(m.id));
   if(atBottom)box.scrollTop=box.scrollHeight;
 }
@@ -376,15 +432,15 @@ let CAT=null;
 async function loadItems(){
   if(CAT)return CAT;
   const src=await fetch('index.html',{cache:'no-store'}).then(r=>r.text());
-  const re=/\{id:(\d+),n:'((?:[^'\\]|\\.)*)',(?:img:'[^']*',)?p:([\d.]+)(?:,was:([\d.]+))?,g:'(\w+)',k:'(\w+)',r:'(\w+)'/g;let m;CAT=[];
-  while((m=re.exec(src)))CAT.push({id:+m[1],n:m[2].replace(/\\'/g,"'"),p:+m[3],was:m[4]?+m[4]:null,g:m[5],k:m[6],r:m[7]});
+  const re=/\{id:(\d+),n:'((?:[^'\\]|\\.)*)',(?:img:'([^']*)',)?p:([\d.]+)(?:,was:([\d.]+))?,g:'(\w+)',k:'(\w+)',r:'(\w+)'/g;let m;CAT=[];
+  while((m=re.exec(src)))CAT.push({id:+m[1],n:m[2].replace(/\\'/g,"'"),img:m[3]||null,p:+m[4],was:m[5]?+m[5]:null,g:m[6],k:m[7],r:m[8]});
   return CAT;
 }
 async function catalogView(){
   const d=$('#dlg');d.style.maxWidth='980px';d.innerHTML='<p class="mut">Loading items…</p>';if(!d.open)d.showModal();
   const [items,rows]=await Promise.all([loadItems(),api.catalog().catch(()=>[])]);
   const ov=new Map(rows.map(r=>[r.id,r]));
-  const G={mm2:'MM2',sab:'SAB'};
+  const G={mm2:'MM2',sab:'SAB',gag2:'GAG2'};
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font:800 28px var(--serif);text-transform:uppercase">Catalog</h2><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="cf" placeholder="Search items…" style="max-width:220px"><input id="cpo" type="number" min="1" max="90" placeholder="% off" style="width:80px"><button class="btn g" id="cpa" style="padding:6px 12px" title="Put every item shown into a sale">Apply sale to shown</button><button class="btn g" id="cpr" style="padding:6px 12px">Remove sale from shown</button></div></div>
   <p class="mut" style="font-size:13px;margin:6px 0 10px">Changes show on the shop within a minute for new visitors. Leave price blank to use the default. "Was" shows a crossed-out sale price.</p>
   <div style="max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px"><table class="cat"><thead><tr><th>Item</th><th>Default</th><th>Price $</th><th>Was $</th><th>Stock</th><th>Hide</th></tr></thead><tbody>
@@ -408,33 +464,38 @@ async function catalogView(){
 }
 const fmtD=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 const REASONS={order:'Ordered (auto)',cancel:'Cancelled (auto)',restock:'Restock',delivery:'Delivered',missing:'Missing / stolen',damaged:'Damaged / lost',correction:'Correction',return:'Returned',count:'Recount',undelivered:'Not given (back in stock)'};
-function itemFor(i){const n=(i.n||'').toLowerCase();return CAT.find(c=>c.id===i.id)||CAT.find(c=>c.n.toLowerCase()===n)||CAT.find(c=>n&&(c.n.toLowerCase().includes(n)||n.includes(c.n.toLowerCase())))}
+function itemFor(i){const n=lineName(i).toLowerCase();return CAT.find(c=>c.id===i.id)||CAT.find(c=>c.n.toLowerCase()===n)||CAT.find(c=>n&&(c.n.toLowerCase().includes(n)||n.includes(c.n.toLowerCase())))}
 async function logDelivery(){
   const o=sel,d=$('#dlg');await loadItems();let shots=[];
-  const opts=id=>`<option value="">— not a shop item —</option>`+CAT.map(c=>`<option value="${c.id}"${c.id===id?' selected':''}>${esc(c.n)}</option>`).join('');
+  const opts=id=>`<option value="">— not a shop item (no stock change) —</option>`+CAT.map(c=>`<option value="${c.id}"${c.id===id?' selected':''}>${esc(c.n)}</option>`).join('');
   d.style.maxWidth='720px';
-  d.innerHTML=`<h2 style="margin:0 0 4px;font:800 28px var(--serif);text-transform:uppercase">Log delivery</h2>
-  <p class="mut" style="font-size:13px;margin:0 0 10px">${o.ref} to Roblox user <b>${esc(o.username)}</b>. Tick what you actually gave. Anything not given goes back into stock and the order stays in Pending fulfillment.</p>
-  <div class="dlh"><span>Item</span><span>Ordered</span><span>Given</span><span></span></div>
-  ${(o.items||[]).map((i,k)=>{const m=itemFor(i);return `<div class="dl"><div><select data-k="${k}">${opts(m&&m.id)}</select><small class="mut">${esc(i.n)}</small></div><b class="oq">${i.qty}</b><input type="number" min="0" max="${i.qty}" value="${i.qty}" data-g aria-label="Quantity given"><span class="dst"></span></div>`}).join('')}
-  <div style="display:flex;gap:6px;margin:4px 0 10px"><button type="button" class="btn g" id="dAll" style="padding:6px 12px">All given</button><button type="button" class="btn g" id="dNone" style="padding:6px 12px">None given</button></div>
+  d.innerHTML=`<h2 style="margin:0 0 4px;font:800 28px var(--serif);text-transform:uppercase">Deliver ${o.ref}</h2>
+  <p class="mut" style="font-size:13px;margin:0 0 12px">Trade to Roblox user <b style="color:var(--lav)">@${esc(o.username)}</b>. Enter how many you are giving <b>in this trade</b>. If something is still owed, the order stays in Pending fulfillment until the rest is given.</p>
+  <div class="dl2 dl2h"><span></span><span>Item</span><span class="c">Ordered</span><span class="c">Given before</span><span class="c">Giving now</span></div>
+  ${(o.items||[]).map((i,k)=>{const m=itemFor(i),prev=gave(o,k),rem=Math.max(0,i.qty-prev),gm=gameOf(i);return `<div class="dl2" data-k="${k}" data-q="${i.qty}" data-p="${prev}"><span class="oth">${m&&m.img?`<img src="${m.img}" alt="">`:'📦'}</span><div style="min-width:0"><b>${esc(lineName(i))}</b><small>${gm?`<span class="gtag">${gm}</span>`:''}<span class="dst"></span></small>${m?`<input type="hidden" data-id value="${m.id}">`:`<select data-id>${opts(null)}</select>`}</div><b class="c">${i.qty}</b><span class="c mut">${prev}</span><input type="number" min="0" max="${rem}" value="${rem}" data-g aria-label="How many given now"${rem?'':' disabled'}></div>`}).join('')}
+  <div style="display:flex;gap:6px;margin:10px 0"><button type="button" class="btn g" id="dAll" style="padding:6px 12px">Give everything left</button><button type="button" class="btn g" id="dNone" style="padding:6px 12px">None this time</button></div>
   <label class="fl"><span>Note (optional): trade server, why something wasn't given…</span><input id="dn" maxlength="400"></label>
   <div class="drop" id="drop" tabindex="0">📸 Add screenshots of the trade: click, drag in, or paste (Ctrl+V)<input type="file" id="dfile" accept="image/*" multiple hidden></div><div class="thumbs" id="dth"></div>
-  <p class="err" id="de"></p><div style="display:flex;gap:8px"><button class="btn" id="dg">Save delivery</button><button class="btn g" id="dc">Cancel</button></div>`;
+  <label class="int-t" style="margin:4px 0 12px"><input type="checkbox" id="dshow" checked> Also send the screenshots to the customer in the chat</label>
+  <p class="err" id="de"></p><div style="display:flex;gap:8px"><button class="btn dlv" id="dg" style="width:auto;margin:0;padding:12px 22px;font-size:15px">Save</button><button class="btn g" id="dc">Cancel</button></div>`;
   if(!d.open)d.showModal();$('#dc').onclick=()=>{d.close();d.style.maxWidth=''};
-  const upd=()=>{let short=0;$$('#dlg .dl').forEach(r=>{const q=+r.querySelector('.oq').textContent,g=Math.min(q,Math.max(0,+r.querySelector('[data-g]').value||0)),s=r.querySelector('.dst');s.textContent=g===q?'✓ All':g===0?'✗ None':'⚠ '+(q-g)+' short';s.className='dst '+(g===q?'ok':g===0?'no':'pt');if(g<q)short++});
-    $('#dg').textContent=short?'Save partial delivery':'Save — fully delivered'};
+  const rows=()=>$$('#dlg .dl2[data-k]');
+  const upd=()=>{let owed=0,now=0;rows().forEach(r=>{const q=+r.dataset.q,p=+r.dataset.p,i=r.querySelector('[data-g]'),g=Math.min(q-p,Math.max(0,+i.value||0)),t=p+g,s=r.querySelector('.dst');now+=g;
+      s.textContent=t>=q?'✓ complete':'⚠ '+(q-t)+' still owed';s.className='dst '+(t>=q?'ok':'pt');owed+=q-t});
+    $('#dg').textContent=owed?`Save · ${owed} still owed`:'✓ Save · order complete';return now};
   $$('#dlg [data-g]').forEach(i=>i.oninput=upd);upd();
-  $('#dAll').onclick=()=>{$$('#dlg .dl').forEach(r=>r.querySelector('[data-g]').value=r.querySelector('.oq').textContent);upd()};
+  $('#dAll').onclick=()=>{rows().forEach(r=>{const i=r.querySelector('[data-g]');i.value=i.max});upd()};
   $('#dNone').onclick=()=>{$$('#dlg [data-g]').forEach(i=>i.value=0);upd()};
-  const addF=fs=>{[...fs].filter(f=>f.type.startsWith('image/')).forEach(f=>{shots.push(f);const u=URL.createObjectURL(f);$('#dth').insertAdjacentHTML('beforeend',`<img src="${u}" alt="">`)})};
+  const addF=fs=>{[...fs].filter(f=>f&&f.type.startsWith('image/')).forEach(f=>{shots.push(f);$('#dth').insertAdjacentHTML('beforeend',`<img src="${URL.createObjectURL(f)}" alt="">`)})};
   $('#drop').onclick=()=>$('#dfile').click();$('#dfile').onchange=e=>addF(e.target.files);
   $('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};$('#drop').ondragleave=()=>$('#drop').classList.remove('on');
   $('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('on');addF(e.dataTransfer.files)};
   d.onpaste=e=>addF([...e.clipboardData.items].filter(i=>i.kind==='file').map(i=>i.getAsFile()));
-  $('#dg').onclick=async()=>{const items=[];$$('#dlg .dl').forEach(r=>{const s=r.querySelector('select'),c=CAT.find(x=>x.id===+s.value),q=+r.querySelector('.oq').textContent;items.push({id:c?c.id:null,n:c?c.n:r.querySelector('small').textContent,qty:q,given:Math.min(q,Math.max(0,+r.querySelector('[data-g]').value||0))})});
+  $('#dg').onclick=async()=>{const items=rows().map(r=>{const k=+r.dataset.k,i=o.items[k],c=CAT.find(x=>x.id===+r.querySelector('[data-id]').value),q=+r.dataset.q,p=+r.dataset.p;
+      return {k,id:c?c.id:null,n:c?c.n:lineName(i),qty:q,give:Math.min(q-p,Math.max(0,+r.querySelector('[data-g]').value||0))}});
+    if(!items.some(x=>x.give>0)&&!confirm('Nothing given in this trade. Save anyway (it only records a note)?'))return;
     $('#dg').disabled=true;$('#de').textContent='';
-    try{for(const f of shots){$('#dg').textContent='Uploading screenshots…';await api.uploadProof(o.ref,f,'Delivery proof')}
+    try{const show=$('#dshow').checked;for(const f of shots){$('#dg').textContent='Uploading screenshots…';if(show)await api.chatImage(o.ref,f,false);else await api.uploadProof(o.ref,f,'Delivery proof')}
       const st=await api.deliver(o.ref,items,$('#dn').value.trim());d.close();d.style.maxWidth='';N.sound('status');
       N.toast(st==='fulfilled'?'Delivered':'Partial delivery saved',o.ref+' · '+STATUS[st].l,STATUS[st].c);await refresh(true);drawChat(true)}
     catch(x){N.sound('error');$('#de').textContent=x.message;$('#dg').disabled=false;upd()}};
@@ -466,7 +527,7 @@ let STK=null,SM=[];
 async function stockView(tab='inv'){
   const d=$('#dlg');d.style.maxWidth='1080px';if(!d.open){d.innerHTML='<p class="mut">Loading stock…</p>';d.showModal()}
   const [items,rows,moves]=await Promise.all([loadItems(),api.staffCatalog().catch(()=>[]),api.stockMoves().catch(()=>[])]);SM=moves;
-  const ov=new Map(rows.map(r=>[r.id,r]));const G={mm2:'MM2',sab:'SAB'};
+  const ov=new Map(rows.map(r=>[r.id,r]));const G={mm2:'MM2',sab:'SAB',gag2:'GAG2'};
   STK=items.map(it=>{const r=ov.get(it.id)||{},q=r.qty??null,low=r.low_at??5;return{...it,q,low,st:q==null?'untracked':q<=0?'out':q<=low?'low':'in'}});
   const since=Date.now()-30*864e5,lost=moves.filter(m=>(m.reason==='missing'||m.reason==='damaged')&&new Date(m.created_at)>since).reduce((a,m)=>a-m.delta,0);
   const sold=moves.filter(m=>m.reason==='delivery'&&new Date(m.created_at)>since).reduce((a,m)=>a-m.delta,0);

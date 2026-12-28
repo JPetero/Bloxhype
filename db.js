@@ -94,6 +94,8 @@ const demo = {
   },
   async shopifyRetry(){ throw new Error('Shopify sync only works once the live database is connected.'); },
   async pay(){ return {pay_url:null, status:'new', paid:false}; },
+  async roblox(){ return {found:false}; },
+  async chatImage(){ throw new Error('Pictures need the live database.'); },
   async paypal(b){ if(b.action === 'ppConfig') return {clientId:null}; throw new Error('PayPal only works once the live database is connected.'); },
   async markPaid(){ throw new Error('Shopify only works once the live database is connected.'); },
   async staffCatalog(){ return demo.catalog(); },
@@ -179,10 +181,22 @@ const live = {
   async paypal(body){ // PayPal checkout: ppConfig / ppCreate / ppCapture (prices are checked on the server)
     const r = await fetch(C.supabaseUrl + '/functions/v1/shopify-sync', {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + C.supabaseKey, apikey:C.supabaseKey}, body:JSON.stringify(body)});
     const j = await r.json().catch(() => ({})); if(!r.ok || j.error) throw new Error(j.error || 'Payment request failed'); return j; },
+  async roblox(user){ return live.paypal({action:'rbxUser', user}); },
+  async chatImage(ref, file, internal){ // picture into the order chat (customers see it unless it's a staff note); a copy is kept with the delivery screenshots
+    const c = await client(), me = await live.me(); if(!me) throw new Error('Signed out');
+    if(file.size > 8e6) throw new Error('Picture is over 8 MB');
+    const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg'), path = `${ref.replace(/[^\w-]/g, '')}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+    const up = await c.storage.from('chat').upload(path, file, {contentType: file.type}); if(up.error) throw new Error(up.error.message);
+    await live.uploadProof(ref, file, internal ? 'Staff note picture' : 'Sent in chat').catch(() => {});
+    return live.staffSend(ref, '[img]' + c.storage.from('chat').getPublicUrl(path).data.publicUrl, internal);
+  },
   async addStaff(s){ return live.teamCall({action:'teamAdd', name:s.name, email:s.email, password:s.pw, role:s.role}); },
   async removeStaff(id){ return live.teamCall({action:'teamRemove', id}); },
   async setRole(id, role){ return live.teamCall({action:'teamRole', id, role}); },
 };
 
-window.BH = {LIVE, STATUS, USER_RE, api: LIVE ? live : demo};
+// chat message body -> HTML: pictures sent by staff show inline, everything else is plain text
+const IMG_PRE = C.supabaseUrl + '/storage/v1/object/public/chat/';
+function msgHTML(b, esc){ const m = /^\[img\](\S+)$/.exec(String(b || '')); return m && m[1].startsWith(IMG_PRE) ? `<a href="${esc(m[1])}" target="_blank" rel="noopener"><img class="mimg" src="${esc(m[1])}" alt="Picture" loading="lazy"></a>` : esc(b); }
+window.BH = {LIVE, STATUS, USER_RE, msgHTML, api: LIVE ? live : demo};
 })();
