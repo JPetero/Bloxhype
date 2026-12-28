@@ -869,8 +869,8 @@ function gun(a,b,c,g){const id='g'+(uid++);return `<svg viewBox="0 0 200 200" ar
 <path d="M96 103Q100 126 120 126H136V111" fill="none" stroke="${b}" stroke-width="5" stroke-linecap="round"/>
 <path d="M32 72H166" stroke="#fff" stroke-width="2" opacity=".5"/><rect x="34" y="56" width="12" height="8" rx="1" fill="${a}"/><rect x="150" y="57" width="8" height="7" fill="${a}"/></g></svg>`}
 
-const G={mm2:{n:'Murder Mystery 2',s:'MM2',blurb:'Godly knives and guns for Murderer and Sheriff rounds.'},sab:{n:'Steal a Brainrot',s:'SAB',blurb:'Rare brainrots and lucky blocks for your base.'}};
-const K={knife:'Knives',gun:'Guns',bundle:'Bundles',brainrot:'Brainrots',block:'Lucky blocks',gear:'Gears'};
+const G={mm2:{n:'Murder Mystery 2',s:'MM2',blurb:'Godly knives and guns for Murderer and Sheriff rounds.'},sab:{n:'Steal a Brainrot',s:'SAB',blurb:'Rare brainrots and lucky blocks for your base.'},gag2:{n:'Grow a Garden 2',s:'GAG2',blurb:'Pets and seeds for your garden.'}};
+const K={knife:'Knives',gun:'Guns',bundle:'Bundles',brainrot:'Brainrots',block:'Lucky blocks',gear:'Gears',pet:'Pets'};
 const R={chroma:'Chroma',ancient:'Ancient',godly:'Godly',legend:'Legendary',rare:'Rare',common:'Common'};
 const RO=Object.keys(R);
 /* Christmas theme: on from Dec 1 to Jan 6 every year, off the rest of the year automatically. */
@@ -944,6 +944,7 @@ const P=[
 {id:117,n:'Tralaledon',p:13.39,was:34.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
 {id:118,n:'La Casa Boo',p:32.89,was:69.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
 {id:119,n:'Celestial Pegasus',p:11.89,was:29.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
+{id:121,n:'Unicorn',p:0.02,g:'gag2',k:'pet',r:'common',e:'🦄',t:'Test'},
 {id:120,n:'Popcuru and Fizzuru (500M/s)',p:5.89,was:14.99,g:'sab',k:'brainrot',r:'godly',e:'✨'},
 {id:71,n:'La Taco Combinasion (35M/s)',img:'images/la-taco-combinasion.webp?v=1',p:17.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',t:'New',grp:'taco',vl:'35M/s'},
 {id:72,n:'La Taco Combinasion (110M/s)',img:'images/la-taco-combinasion.webp?v=1',p:23.99,was:49.99,g:'sab',k:'brainrot',r:'godly',e:'🌮',grp:'taco',vl:'110M/s',alt:1},
@@ -973,7 +974,7 @@ const HIDDEN_GAMES=['mm2'],HIDDEN_IDS=[5,53,1,4,6,21];
 for(let i=P.length-1;i>=0;i--)if(HIDDEN_GAMES.includes(P[i].g)||HIDDEN_IDS.includes(P[i].id)||(P[i].g==='sab'&&!P[i].img))P.splice(i,1);
 P.forEach((p,i)=>{if(p.img){p.svg=p.svg2=`<img class="it" src="${p.img}" alt="">`}else{p.svg=p.art?p.art():null;p.svg2=p.art?p.art():null}p.o=i});
 const byId=id=>P.find(p=>p.id==id);
-const DESC={gear:'A Steal a Brainrot gear, delivered to you through an in-game trade.',knife:'A melee knife for Murderer rounds, delivered to your inventory through an in-game trade.',gun:'A gun skin for Sheriff and Hero rounds, delivered to your inventory through an in-game trade.',bundle:'A matching set of items, traded to you together in one session.',brainrot:'A brainrot for your base, delivered by in-game trade on your server.',block:'A lucky block that opens into a random reward.'};
+const DESC={pet:'A Grow a Garden 2 pet, delivered to you through an in-game trade.',gear:'A Steal a Brainrot gear, delivered to you through an in-game trade.',knife:'A melee knife for Murderer rounds, delivered to your inventory through an in-game trade.',gun:'A gun skin for Sheriff and Hero rounds, delivered to your inventory through an in-game trade.',bundle:'A matching set of items, traded to you together in one session.',brainrot:'A brainrot for your base, delivered by in-game trade on your server.',block:'A lucky block that opens into a random reward.'};
 
 /* ---------- Discount codes: edit these ---------- */
 /* Where customers find promo codes. Replace each url with your real channel link. */
