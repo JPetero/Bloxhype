@@ -48,7 +48,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   u text := trim(coalesce(p_user,'')); c text := upper(trim(coalesce(p_code,'')));
   s spins; h json; ipa text; d date := (now() at time zone 'Asia/Manila')::date;
-  r numeric; slot int; label text; item int; pct int; nm text; ref text; code text; em text := ''; q int; out jsonb;
+  r numeric; slot int; v_label text; v_item int; pct int; nm text; v_ref text; v_code text; em text := ''; q int; out jsonb;
 begin
   if u !~ '^[A-Za-z0-9_]{3,20}$' then raise exception 'Enter your Roblox username (3 to 20 letters, numbers or _).'; end if;
   h := coalesce(current_setting('request.headers', true)::json, '{}'::json);
@@ -70,38 +70,38 @@ begin
   r := random() * 100;
   slot := case when r < 45 then 0 when r < 60 then 1 when r < 82 then 2 when r < 92 then 3
                when r < 95 then 4 when r < 97.5 then 5 when r < 99 then 6 else 7 end;
-  item := case slot when 4 then 152 when 5 then 114 when 6 then 145 when 7 then 163 end;
+  v_item := case slot when 4 then 152 when 5 then 114 when 6 then 145 when 7 then 163 end;
   nm := case slot when 4 then 'Los Candies' when 5 then 'Esok Sekolah' when 6 then 'Mieteteira Bicicleteira' when 7 then 'Chicleteira Noelteira' end;
   -- a brainrot we have none of left becomes 10% off
-  if item is not null then
-    select qty into q from catalog where id = item;
-    if q is not null and q <= 0 then slot := 3; item := null; end if;
+  if v_item is not null then
+    select qty into q from catalog where id = v_item;
+    if q is not null and q <= 0 then slot := 3; v_item := null; end if;
   end if;
 
   if slot = 0 then
-    label := 'Try again tomorrow'; out := jsonb_build_object('slot', 0, 'kind', 'none');
+    v_label := 'Try again tomorrow'; out := jsonb_build_object('slot', 0, 'kind', 'none');
   elsif slot = 1 then
-    code := 'AGAIN-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
-    insert into spins(code, kind, ref, username, email) values (code, 'again', s.ref, u, em);
-    label := 'Spin again'; out := jsonb_build_object('slot', 1, 'kind', 'again', 'code', code);
+    v_code := 'AGAIN-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+    insert into spins(code, kind, ref, username, email) values (v_code, 'again', s.ref, u, em);
+    v_label := 'Spin again'; out := jsonb_build_object('slot', 1, 'kind', 'again', 'code', v_code);
   elsif slot in (2, 3) then
     pct := case slot when 2 then 5 else 10 end;
-    code := 'WIN' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 7));
+    v_code := 'WIN' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 7));
     insert into discount_codes(code, type, value, min_total, label, active, created_by, uses_left, expires_at)
-    values (code, 'pct', pct, null, pct || '% off (prize wheel, ' || u || ')', true, 'Prize wheel', 1, now() + interval '30 days');
-    label := pct || '% off'; out := jsonb_build_object('slot', slot, 'kind', 'pct', 'value', pct, 'code', code);
+    values (v_code, 'pct', pct, null, pct || '% off (prize wheel, ' || u || ')', true, 'Prize wheel', 1, now() + interval '30 days');
+    v_label := pct || '% off'; out := jsonb_build_object('slot', slot, 'kind', 'pct', 'value', pct, 'code', v_code);
   else
-    ref := 'BH-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
+    v_ref := 'BH-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8));
     insert into orders(ref, username, email, items, subtotal, discount, code, total, status, currency, fx)
-    values (ref, u, em, jsonb_build_array(jsonb_build_object('id', item, 'n', '🎡 PRIZE: ' || nm || ' (SAB)', 'qty', 1, 'price', 0)),
+    values (v_ref, u, em, jsonb_build_array(jsonb_build_object('id', v_item, 'n', '🎡 PRIZE: ' || nm || ' (SAB)', 'qty', 1, 'price', 0)),
             0, 0, '', 0, 'pending_fulfillment', 'USD', 1);
-    insert into messages(ref, sender, body) values (ref, 'system', '🎡 You won ' || nm || ' on the Bloxhype prize wheel! A staff member will message you here to trade it to ' || u || '.');
-    insert into messages(ref, sender, body, internal) values (ref, 'system',
+    insert into messages(ref, sender, body) values (v_ref, 'system', '🎡 You won ' || nm || ' on the Bloxhype prize wheel! A staff member will message you here to trade it to ' || u || '.');
+    insert into messages(ref, sender, body, internal) values (v_ref, 'system',
       'Prize wheel win from ' || case s.kind when 'free' then 'a free daily spin' when 'order' then 'the bonus spin of order ' || coalesce(s.ref,'') else 'a "spin again"' || coalesce(' (order ' || s.ref || ')','') end
       || coalesce('. Connection: ' || ipa, '') || '. Deliver it like a normal order.', true);
-    label := nm; code := ref; out := jsonb_build_object('slot', slot, 'kind', 'item', 'label', nm, 'ref', ref);
+    v_label := nm; v_code := v_ref; out := jsonb_build_object('slot', slot, 'kind', 'item', 'label', nm, 'ref', v_ref);
   end if;
-  update spins set used_at = now(), prize = slot, prize_label = label, prize_ref = code where id = s.id;
+  update spins set used_at = now(), prize = slot, prize_label = v_label, prize_ref = v_code where id = s.id;
   return out;
 end $$;
 grant execute on function wheel_spin(text, text) to anon, authenticated;
