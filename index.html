@@ -721,6 +721,46 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 .xmas .logo::after{content:"🎅";position:absolute;top:-10px;left:-8px;font-size:20px;transform:rotate(-18deg);pointer-events:none}
 .xmas .btn:not(.ghost){background:linear-gradient(180deg,#E8274B,#B3122E);box-shadow:0 6px 24px rgba(232,39,75,.28)}
 #snow{position:fixed;inset:0;z-index:25;pointer-events:none}
+#stars{position:fixed;top:0;left:0;width:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
+#hstars{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#ny{position:relative;background:linear-gradient(180deg,var(--bg) 0%,#0B0E26 40%,#151B42 100%);overflow:hidden}
+#ny canvas{display:block;width:100%}
+.ny-re{position:absolute;right:14px;top:12px;font:600 12px var(--sans);color:#CFC8BA;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;cursor:pointer}
+.ny-re:hover{color:#fff;background:rgba(255,255,255,.12)}
+#mute{position:fixed;right:18px;bottom:18px;z-index:61;width:44px;height:44px;border-radius:50%;background:rgba(20,19,23,.92);border:1px solid var(--line);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);backdrop-filter:blur(10px);transition:bottom .25s var(--ease),transform .15s}
+#mute:hover{transform:scale(1.07)}#mute.on{border-color:rgba(47,203,114,.6)}
+#mute .eq{display:flex;gap:3px;align-items:flex-end;height:16px}#mute .eq i{width:3px;background:var(--ok);border-radius:2px;animation:eqb .9s ease-in-out infinite}
+#mute .eq i:nth-child(2){animation-delay:.3s}#mute .eq i:nth-child(3){animation-delay:.6s}
+@keyframes eqb{0%,100%{height:4px}50%{height:16px}}
+body:has(.sbuy.on) #mute{bottom:92px}
+@media(max-width:760px){#mute{bottom:80px;right:12px;width:40px;height:40px}body:has(.sbuy.on) #mute{bottom:150px}}
+@media (prefers-reduced-motion:reduce){#mute .eq i{animation:none;height:10px}}
+.fbar{margin-top:10px;font-size:13px}.fbar .tr{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.fbar .tr i{display:block;height:100%;background:linear-gradient(90deg,#FFC83D,#2FCB72);border-radius:4px;transition:width .4s var(--ease)}
+.frees{display:grid;gap:10px;margin-top:12px}
+.fopt{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:12px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--paper);transition:border-color .2s}
+.fopt:has(input:checked){border-color:#2FCB72;background:rgba(47,203,114,.08)}
+.fopt input{accent-color:#2FCB72;width:18px;height:18px;margin:0}
+.fpics{display:flex;gap:4px}.fpics img,.fpics .fe{width:46px;height:46px;object-fit:contain;border-radius:8px;background:var(--bg-godly);display:grid;place-items:center;font-size:24px}
+.fopt b{font-size:14px;line-height:1.3}.fopt small{font:700 11px var(--sans);letter-spacing:.08em;color:#2FCB72}
+.co-free{color:#2FCB72}
+.spinwon{margin:18px auto 6px;max-width:440px;padding:14px 16px;border-radius:14px;border:1.5px dashed #FFC83D;background:rgba(255,200,61,.08)}
+.spinwon code{font:700 15px var(--sans);color:#FFC83D}
+.whl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:48px;align-items:start;padding:24px 0 96px}
+.wbox{position:relative;max-width:560px;width:100%;margin:0 auto;aspect-ratio:1}
+#wwrap{width:100%;height:100%;filter:drop-shadow(0 20px 50px rgba(232,39,75,.25))}
+.wsvg{width:100%;height:100%;display:block}
+.wsvg .wl{fill:#fff;font:700 13px var(--sans);letter-spacing:.02em}
+.wptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #FFC83D;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.wgo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;border:3px solid #FFC83D;background:linear-gradient(180deg,#E8274B,#B3122E);color:#fff;font:800 clamp(11px,2.2vw,16px) var(--sans);letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.wgo:hover{filter:brightness(1.1)}
+.wside .fl{margin-bottom:12px}
+.werr{color:#ff6b74;font-size:13px;margin:10px 0 0}
+.wres{margin-top:18px;padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--paper);text-align:center}
+.wres.win{border-color:#FFC83D;background:radial-gradient(circle at 50% 0,rgba(255,200,61,.16),var(--paper) 70%)}
+.wres b{font-size:20px;display:block;margin-bottom:6px}.wres p{margin:6px 0 12px;color:var(--ink2)}
+.wodds{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--ink2)}
+.wodds summary{cursor:pointer;font-weight:700;color:var(--ink)}.wodds table{width:100%;margin:10px 0;border-collapse:collapse}.wodds td{padding:5px 0;border-bottom:1px solid var(--line2)}.wodds td:last-child{text-align:right;font-weight:700;color:var(--ink)}
+@media(max-width:860px){.whl{grid-template-columns:1fr;gap:28px}}
 @media (prefers-reduced-motion:reduce){#snow{display:none}.xmas .ann{animation:none}}
 
 /* ---------- premium pass ---------- */
@@ -788,6 +828,7 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 
 <a href="#/shop/sab" data-nav="sab"><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot</a>
 <a href="#/" data-goto="deals">Deals</a>
+<a href="#/spin" data-nav="spin">🎡 Free spin</a>
 </nav>
 <button class="ib burger" id="burger" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
 <a class="logo" href="#/" aria-label="Bloxhype home"><img src="images/logo.png?v=6" alt="Bloxhype"></a>
@@ -805,6 +846,8 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 <button data-tb="bag" onclick="document.getElementById('bagBtn').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Bag<b id="tbc"></b></button>
 </nav>
 
+<!-- freebies per order total (USD, after discounts). The server reads this same list to check every order. -->
+<script id="freebies" type="application/json">{"tiers":[{"min":10,"opts":[{"k":"candies","n":"Los Candies","items":[{"id":152,"n":"Los Candies"}]},{"k":"noel","n":"Chicleteira Noelteira","items":[{"id":163,"n":"Chicleteira Noelteira","e":"🎄"}]}]},{"min":49,"opts":[{"k":"garama500","n":"Garama and Madundung (500M/s)","items":[{"id":93,"n":"Garama and Madundung (500M/s)"}]},{"k":"taco50","n":"La Taco Combinasion (50M/s)","items":[{"id":164,"n":"La Taco Combinasion (50M/s)","e":"🌮"}]},{"k":"eviledon","n":"Eviledon","items":[{"id":64,"n":"Eviledon"}]}]},{"min":100,"opts":[{"k":"phantom2","n":"Phantom La Secret Combinasion + Phantom Lavadorito Spinito","items":[{"id":124,"n":"Phantom La Secret Combinasion"},{"id":111,"n":"Phantom Lavadorito Spinito"}]},{"k":"capitano","n":"Capitano Moby","items":[{"id":116,"n":"Capitano Moby"}]},{"k":"pegasus","n":"Celestial Pegasus + Cyber Spaghetti Tualetti","items":[{"id":119,"n":"Celestial Pegasus"},{"id":105,"n":"Cyber Spaghetti Tualetti"}]},{"k":"rainbow2","n":"Rainbow La Grande Combinasion + Rainbow Ventoliero Pavonero","items":[{"id":150,"n":"Rainbow La Grande Combinasion"},{"id":142,"n":"Rainbow Ventoliero Pavonero"}]},{"k":"jolly","n":"La Jolly Grande (30M/s) + Cursed Esok Sekolah","items":[{"id":67,"n":"La Jolly Grande (30M/s)"},{"id":81,"n":"Cursed Esok Sekolah"}]}]}]}</script>
 <main id="app"></main>
 
 <footer><div class="wrap">
@@ -1123,6 +1166,7 @@ scrollTo(0,0)}
 function parse(){const h=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
 if(h[0]==='item'&&byId(h[1]))return{v:'item',id:+h[1]};
 if(h[0]==='saved')return{v:'saved'};
+if(h[0]==='spin')return{v:'spin',code:(h[1]||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'')};
 if(h[0]==='checkout')return{v:'checkout'};
 if(PAGES[h[0]]&&h.length===1)return{v:'page',k:h[0]};
 if(h.length&&!['shop','item'].includes(h[0])||h[0]==='item')return{v:'404'};
@@ -1135,8 +1179,8 @@ if(prev&&!(prev.v==='shop'&&r.v==='shop')){const np=$('#np');np.classList.remove
 const sameShop=prev&&prev.v==='shop'&&r.v==='shop';
 const doRender=()=>{
 if(window.__r!==r)return;
-if(r.v==='home')home();else if(r.v==='shop')shop(r,sameShop);else if(r.v==='saved')saved();else if(r.v==='checkout')checkout();else if(r.v==='page')page(r.k);else if(r.v==='404')notFound();else item(r.id);
-document.title=(r.v==='item'?byId(r.id).n+' · '+G[byId(r.id).g].n:r.v==='shop'?(r.k!=='all'?K[r.k]+' · ':'')+(r.g!=='all'?G[r.g].n:'Shop all'):r.v==='saved'?'Saved items':r.v==='checkout'?'Checkout':r.v==='page'?PAGES[r.k].t:r.v==='404'?'Page not found':'Curated items for Roblox games')+' — Bloxhype';
+if(r.v==='home')home();else if(r.v==='shop')shop(r,sameShop);else if(r.v==='saved')saved();else if(r.v==='checkout')checkout();else if(r.v==='spin')spinPage(r);else if(r.v==='page')page(r.k);else if(r.v==='404')notFound();else item(r.id);
+document.title=(r.v==='item'?byId(r.id).n+' · '+G[byId(r.id).g].n:r.v==='shop'?(r.k!=='all'?K[r.k]+' · ':'')+(r.g!=='all'?G[r.g].n:'Shop all'):r.v==='saved'?'Saved items':r.v==='checkout'?'Checkout':r.v==='spin'?'Prize wheel':r.v==='page'?PAGES[r.k].t:r.v==='404'?'Page not found':'Curated items for Roblox games')+' — Bloxhype';
 $$('.hnav [data-nav]').forEach(a=>a.classList.toggle('cur',r.v==='shop'&&(a.dataset.nav==='shop'?r.g==='all':a.dataset.nav===r.g)));
 if(!sameShop){const se=document.documentElement;se.style.scrollBehavior='auto';se.scrollTop=0;document.body.scrollTop=0;se.style.scrollBehavior=''}
 reveal();closeAll(true)};
@@ -1368,7 +1412,7 @@ $('#app').innerHTML=`<div class="wrap nf"><span class="nf-n">404</span><h1>Item 
 function checkout(){
 const ids=Object.keys(cart);
 if(!ids.length){$('#app').innerHTML=`<div class="wrap nf"><h1>Your bag is <em>empty</em></h1><p>Add something first, then come back here.</p><a class="btn" href="#/shop">Shop items</a></div>`;return}
-const sub=ids.reduce((a,i)=>a+cart[i]*byId(i).p,0),d=discount(sub),tot=sub-d;
+const sub=ids.reduce((a,i)=>a+cart[i]*byId(i).p,0),d=discount(sub),tot=sub-d,ft=freeTier(tot),fn=freeNext(tot);
 let saved={};try{saved=JSON.parse(localStorage.getItem('bh-buyer')||'{}')}catch(e){}
 $('#app').innerHTML=`<div class="wrap shop-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><span>Checkout</span></nav><h1>Check<em style="font-style:normal;color:var(--accent)">out</em></h1></div>
 <div class="wrap co">
@@ -1381,6 +1425,7 @@ $('#app').innerHTML=`<div class="wrap shop-h"><nav class="crumbs" aria-label="Br
 <label class="fl"><span>Email</span><input name="email" type="email" required value="${esc(saved.email||'')}" placeholder="you@example.com"></label>
 <small class="err" data-for="email">Enter a valid email address.</small>
 <label class="fl"><span>Discord username (optional)</span><input name="discord" maxlength="40" value="${esc(saved.discord||'')}" placeholder="optional"></label></div></div>
+${ft?`<div class="co-s"><span class="co-n">🎁</span><div><h3>Pick your free ${ft.opts.some(o=>o.items.length>1)?'brainrots':'brainrot'}</h3><p>Your order is over ${money(ft.min)}, so this one is on us. It's traded to you with your order.</p><div class="frees">${ft.opts.map((o,i)=>`<label class="fopt"><input type="radio" name="free" value="${o.k}"${i?'':' checked'}><span class="fpics">${o.items.map(freePic).join('')}</span><b>${esc(o.n)}</b><small>FREE</small></label>`).join('')}</div></div></div>`:''}
 <div class="co-s"><span class="co-n">3</span><div><h3>Payment</h3><div class="soon"><b>Secure checkout.</b><span>After you place your order you'll go to our secure payment page. Once it's paid, our staff will message you on your order page to set up your trade.</span></div>
 <label class="chk2"><input type="checkbox" name="ok" required> <span>I understand Bloxhype will never ask for my Roblox password.</span></label>
 <small class="err" data-for="ok">Please tick this box.</small>
@@ -1392,8 +1437,8 @@ $('#app').innerHTML=`<div class="wrap shop-h"><nav class="crumbs" aria-label="Br
 ${ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item/${p.id}" style="--pbg:${bgOf(p)}">${pic(p)}</a><div><h4>${esc(p.n)}</h4><small>${G[p.g].n} · ×${cart[i]}</small></div><span class="lp">${money(p.p*cart[i])}</span></div>`}).join('')}
 <div class="tl"><span>Subtotal</span><span>${money(sub)}</span></div>
 ${d?`<div class="tl disc"><span>Code ${esc(code)}</span><span>−${money(d)}</span></div>`:''}
-<div class="tl tot"><span>Total</span><span>${money(tot)}</span></div>
-<p class="fine" id="payNote">${payCur()!==curr?`Shown in ${curr} for reference. <b>You'll be charged ${moneyIn(tot,payCur())} ${payCur()}</b> at checkout. PayPal or your bank converts it from your own currency automatically.`:`You'll be charged in ${payCur()} at checkout.`}</p>
+${ft?`<div class="tl co-free"><span>🎁 Free brainrot</span><span>FREE</span></div>`:''}<div class="tl tot"><span>Total</span><span>${money(tot)}</span></div>
+${fn?`<p class="fine">🎁 Spend <b>${money(fn.min-tot)}</b> more to get ${ft?'a bigger freebie':'a free brainrot'}.</p>`:''}<p class="fine" id="payNote">${payCur()!==curr?`Shown in ${curr} for reference. <b>You'll be charged ${moneyIn(tot,payCur())} ${payCur()}</b> at checkout. PayPal or your bank converts it from your own currency automatically.`:`You'll be charged in ${payCur()} at checkout.`}</p>
 <a class="ulink" href="#/shop" style="display:inline-block;margin-top:14px">Keep shopping</a></aside>
 </div>`;
 const f=$('#coF');
@@ -1415,6 +1460,7 @@ const v={user:f.user.value.trim(),email:f.email.value.trim(),discord:f.discord.v
 try{localStorage.setItem('bh-buyer',JSON.stringify(v))}catch(e){}
 const btn=$('#coGo');btn.disabled=true;btn.textContent='Placing order…';$('#coErr').hidden=true;
 const order={username:v.user,email:v.email,discord:v.discord,items:ids.map(i=>{const p=byId(i);return{id:p.id,n:`${p.n} (${G[p.g].s})`,qty:cart[i],price:p.p}}),subtotal:+sub.toFixed(2),discount:+d.toFixed(2),code:d?code:'',total:+tot.toFixed(2),currency:payCur(),fx:CUR[payCur()].r,shown:curr};
+const fo=ft&&ft.opts.find(o=>o.k===(f.free&&f.free.value));if(fo)fo.items.forEach(it=>order.items.push({id:it.id,n:`🎁 FREE: ${it.n} (SAB)`,qty:1,price:0,free:fo.k}));
 BH.api.placeOrder(order).then(ref=>{
 for(const k in cart)delete cart[k];code='';save();drawBag();
 try{localStorage.setItem('bh-pending',JSON.stringify({ref,user:v.user,t:Date.now()}))}catch(e){}
@@ -1426,10 +1472,10 @@ BH.api.paypal({action:'ppConfig'}).catch(()=>({})).then(c=>c&&c.clientId?payPal(
 scrollTo({top:0,behavior:'smooth'});
 }).catch(x=>{btn.disabled=false;btn.textContent='Place order';const e=$('#coErr');e.textContent='Could not place your order: '+x.message+'. Please try again.';e.hidden=false})}}
 
-function paidView(ref,user){const link=`orders.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(ref)}`;
+function paidView(ref,user,spin){const link=`orders.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(ref)}`;
 return `<div class="ok">✓</div><h2>Payment received</h2><p>Your order number is</p><button class="ref" id="refB" title="Copy order number">${ref}</button>
 <p>Our staff will set up your trade with <b>${esc(user)}</b>. Chat with them on your order page.</p><a class="btn" href="${link}">Open my order &amp; chat</a> <a class="btn" style="background:transparent;color:inherit;border:1.5px solid currentColor" href="receipt.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(ref)}" target="_blank" rel="noopener">View receipt</a>
-<p class="fine">Save your order number. You can always find this order under <a class="ulink" href="orders.html">Track my order</a> with your Roblox username and order number or email.</p>`}
+${spin?`<div class="spinwon">🎡 <b>Bonus spin unlocked!</b><br>Your code: <code>${esc(spin)}</code><br><a class="btn" style="margin-top:10px" href="#/spin/${encodeURIComponent(spin)}">Spin the prize wheel</a></div>`:''}<p class="fine">Save your order number. You can always find this order under <a class="ulink" href="orders.html">Track my order</a> with your Roblox username and order number or email.</p>`}
 /* PayPal checkout on the page: PayPal account, or debit/credit card without an account */
 function payPal(ref,user,cid){const box=$('#doneBox');if(!box)return;
 box.innerHTML=`<div class="ok">🔒</div><h2>Almost done</h2><p>Pay securely below with PayPal or a debit/credit card (no PayPal account needed). Your order number appears here as soon as you've paid.</p>
@@ -1437,8 +1483,8 @@ box.innerHTML=`<div class="ok">🔒</div><h2>Almost done</h2><p>Pay securely bel
 const err=m=>{const e=$('#ppE');e.textContent=m;e.hidden=false};
 const go=()=>{$('#ppB').innerHTML='';paypal.Buttons({style:{layout:'vertical',shape:'rect',label:'pay'},
   createOrder:()=>BH.api.paypal({action:'ppCreate',ref,user}).then(r=>r.id),
-  onApprove:d=>BH.api.paypal({action:'ppCapture',ref,user,id:d.orderID}).then(()=>{try{localStorage.removeItem('bh-pending')}catch(e){}
-    box.innerHTML=paidView(ref,user);$('#refB').onclick=()=>{try{navigator.clipboard.writeText(ref)}catch(e){}toast('<span>Order number copied</span>')}}).catch(x=>err(x.message)),
+  onApprove:d=>BH.api.paypal({action:'ppCapture',ref,user,id:d.orderID}).then(r=>{try{localStorage.removeItem('bh-pending')}catch(e){}
+    box.innerHTML=paidView(ref,user,r&&r.spin);$('#refB').onclick=()=>{try{navigator.clipboard.writeText(ref)}catch(e){}toast('<span>Order number copied</span>')}}).catch(x=>err(x.message)),
   onError:()=>err('Payment could not be completed. Please try again or use another card.')}).render('#ppB')};
 if(window.paypal)return go();
 const s=document.createElement('script');s.src=`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cid)}&currency=USD&intent=capture&enable-funding=card,venmo&components=buttons`;
@@ -1451,6 +1497,62 @@ function watchPay(ref,user,onPage){let tries=0,opened=false;const tick=()=>BH.ap
   const b=$('#payB');if(b&&r&&r.pay_url&&!opened){opened=true;b.href=r.pay_url;b.textContent='Pay now';b.style.opacity='';b.style.pointerEvents='';b.onclick=()=>{b.textContent='Waiting for payment…'}}
   if(r&&r.error&&b){b.textContent='Checkout is having trouble. Please try again shortly.'}
   if(onPage||tries<3)setTimeout(tick,++tries<40?3000:10000)}).catch(()=>setTimeout(tick,5000));tick()}
+/* ---------- FREEBIES ($10 / $49 / $100 tiers, checked again on the server against what was paid) ---------- */
+const FREE=(()=>{try{return JSON.parse(document.getElementById('freebies').textContent).tiers}catch(e){return[]}})();
+const freeTier=t=>FREE.filter(x=>t>=x.min).pop(),freeNext=t=>FREE.find(x=>t<x.min);
+const freePic=it=>{const p=byId(it.id);return p&&p.img?`<img src="${p.img}" alt="" loading="lazy">`:`<span class="fe">${it.e||(p&&p.e)||'🎁'}</span>`};
+function freeBar(tot){const ft=freeTier(tot),fn=freeNext(tot);
+  const msg=!ft?`🎁 Spend <b>${money(fn.min-tot)}</b> more to get a <b>free brainrot</b>`:fn?`🎉 <b>Free brainrot unlocked!</b> Spend ${money(fn.min-tot)} more for ${fn.min>=100?'2 free brainrots':'a bigger one'}`:`🎉 <b>Top freebie unlocked:</b> pick your free brainrots at checkout`;
+  const lo=ft?ft.min:0,hi=fn?fn.min:lo||1;return `<div class="fbar">${msg}<div class="tr"><i style="width:${fn?Math.max(4,(tot-lo)/(hi-lo)*100):100}%"></i></div></div>`}
+
+/* ---------- PRIZE WHEEL ---------- */
+/* wheel slots clockwise from the top; s = the prize number the server returns (the server decides every spin) */
+const WHEEL=[{s:0,t:'Try again tomorrow',e:'😴',c:'#26222E'},{s:4,t:'Los Candies',id:152,c:'#B3122E'},{s:2,t:'5% off',e:'🏷️',c:'#0F6B3A'},{s:5,t:'Esok Sekolah',id:114,c:'#8E1530'},
+  {s:1,t:'Spin again!',e:'🔁',c:'#B07A00'},{s:6,t:'Mieteteira',id:145,c:'#B3122E'},{s:3,t:'10% off',e:'💸',c:'#0F6B3A'},{s:7,t:'Chicleteira Noelteira',e:'🎄',c:'#8E1530'}];
+const ODDS=[['😴 Try again tomorrow',45],['🔁 Spin again',15],['🏷️ 5% off your next order',22],['💸 10% off your next order',10],['🍬 Los Candies',3],['🏫 Esok Sekolah',2.5],['🚲 Mieteteira Bicicleteira',1.5],['🎄 Chicleteira Noelteira',1]];
+let wheelRot=0;
+function wheelSVG(){const n=WHEEL.length,a=2*Math.PI/n,R=190;let s='';
+  WHEEL.forEach((w,i)=>{const a0=i*a-Math.PI/2,a1=a0+a,f=v=>v.toFixed(2);
+    s+=`<path d="M0 0L${f(Math.cos(a0)*R)} ${f(Math.sin(a0)*R)}A${R} ${R} 0 0 1 ${f(Math.cos(a1)*R)} ${f(Math.sin(a1)*R)}Z" fill="${w.c}" stroke="rgba(247,241,227,.35)" stroke-width="2"/>`;
+    const p=w.id&&byId(w.id),words=w.t.split(' ');
+    s+=`<g transform="rotate(${(i+.5)*360/n})">${p&&p.img?`<image href="${p.img}" x="-27" y="-170" width="54" height="54"/>`:`<text y="-128" text-anchor="middle" font-size="34">${w.e}</text>`}<text y="${words.length>2?-98:-92}" text-anchor="middle" class="wl">${words.map((d,j)=>`<tspan x="0" dy="${j?14:0}">${esc(d)}</tspan>`).join('')}</text></g>`});
+  return `<svg viewBox="-206 -206 412 412" class="wsvg" id="wsvg" style="transform:rotate(${wheelRot}deg)"><circle r="198" fill="#141317" stroke="#FFC83D" stroke-width="6"/>${s}<circle r="30" fill="#141317" stroke="#FFC83D" stroke-width="4"/>${Array.from({length:16},(_,i)=>`<circle cx="${(Math.cos(i/16*6.283)*194).toFixed(1)}" cy="${(Math.sin(i/16*6.283)*194).toFixed(1)}" r="3.5" fill="#FFF4C2"/>`).join('')}</svg>`}
+function spinPage(r){let saved={};try{saved=JSON.parse(localStorage.getItem('bh-buyer')||'{}')}catch(e){}
+$('#app').innerHTML=`<div class="wrap shop-h"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/">Home</a><span>/</span><span>Prize wheel</span></nav><h1>Prize <em style="font-style:normal;color:var(--accent)">wheel</em></h1><p>Everyone gets a <b>free spin every day</b>. Every order you pay for also gives you a bonus spin code.</p></div>
+<div class="wrap whl">
+<div class="wbox"><div class="wptr" aria-hidden="true"></div><div id="wwrap">${wheelSVG()}</div><button class="wgo" id="wGo" aria-label="Spin the wheel">SPIN</button></div>
+<div class="wside"><form id="wF" novalidate>
+<label class="fl"><span>Roblox username</span><input name="user" required maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" value="${esc(saved.user||'')}" placeholder="e.g. Builderman"></label>
+<label class="fl"><span>Bonus spin code (optional)</span><input name="code" maxlength="30" autocomplete="off" value="${esc(r.code||'')}" placeholder="Leave empty for today's free spin"></label>
+<button class="btn" type="submit" id="wBtn" style="width:100%">${r.code?'Use my bonus spin':'Spin for free'}</button>
+<p class="werr" id="wErr" role="alert" hidden></p></form>
+<div class="wres" id="wRes" role="status" hidden></div>
+<details class="wodds"><summary>Odds and rules</summary><table>${ODDS.map(([t,p])=>`<tr><td>${t}</td><td>${p}%</td></tr>`).join('')}</table>
+<p>No purchase needed: everyone gets one free spin a day (it resets at midnight, Philippine time). Each paid order also gets one bonus spin code for the Roblox username on the order. The odds are the same for every spin. Brainrot prizes are traded to the username you spin with, through your order chat. Discount codes work once and last 30 days. Prizes can't be swapped for cash. We may cancel prizes won by abusing the wheel (for example, many accounts from one person).</p></details>
+</div></div>`;
+const f=$('#wF'),go=$('#wBtn'),res=$('#wRes'),err=$('#wErr');let busy=false;
+$('#wGo').onclick=()=>f.requestSubmit();
+f.onsubmit=async e=>{e.preventDefault();if(busy)return;err.hidden=true;
+  const user=f.user.value.trim(),code=f.code.value.trim().toUpperCase();
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(user)){err.textContent='Enter your Roblox username (3 to 20 letters, numbers or _).';err.hidden=false;f.user.focus();return}
+  busy=true;go.disabled=true;go.textContent='Spinning…';res.hidden=true;
+  try{const r=await BH.api.spin(user,code);
+    const pos=Math.max(0,WHEEL.findIndex(w=>w.s===r.slot)),jit=(Math.random()-.5)*30;
+    wheelRot=wheelRot-((wheelRot%360)+360)%360+360*6+(360-(pos+.5)*45)+jit;
+    const sv=$('#wsvg');sv.style.transition='transform 5.2s cubic-bezier(.15,.7,.1,1)';sv.style.transform=`rotate(${wheelRot}deg)`;
+    try{localStorage.setItem('bh-buyer',JSON.stringify({...saved,user}))}catch(e){}
+    await new Promise(ok=>setTimeout(ok,still?300:5400));
+    f.code.value='';let h='';
+    if(r.slot===0)h=`<b>😴 Not this time.</b><p>Come back tomorrow for another free spin. Every order also gives you a bonus spin.</p><a class="btn ghost" href="#/shop">Shop brainrots</a>`;
+    else if(r.slot===1){f.code.value=r.code;h=`<b>🔁 Spin again!</b><p>You got another spin. Press the button to use it.</p>`}
+    else if(r.kind==='pct')h=`<b>🎉 You won ${r.value}% off!</b><p>Your code works once on your next order and lasts 30 days:</p><button class="ref" id="wCode" title="Copy code">${esc(r.code)}</button><p class="fine">Enter it in your bag under Discount code.</p><a class="btn" href="#/shop">Shop now</a>`;
+    else if(r.kind==='item')h=`<b>🎉 You won ${esc(r.label)}!</b><p>We made a free order for it: <b>${esc(r.ref)}</b>. Our staff will trade it to <b>${esc(user)}</b>. Chat with them on your order page.</p><a class="btn" href="orders.html?user=${encodeURIComponent(user)}&ref=${encodeURIComponent(r.ref)}">Open my prize order</a>`;
+    res.innerHTML=h;res.hidden=false;res.classList.toggle('win',r.slot>1);
+    const wc=$('#wCode');if(wc)wc.onclick=()=>{try{navigator.clipboard.writeText(r.code)}catch(e){}toast('<span>Code copied</span>')};
+    go.textContent=r.slot===1?'Spin again!':'Spin for free'}
+  catch(x){err.textContent=x.message.replace(/^.*?:\s(?=[A-Z])/,'');err.hidden=false;go.textContent=f.code.value?'Use my bonus spin':'Spin for free'}
+  busy=false;go.disabled=false};
+f.code.oninput=()=>{if(!busy)go.textContent=f.code.value.trim()?'Use my bonus spin':'Spin for free'}}
 /* ---------- bag ---------- */
 /* Bundle deal: 2+ items in the bag = 10% off (the server applies the same rule). Codes then apply to the rest. */
 const BUNDLE_MIN=2,BUNDLE_PCT=10;
@@ -1464,6 +1566,7 @@ $('#bagn').textContent=n?`(${n})`:'';
 $('#lines').innerHTML=ids.length?ids.map(i=>{const p=byId(i);return `<div class="li"><a class="th" href="#/item/${p.id}" style="--pbg:${bgOf(p)}">${pic(p)}</a><div><h4><a href="#/item/${p.id}">${esc(p.n)}</a></h4><small>${G[p.g].n}</small><div class="q"><button data-q="${i}" data-d="-1" aria-label="Decrease ${esc(p.n)}">−</button><span>${cart[i]}</span><button data-q="${i}" data-d="1" aria-label="Increase ${esc(p.n)}">+</button></div><button class="rm" data-rm="${i}">Remove</button></div><span class="lp">${money(p.p*cart[i])}</span></div>`}).join(''):`<div class="bag-empty"><h3>Your bag is empty</h3><p>Start with this season’s most wanted.</p><a class="btn" href="#/shop">Shop the collection</a></div>`;
 const left=BONUS-sub;
 const need=BUNDLE_MIN-n;$('#prog').innerHTML=ids.length?(need>0?`🎁 Add ${need} more item${need>1?'s':''} to unlock the <b>bundle deal: ${BUNDLE_PCT}% off</b>`:`🎉 <b>Bundle deal unlocked:</b> ${BUNDLE_PCT}% off your bag`)+`<div class="tr"><i style="width:${Math.min(100,n/BUNDLE_MIN*100)}%"></i></div>`:'';
+if(ids.length)$('#prog').insertAdjacentHTML('beforeend',freeBar(sub-d));
 $('#prog').style.display=ids.length?'':'none';
 $('#bagf').style.display=ids.length?'':'none';
 $('#sub').textContent=money(sub);
@@ -1515,7 +1618,7 @@ $('#sIn').oninput=search;
 $('#sOut').onclick=e=>{const s=e.target.closest('[data-s]');if(s){$('#sIn').value=s.dataset.s;search()}};
 
 /* mobile menu */
-$('#mnav').innerHTML=`<a href="#/shop">Shop all<small>${P.length}</small></a><a href="#/shop/sab"><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot<small>${P.filter(p=>p.g==='sab').length}</small></a><a href="#/shop/all/all/new">New in</a><a href="#/shop/all/all/sale">On sale</a><hr><div class="sub">${Object.entries(K).filter(([k])=>P.some(p=>p.k===k)).map(([k,n])=>`<a href="#/shop/all/${k}">${n}</a>`).join('')}</div>`;
+$('#mnav').innerHTML=`<a href="#/shop">Shop all<small>${P.length}</small></a><a href="#/shop/sab"><img class="gi" src="images/game-sab.jpg" alt=""> Steal a Brainrot<small>${P.filter(p=>p.g==='sab').length}</small></a><a href="#/shop/all/all/new">New in</a><a href="#/shop/all/all/sale">On sale</a><a href="#/spin">🎡 Free daily spin</a><hr><div class="sub">${Object.entries(K).filter(([k])=>P.some(p=>p.k===k)).map(([k,n])=>`<a href="#/shop/all/${k}">${n}</a>`).join('')}</div>`;
 
 /* mega feature */
 $('#mfeat').innerHTML=[64,62].map(id=>{const p=byId(id);return `<a href="#/item/${id}"><div class="tile" style="background:${bgOf(p)}">${p.svg?p.svg2:`<span class="emo" style="font-size:90px">${p.e}</span>`}</div><p><b>${p.n}</b><br><span style="color:var(--mut)">${money(p.p)}</span></p></a>`}).join('');
@@ -1533,7 +1636,7 @@ try{localStorage.setItem('bh-curmode',curMode);localStorage.setItem('bh-cur',cur
 if(curMode==='manual'&&curr!==payCur())toast(`<span>Showing prices in ${curr}. Checkout is charged in ${payCur()}, converted automatically by PayPal or your bank.</span>`)};
 const tb=()=>{const h=location.hash||'#/';const k=h.startsWith('#/shop')||h.startsWith('#/item')?'shop':h.startsWith('#/saved')?'saved':'home';document.querySelectorAll('.tabbar [data-tb]').forEach(e=>e.classList.toggle('on',e.dataset.tb===k));const bc=document.getElementById('bagc'),t=document.getElementById('tbc');if(bc&&t)t.textContent=bc.textContent==='0'?'':bc.textContent};
 addEventListener('hashchange',tb);setInterval(tb,800);tb()})();
-const ANN=(XMAS?['🎄 Happy holidays from Bloxhype! Holiday deals on brainrots']:[]).concat(['🔥 Cheap brainrots, delivered in minutes','🔒 Secure checkout with PayPal or any card','We never ask for your password. Ever.','New in: Eviledon, Chipso and Queso, Mariachi Corazoni, Los Puggies']);
+const ANN=(XMAS?['🎄 Happy holidays from Bloxhype! Holiday deals on brainrots']:[]).concat(['🔥 Cheap brainrots, delivered in minutes','🎡 Free daily spin: win brainrots and discounts','🎁 Free brainrot on every order over $10','🔒 Secure checkout with PayPal or any card','We never ask for your password. Ever.','New in: Eviledon, Chipso and Queso, Mariachi Corazoni, Los Puggies']);
 $('#ann').innerHTML=ANN.map((a,i)=>`<span class="${i?'':'on'}">${a}</span>`).join('');
 let ai=0;if(!still)setInterval(()=>{const s=$$('#ann span');s[ai].classList.remove('on');s[ai].classList.add('out');const o=ai;setTimeout(()=>s[o].classList.remove('out'),700);ai=(ai+1)%s.length;s[ai].classList.add('on')},4000);
 
@@ -1571,7 +1674,14 @@ try{const pd=JSON.parse(localStorage.getItem('bh-pending')||'null');if(pd&&pd.re
 const c=document.createElement('canvas');c.id='snow';c.setAttribute('aria-hidden','true');document.body.appendChild(c);const x=c.getContext('2d');let W,H,F=[];
 const size=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);const n=Math.min(110,Math.round(W/12));F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,s:.3+Math.random()*.9,d:Math.random()*6.28}))};
 size();addEventListener('resize',size);
-(function t(){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();for(const f of F){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.moveTo(f.x,f.y);x.arc(f.x,f.y,f.r,0,6.28)}x.fill()}requestAnimationFrame(t)})()})();
+(function t(){if(!document.hidden){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();for(const f of F){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}x.moveTo(f.x,f.y);x.arc(f.x,f.y,f.r,0,6.28)}x.fill();bigs()}requestAnimationFrame(t)})();
+/* now and then a big flake drifts down, close enough to see its six arms */
+function flake(b){const r=b.r;x.save();x.translate(b.x,b.y);x.rotate(b.a);x.globalAlpha=b.o;x.strokeStyle='#fff';x.lineWidth=Math.max(1,r/9);x.lineCap='round';x.beginPath();
+  for(let k=0;k<6;k++){x.moveTo(0,0);x.lineTo(r,0);x.moveTo(r*.5,0);x.lineTo(r*.72,r*.2);x.moveTo(r*.5,0);x.lineTo(r*.72,-r*.2);x.moveTo(r*.78,0);x.lineTo(r*.92,r*.12);x.moveTo(r*.78,0);x.lineTo(r*.92,-r*.12);x.rotate(Math.PI/3)}
+  x.stroke();x.beginPath();x.arc(0,0,r*.14,0,6.28);x.stroke();x.restore()}
+var B=Array.from({length:W<700?3:5},()=>({w:Math.random()*9000})),lt=performance.now();
+function bigs(){if(!B)return;const now=performance.now(),dt=Math.min(100,now-lt);lt=now;for(const b of B){if(b.w>0){b.w-=dt;if(b.w<=0)Object.assign(b,{x:Math.random()*W,y:-20,r:7+Math.random()*7,s:.35+Math.random()*.35,a:Math.random()*6,va:(Math.random()-.5)*.012,d:Math.random()*6,o:.55+Math.random()*.35});continue}
+  b.y+=b.s;b.d+=.008;b.x+=Math.sin(b.d)*.5;b.a+=b.va;flake(b);if(b.y>H+20)b.w=3000+Math.random()*9000}}})();
 </script>
 <script>
 /* Christmas garland: a wire hanging under the header in loops, with glass bulbs.
@@ -1653,6 +1763,141 @@ async function loadProof(){const box=document.getElementById('proof');if(!box)re
     el.classList.add('on');setTimeout(()=>el.classList.remove('on'),6000)};
   setTimeout(()=>{show();setInterval(show,28000)},9000)})();
 loadProof();
+</script>
+<script>
+/* starry night at the top of the screen: twinkling stars, now and then one flares up bright.
+   One canvas sits behind the page; the header gets a copy of its top strip so the stars show through it too. */
+(function(){if(!document.documentElement.classList.contains('xmas')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const c=document.createElement('canvas');c.id='stars';c.setAttribute('aria-hidden','true');document.body.prepend(c);const x=c.getContext('2d');
+const hdr=document.getElementById('hdr'),hc=document.createElement('canvas');hc.id='hstars';hc.setAttribute('aria-hidden','true');hdr&&hdr.prepend(hc);const hx=hc.getContext('2d');
+let W,H,R,S=[],fl=null,next=1500,last=0,skip=0;
+const TINT=['255,255,255','255,255,255','210,225,255','255,240,200'];
+function size(){R=Math.min(devicePixelRatio||1,2);W=innerWidth;H=Math.min(innerHeight*.6,560);c.width=W*R;c.height=H*R;c.style.height=H+'px';x.setTransform(R,0,0,R,0,0);
+  if(hdr){hc.width=W*R;hc.height=hdr.offsetHeight*R}
+  const n=Math.min(220,Math.round(W*H/3600));S=Array.from({length:n},()=>({x:Math.random()*W,y:Math.pow(Math.random(),1.3)*H,r:.55+Math.random()*1.25,a:.4+Math.random()*.6,sp:.6+Math.random()*2.2,ph:Math.random()*6.28,c:TINT[Math.random()*TINT.length|0]}))}
+size();addEventListener('resize',size);
+function glint(s,k){const r=s.r*(2+k*5),L=r*(3+k*5);x.save();x.translate(s.x,s.y);
+  const g=x.createRadialGradient(0,0,0,0,0,L*.7);g.addColorStop(0,`rgba(${s.c},${.9*k})`);g.addColorStop(.25,`rgba(${s.c},${.25*k})`);g.addColorStop(1,`rgba(${s.c},0)`);
+  x.fillStyle=g;x.beginPath();x.arc(0,0,L*.7,0,6.28);x.fill();
+  x.strokeStyle=`rgba(255,255,255,${.85*k})`;x.lineWidth=1;x.beginPath();x.moveTo(-L,0);x.lineTo(L,0);x.moveTo(0,-L);x.lineTo(0,L);x.stroke();
+  x.globalAlpha=.6*k;x.rotate(.785);x.beginPath();x.moveTo(-L*.45,0);x.lineTo(L*.45,0);x.moveTo(0,-L*.45);x.lineTo(0,L*.45);x.stroke();x.restore()}
+function frame(t){requestAnimationFrame(frame);if(document.hidden||(skip=(skip+1)%2))return; // ~30 fps is plenty for stars
+  const dt=Math.min(100,t-last);last=t;x.clearRect(0,0,W,H);
+  for(const s of S){const a=s.a*(.55+.45*Math.sin(t/1000*s.sp+s.ph));x.fillStyle=`rgba(${s.c},${a})`;x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}
+  next-=dt;if(!fl&&next<=0){fl={s:S[Math.random()*S.length|0],t:0,d:1100+Math.random()*900};next=1400+Math.random()*3200}
+  if(fl){fl.t+=dt;const u=fl.t/fl.d,k=Math.sin(Math.min(1,u)*Math.PI);glint(fl.s,k);if(u>=1)fl=null}
+  if(hdr&&scrollY<H){const top=hdr.getBoundingClientRect().top,h=hdr.offsetHeight;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,hc.width,hc.height);if(top<H)hx.drawImage(c,0,top*R,W*R,h*R,0,0,W*R,h*R)}
+  else if(hdr)hx.clearRect(0,0,hc.width,hc.height)}
+requestAnimationFrame(frame)})();
+</script>
+<script>
+/* Happy New Year show at the bottom of the page: a blocky guy with bacon hair runs in, plants a firework,
+   lights it, steps aside and waves while the sky fills with fireworks. Runs from Dec 26 to Jan 6, only while on screen. */
+(function(){const d=new Date(),m=d.getMonth(),n=d.getDate();if(!((m===11&&n>=26)||(m===0&&n<=6)))return;
+const YEAR=m===11?d.getFullYear()+1:d.getFullYear(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sec=document.createElement('section');sec.id='ny';sec.setAttribute('aria-label','Happy New Year '+YEAR);
+sec.innerHTML=`<canvas aria-hidden="true"></canvas><p class="sr">Happy New Year ${YEAR} from Bloxhype</p><button class="ny-re" type="button">↻ Again</button>`;
+const ft=document.querySelector('footer');ft.parentNode.insertBefore(sec,ft);
+const c=sec.querySelector('canvas'),x=c.getContext('2d');let W,H,R,u,t0=null,inView=false,run=false,last=0;
+let parts=[],rockets=[],texts=[],launched=0,nextAuto=0;
+const COL=['#FF3B47','#FFC83D','#2FCB72','#4FB3FF','#FF7AD9','#B9A3FF','#FFFFFF','#FF9A2F'];
+function size(){R=Math.min(devicePixelRatio||1,2);W=sec.clientWidth;H=W<640?250:300;c.width=W*R;c.height=H*R;c.style.height=H+'px';x.setTransform(R,0,0,R,0,0);u=H/300}
+size();addEventListener('resize',()=>{size();if(!run)draw(still?99:0)});
+const G=()=>H-40*u; // ground line
+const ease=v=>v<0?0:v>1?1:v*v*(3-2*v);
+/* the guy: original blocky figure, brown wavy "bacon" hair, teal shirt */
+function guy(px,face,leg,armL,armR,crouch){const s=u*1.35,gy=G();x.save();x.translate(px,gy);
+  const legH=24*s,body=26*s,head=22*s,y0=-legH-body+crouch*8*s;
+  const rect=(cx,cy,w,h,col,rot=0,ox=0,oy=0)=>{x.save();x.translate(cx+ox,cy+oy);x.rotate(rot);x.fillStyle=col;x.fillRect(-ox,-oy,w,h);x.restore()};
+  x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(0,2,20*s,4*s,0,0,6.28);x.fill();
+  // legs (pivot at hip)
+  [[-9*s,leg],[1*s,-leg]].forEach(([lx,r])=>{x.save();x.translate(lx+4*s,y0+body);x.rotate(r);x.fillStyle='#2B3A67';x.fillRect(-4*s,0,8*s,legH-crouch*8*s);x.fillStyle='#1A1A22';x.fillRect(-4*s,legH-crouch*8*s-4*s,8*s,4*s);x.restore()});
+  // back arm, torso, front arm
+  const arm=(ax,r)=>{x.save();x.translate(ax,y0+3*s);x.rotate(r);x.fillStyle='#F2C9A0';x.fillRect(-3.5*s,14*s,7*s,8*s);x.fillStyle='#22A6B3';x.fillRect(-3.5*s,0,7*s,15*s);x.restore()};
+  arm(-15*s,armL);
+  x.fillStyle='#22A6B3';x.fillRect(-11*s,y0,22*s,body);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(-11*s,y0,22*s,4*s);
+  arm(15*s,armR);
+  // head
+  const hy=y0-head-1*s;x.fillStyle='#F2C9A0';x.fillRect(-head/2,hy,head,head);
+  // face (looks the way he moves)
+  const fx=face*3*s;x.fillStyle='#1B1B1F';x.fillRect(-6*s+fx,hy+9*s,3*s,4*s);x.fillRect(3*s+fx,hy+9*s,3*s,4*s);
+  x.strokeStyle='#1B1B1F';x.lineWidth=1.6*s;x.beginPath();x.arc(fx,hy+14*s,4*s,.2,Math.PI-.2);x.stroke();
+  // bacon hair: wavy brown strips over the top and side
+  const strip=(y,col,amp)=>{x.fillStyle=col;x.beginPath();x.moveTo(-head/2-2*s,y);for(let i=0;i<=8;i++){x.lineTo(-head/2-2*s+i*(head+4*s)/8,y+(i%2?amp:-amp)*s)}
+    for(let i=8;i>=0;i--){x.lineTo(-head/2-2*s+i*(head+4*s)/8,y+4*s+(i%2?amp:-amp)*s)}x.closePath();x.fill()};
+  strip(hy-3*s,'#6B3B1F',1.6);strip(hy+1*s,'#B06A3B',1.6);strip(hy+5*s,'#6B3B1F',1.4);
+  x.fillStyle='#6B3B1F';x.fillRect(-head/2-2*s,hy-3*s,4*s,13*s);x.fillRect(head/2-2*s,hy-3*s,4*s,10*s);
+  x.restore()}
+function stick(px,lit){const gy=G();x.fillStyle='#8B5A2B';x.fillRect(px-1.5*u,gy-34*u,3*u,34*u);
+  if(lit!==false){x.fillStyle='#E8274B';x.fillRect(px-5*u,gy-58*u,10*u,26*u);x.fillStyle='#FFC83D';x.fillRect(px-5*u,gy-50*u,10*u,4*u);
+    x.fillStyle='#E8274B';x.beginPath();x.moveTo(px-6*u,gy-58*u);x.lineTo(px,gy-68*u);x.lineTo(px+6*u,gy-58*u);x.fill()}}
+function burst(bx,by,col,big){const n=big?90:60;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(big?3.6:2.6)*u*(.35+Math.random()*.75);
+  parts.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,dl:.010+Math.random()*.012,c:Math.random()<.25?'#FFFFFF':col,g:Math.random()<.3})}}
+function launch(px){rockets.push({x:px,y:G()-60*u,vx:(Math.random()-.5)*1.4*u,vy:-(6.2+Math.random()*1.6)*u,c:COL[Math.random()*COL.length|0],big:Math.random()<.35})}
+function scene(t){const gy=G(),mid=W/2;
+  // sky + ground
+  x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';x.fillRect(0,gy,W,H-gy);
+  x.fillStyle='rgba(185,163,255,.12)';x.fillRect(0,gy,W,3*u);
+  // timeline
+  let gx,face=1,leg=0,aL=0,aR=0,cr=0,planted=t>3.2,hold=t>2.6&&t<=3.2;
+  if(t<2.6){const k=ease(t/2.6);gx=-40+(mid-30*u+40)*k;const ph=t*14;leg=Math.sin(ph)*.7;aL=-Math.sin(ph)*.8;aR=Math.sin(ph)*.8}
+  else if(t<3.4){gx=mid-30*u;cr=Math.sin((t-2.6)/.8*Math.PI);aR=-.9*cr}
+  else if(t<4.4){gx=mid-30*u;cr=.6;aR=-1.2+Math.sin(t*20)*.08} // lighting the fuse
+  else if(t<5.4){const k=ease((t-4.4)/1);gx=mid-30*u-(70*u)*k;face=-1;const ph=t*14;leg=Math.sin(ph)*.6*(1-k);aL=-Math.sin(ph)*.6*(1-k)}
+  else{gx=mid-100*u;face=0;aR=-2.6+Math.sin(t*7)*.45} // wave to the audience
+  if(planted)stick(mid,launched===0);
+  guy(gx,face,leg,aL,aR,cr);
+  if(hold){x.fillStyle='#8B5A2B';x.fillRect(gx+20*u,G()-86*u,3*u,34*u);x.fillStyle='#E8274B';x.fillRect(gx+16.5*u,G()-108*u,10*u,24*u)}
+  if(t>3.4&&t<4.6){for(let i=0;i<3;i++)parts.push({x:mid+(Math.random()-.5)*4*u,y:gy-34*u,vx:(Math.random()-.5)*1.6*u,vy:-Math.random()*1.8*u,l:.7,dl:.06,c:'#FFC83D',g:false})}
+  // fireworks: the planted one first, then a show
+  if(t>4.6&&launched===0){launch(mid);launched=1}
+  if(t>5.6&&launched===1){launch(mid*.55);launch(mid*1.45);launched=2}
+  if(t>6.6&&launched===2){launch(mid*.8);launch(mid*1.2);launched=3;texts.push({t:t})}
+  if(t>7.8&&launched===3){launch(mid*.35);launch(mid*1.65);launch(mid);launched=4;nextAuto=t+1.2}
+  if(launched>=4&&t>nextAuto&&t<17){launch(W*(.15+Math.random()*.7));nextAuto=t+.9+Math.random()*1.4}
+  for(const r of rockets){r.x+=r.vx;r.y+=r.vy;r.vy+=.07*u;x.fillStyle=r.c;x.fillRect(r.x-1.5,r.y-1.5,3,3);
+    parts.push({x:r.x,y:r.y,vx:(Math.random()-.5)*.5,vy:.6,l:.6,dl:.05,c:'#FFD9A0',g:false});if(r.vy>=-.6*u){burst(r.x,r.y,r.c,r.big);r.done=1}}
+  rockets=rockets.filter(r=>!r.done);
+  x.globalCompositeOperation='lighter';
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.035*u;p.l-=p.dl;if(p.l<=0)continue;
+    const a=p.g?p.l*(.5+.5*Math.sin(t*40+p.x)):p.l;x.globalAlpha=Math.max(0,a);x.fillStyle=p.c;x.fillRect(p.x-1.5,p.y-1.5,3*u+.8,3*u+.8)}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';parts=parts.filter(p=>p.l>0);
+  // HAPPY NEW YEAR
+  if(texts.length){const k=Math.min(1,(t-texts[0].t)/.8),sc=.6+.4*ease(k),fs=Math.min(64*u,W/9);
+    x.save();x.translate(mid,H*.36);x.scale(sc,sc);x.globalAlpha=ease(k);x.textAlign='center';x.textBaseline='middle';
+    x.font=`700 ${fs}px 'Barlow Condensed','Arial Narrow',sans-serif`;x.shadowColor='rgba(255,200,61,.8)';x.shadowBlur=24*u;
+    const g=x.createLinearGradient(0,-fs/2,0,fs/2);g.addColorStop(0,'#FFF4C2');g.addColorStop(1,'#FFB020');x.fillStyle=g;x.fillText('HAPPY NEW YEAR',0,0);
+    x.shadowBlur=14*u;x.font=`700 ${fs*.55}px 'Barlow Condensed','Arial Narrow',sans-serif`;x.fillStyle='#FFFFFF';x.fillText(String(YEAR),0,fs*.78);x.restore();
+    if(Math.random()<.5)parts.push({x:mid+(Math.random()-.5)*fs*6,y:H*.36+(Math.random()-.5)*fs,vx:0,vy:.2,l:.8,dl:.03,c:'#FFF4C2',g:true})}}
+function draw(t){scene(t)}
+function loop(ms){if(!run)return;requestAnimationFrame(loop);if(document.hidden){last=ms;return}
+  if(t0===null)t0=ms;const t=(ms-t0)/1000;scene(t);if(t>24)restart()}
+function restart(){t0=null;parts=[];rockets=[];texts=[];launched=0}
+if(still){scene(99);return} // reduced motion: one still picture
+sec.querySelector('.ny-re').onclick=()=>{restart();if(!run){run=true;requestAnimationFrame(loop)}};
+new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(inView&&!run){run=true;restart();requestAnimationFrame(loop)}else if(!inView)run=false},{threshold:.35}).observe(sec);
+scene(0)})();
+</script>
+<script>
+/* holiday music: shuffled playlist that starts by itself. Browsers only allow sound after the visitor's
+   first tap, click or key press, so if autoplay is blocked it starts then. The button mutes it (remembered). */
+(function(){const T=['jingle-bells','we-wish-you-orchestra','a-merry-christmas','jingle-bells-2','we-wish-you-piano','twelve-days','joy-to-the-world','magical-christmas','carol-of-the-bells'];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let order=shuf(T),i=0,muted=false,playing=false,fails=0;try{muted=localStorage.getItem('bh-mute')==='1'}catch(e){}
+const a=new Audio();a.preload='none';a.volume=.32;
+const load=()=>{a.src='music/'+order[i]+'.mp3'};
+const nextTrack=()=>{i++;if(i>=order.length){const lastT=order[order.length-1];order=shuf(T);if(order[0]===lastT)order.push(order.shift());i=0}load();if(!muted)a.play().catch(()=>{})};
+a.onended=nextTrack;a.onerror=()=>{if(++fails<T.length)nextTrack()};a.onplaying=()=>{playing=true;fails=0;draw()};a.onpause=()=>{playing=false;draw()};
+const b=document.createElement('button');b.id='mute';b.type='button';document.body.appendChild(b);
+function draw(){const on=!muted&&playing;b.innerHTML=on?'<span class="eq"><i></i><i></i><i></i></span>':(muted?'🔇':'🎵');b.classList.toggle('on',on);
+  b.setAttribute('aria-label',muted?'Turn music on':'Mute music');b.title=muted?'Music off: tap to play':'Mute music'}
+const start=()=>{if(muted||playing)return;if(!a.src)load();a.play().then(off).catch(()=>{})};
+const kick=e=>{if(e.target&&e.target.closest&&e.target.closest('#mute'))return;start()};
+const EV=['pointerdown','keydown','touchend'];const off=()=>EV.forEach(v=>removeEventListener(v,kick,true));
+EV.forEach(v=>addEventListener(v,kick,true));
+b.onclick=()=>{muted=!muted;try{localStorage.setItem('bh-mute',muted?'1':'0')}catch(e){}if(muted)a.pause();else{if(!a.src)load();a.play().then(off).catch(()=>{})}draw()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing){a.pause();a.dataset.resume='1'}}else if(a.dataset.resume&&!muted){delete a.dataset.resume;a.play().catch(()=>{})}});
+load();draw();if(!muted)a.play().then(off).catch(()=>{})})();
 </script>
 </body>
 </html>
