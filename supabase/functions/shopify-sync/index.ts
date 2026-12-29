@@ -66,6 +66,12 @@ const patch = (ref: string, body: unknown, extra = "") => db(`orders?ref=eq.${en
 const note = (ref: string, body: string, internal = true) => db("messages", { method: "POST", body: JSON.stringify({ ref, sender: "system", body, internal }) });
 
 const shopCurs: Record<string, string> = {};
+async function stockBack(id: number, name: string, o: any) {
+  const row = (await db(`catalog?id=eq.${id}&select=qty`))?.[0];
+  if (!row || row.qty == null) return;
+  await db(`catalog?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ qty: row.qty + 1, updated_at: new Date().toISOString() }) });
+  await db("stock_moves", { method: "POST", body: JSON.stringify({ item_id: id, item_name: name, delta: 1, qty_after: row.qty + 1, reason: "cancel", ref: o.ref, customer: o.username, staff_name: "Automatic (freebie removed)" }) });
+}
 async function shopCurrency(shop: string) {
   if (!shopCurs[shop]) shopCurs[shop] = (await gql(shop, `{ shop { currencyCode } }`, {}))?.shop?.currencyCode || "USD";
   return shopCurs[shop];
@@ -90,16 +96,21 @@ async function shopPrices() {
   const cre = /(\w+):\{type:'(pct|amt)',v:([\d.]+)(?:,min:([\d.]+))?/g; let c;
   while ((c = cre.exec(block))) codes[c[1].toUpperCase()] = { type: c[2], v: +c[3], min: c[4] ? +c[4] : undefined };
   // discount codes are managed by admins in the staff page (discount_codes table)
-  const dc = await db("discount_codes?active=eq.true&select=code,type,value,min_total,label");
-  if (Array.isArray(dc)) { for (const k in codes) delete codes[k]; for (const r of dc) codes[String(r.code).toUpperCase()] = { type: r.type, v: +r.value, min: r.min_total ? +r.min_total : undefined, first: /first order/i.test(String(r.label || "")) }; }
+  const dc = await db("discount_codes?active=eq.true&select=code,type,value,min_total,label,uses_left,expires_at");
+  if (Array.isArray(dc)) { for (const k in codes) delete codes[k]; for (const r of dc.filter((r: any) => (r.uses_left == null || r.uses_left > 0) && (!r.expires_at || Date.parse(r.expires_at) > Date.now()))) codes[String(r.code).toUpperCase()] = { type: r.type, v: +r.value, min: r.min_total ? +r.min_total : undefined, first: /first order/i.test(String(r.label || "")) }; }
   const over = await db("catalog?select=id,price,hidden");
   if (Array.isArray(over)) for (const r of over) { const it = items.get(r.id); if (it && r.price != null) it.p = +r.price; }
-  return { items, codes };
+  // freebie tiers: the same list the shop shows (<script id="freebies">)
+  let free: FreeTier[] = [];
+  try { free = JSON.parse(src.match(/<script id="freebies" type="application\/json">([\s\S]*?)<\/script>/)?.[1] || "{}").tiers || []; } catch (_) { free = []; }
+  return { items, codes, free };
 }
+type FreeTier = { min: number; opts: { k: string; n: string; items: { id: number; n: string }[] }[] };
 const BUNDLE_MIN = 2, BUNDLE_PCT = 10;
 async function verify(o: any) {
-  const { items, codes } = await shopPrices();
-  const lines = (o.items || []).map((i: any) => {
+  const { items, codes, free } = await shopPrices();
+  const all = o.items || [], freeLines = all.filter((i: any) => i.free), paidLines = all.filter((i: any) => !i.free);
+  const lines = paidLines.map((i: any) => {
     const real = items.get(Number(i.id));
     return { title: String(i.n).slice(0, 255), qty: Math.max(1, i.qty | 0), price: real ? real.p : Number(i.price || 0), known: !!real };
   });
@@ -117,7 +128,16 @@ async function verify(o: any) {
   }
   if (cd && !(cd.min && sub < cd.min)) disc = +(bundle + Math.min(rest, cd.type === "pct" ? rest * cd.v / 100 : cd.v)).toFixed(2);
   const total = +(sub - disc).toFixed(2);
-  return { lines, sub, disc, total, code: disc > bundle ? code : "", unknown: lines.filter((l: any) => !l.known).length };
+  // freebie: one choice from a tier the order total reaches, with exactly that choice's items
+  let freebie: { ok: boolean; key: string; n: string; min: number } | null = null;
+  if (freeLines.length) {
+    const key = String(freeLines[0].free);
+    const tier = free.filter(t => total + 0.001 >= t.min).find(t => t.opts.some(x => x.k === key));
+    const opt = tier?.opts.find(x => x.k === key);
+    const ids = freeLines.map((i: any) => Number(i.id)).sort().join(), want = (opt?.items || []).map(i => i.id).sort().join();
+    freebie = { ok: !!opt && ids === want && freeLines.every((i: any) => String(i.free) === key && (i.qty | 0) <= 1), key, n: opt?.n || key, min: tier?.min || 0 };
+  }
+  return { lines, sub, disc, total, code: disc > bundle ? code : "", unknown: lines.filter((l: any) => !l.known).length, freebie, freeLines };
 }
 
 async function create(o: any) {
@@ -310,6 +330,12 @@ async function paypalAction(body: any) {
     if (!["new", "pending_payment"].includes(o.status)) return reply({ error: "This order can no longer be paid." }, 400);
     const v = await verify(o); // real prices, never the browser's
     if (Math.abs(v.total - Number(o.total || 0)) > 0.01) await patch(o.ref, { subtotal: v.sub, discount: v.disc, total: v.total, code: v.code });
+    if (v.freebie && !v.freebie.ok) { // not earned (or tampered with): take the free lines off and put their stock back
+      await patch(o.ref, { items: (o.items || []).filter((i: any) => !i.free) });
+      for (const l of v.freeLines) await stockBack(Number(l.id), String(l.n), o);
+      await note(o.ref, `⚠ Freebie removed: the order total ($${v.total.toFixed(2)}) doesn't reach the tier for "${v.freebie.n}".`);
+      v.freebie = null;
+    }
     if (body.action === "ppCreate") {
       const { ok, j } = await ppApi("/v2/checkout/orders", {
         intent: "CAPTURE",
@@ -339,7 +365,22 @@ async function paypalAction(body: any) {
         (country ? ` Payer country: ${country}.` : "") + (o.ip_country ? ` Location at checkout: ${o.ip_country}.` : "") +
         (country && o.ip_country && country !== o.ip_country ? `\n⚠ Payer country and location don't match. Check before delivering.` : "") +
         (short ? `\n⚠ Paid less than the order total ($${v.total.toFixed(2)}). Do not deliver.` : ""));
-      return reply({ paid: true });
+      if (v.freebie) await note(o.ref, paidAmt + 0.01 >= v.freebie.min
+        ? `🎁 Freebie earned ($${v.freebie.min} tier): ${v.freebie.n}. Deliver it with the order.`
+        : `⚠ Freebie "${v.freebie.n}" NOT earned: paid $${paidAmt.toFixed(2)}, the tier needs $${v.freebie.min}. Don't deliver the free item.`);
+      if (v.code) { // one-use codes (prize wheel) get used up
+        const row = (await db(`discount_codes?code=eq.${encodeURIComponent(v.code)}&select=uses_left`))?.[0];
+        if (row && row.uses_left != null) await db(`discount_codes?code=eq.${encodeURIComponent(v.code)}&uses_left=eq.${row.uses_left}`, { method: "PATCH", body: JSON.stringify({ uses_left: Math.max(0, row.uses_left - 1) }) });
+      }
+      let spin = "";
+      if (!short) { // every paid order gets one bonus spin on the prize wheel
+        spin = "SPIN-" + o.ref.replace(/^BH-/, "");
+        const made = await db("spins?on_conflict=code", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+          body: JSON.stringify({ code: spin, kind: "order", ref: o.ref, username: o.username, email: o.email || "" }) }).catch(() => null);
+        if (Array.isArray(made) && made.length) await note(o.ref, `🎡 Thanks for your order! You got a bonus spin on the Bloxhype prize wheel.\nYour code: ${spin}\nUse it at ${SITE}/#/spin/${spin} with your Roblox username.`, false);
+        else if (!Array.isArray(made)) spin = "";
+      }
+      return reply({ paid: true, spin });
     }
   } catch (e) { return reply({ error: String((e as Error).message).slice(0, 200) }, 400); }
   return reply({ error: "Unknown action" }, 400);
