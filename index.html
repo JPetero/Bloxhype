@@ -342,6 +342,9 @@ img.gi{width:22px;height:22px;border-radius:6px;object-fit:cover;vertical-align:
 .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10px var(--sans);color:var(--ink2);text-decoration:none;position:relative;padding:4px 0}
 .tabbar svg{width:22px;height:22px}
 .tabbar .on{color:var(--accent)}
+.tbspin .tbw{width:34px;height:34px;margin-top:-14px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#ffd76a,#ff7a3d);box-shadow:0 0 0 3px rgba(10,10,12,.92),0 4px 14px rgba(255,160,60,.45);animation:tbw 6s linear infinite}
+@keyframes tbw{0%,80%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tbspin .tbw{animation:none}}
 .tabbar b{position:absolute;top:0;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;display:grid;place-items:center;padding:0 4px}
 .tabbar b:empty{display:none}
 body{padding-bottom:70px}
@@ -733,6 +736,10 @@ footer{background:#07090D;border-top:1px solid var(--line)}
 #mute .eq i:nth-child(2){animation-delay:.3s}#mute .eq i:nth-child(3){animation-delay:.6s}
 @keyframes eqb{0%,100%{height:4px}50%{height:16px}}
 body:has(.sbuy.on) #mute{bottom:92px}
+#mhint{position:fixed;right:18px;bottom:70px;z-index:61;padding:8px 14px;border-radius:999px;background:rgba(20,19,23,.92);border:1px solid var(--line);color:#fff;font:600 12px var(--sans);box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .3s,transform .3s}
+#mhint.show{opacity:1;transform:none;pointer-events:auto}
+body:has(.sbuy.on) #mhint{bottom:144px}
+@media(max-width:760px){#mhint{right:12px;bottom:128px}body:has(.sbuy.on) #mhint{bottom:198px}}
 @media(max-width:760px){#mute{bottom:80px;right:12px;width:40px;height:40px}body:has(.sbuy.on) #mute{bottom:150px}}
 @media (prefers-reduced-motion:reduce){#mute .eq i{animation:none;height:10px}}
 .fbar{margin-top:10px;font-size:13px}.fbar .tr{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.fbar .tr i{display:block;height:100%;background:linear-gradient(90deg,#FFC83D,#2FCB72);border-radius:4px;transition:width .4s var(--ease)}
@@ -841,7 +848,7 @@ body:has(.sbuy.on) #mute{bottom:92px}
 <nav class="tabbar" aria-label="Quick navigation">
 <a href="#/" data-tb="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Home</a>
 <a href="#/shop" data-tb="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Shop</a>
-<button data-tb="search" onclick="document.getElementById('sOpen').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
+<a href="#/spin" data-tb="spin" class="tbspin"><span class="tbw">🎡</span>Free spin</a>
 <a href="#/saved" data-tb="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>Saved</a>
 <button data-tb="bag" onclick="document.getElementById('bagBtn').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Bag<b id="tbc"></b></button>
 </nav>
@@ -1507,8 +1514,8 @@ function freeBar(tot){const ft=freeTier(tot),fn=freeNext(tot);
 
 /* ---------- PRIZE WHEEL ---------- */
 /* wheel slots clockwise from the top; s = the prize number the server returns (the server decides every spin) */
-const WHEEL=[{s:0,t:'Try again tomorrow',e:'😴',c:'#26222E'},{s:4,t:'Los Candies',id:152,c:'#B3122E'},{s:2,t:'5% off',e:'🏷️',c:'#0F6B3A'},{s:5,t:'Esok Sekolah',id:114,c:'#8E1530'},
-  {s:1,t:'Spin again!',e:'🔁',c:'#B07A00'},{s:6,t:'Mieteteira',id:145,c:'#B3122E'},{s:3,t:'10% off',e:'💸',c:'#0F6B3A'},{s:7,t:'Chicleteira Noelteira',e:'🎄',c:'#8E1530'}];
+const WHEEL=[{s:0,t:'Try again tomorrow',e:'😴',c:'#26222E'},{s:4,t:'Los Candies',id:152,e:'🍬',c:'#B3122E'},{s:2,t:'5% off',e:'🏷️',c:'#0F6B3A'},{s:5,t:'Esok Sekolah',id:114,e:'🏫',c:'#8E1530'},
+  {s:1,t:'Spin again!',e:'🔁',c:'#B07A00'},{s:6,t:'Mieteteira',id:145,e:'🚲',c:'#B3122E'},{s:3,t:'10% off',e:'💸',c:'#0F6B3A'},{s:7,t:'Chicleteira Noelteira',e:'🎄',c:'#8E1530'}];
 const ODDS=[['😴 Try again tomorrow',45],['🔁 Spin again',15],['🏷️ 5% off your next order',22],['💸 10% off your next order',10],['🍬 Los Candies',3],['🏫 Esok Sekolah',2.5],['🚲 Mieteteira Bicicleteira',1.5],['🎄 Chicleteira Noelteira',1]];
 let wheelRot=0;
 function wheelSVG(){const n=WHEEL.length,a=2*Math.PI/n,R=190;let s='';
@@ -1634,7 +1641,7 @@ fill();window.bhCurFill=()=>{fill();apply()};
 s.onchange=()=>{if(s.value==='AUTO'){curMode='auto';curr=geo&&CUR[geo.currency]?geo.currency:'USD'}else{curMode='manual';curr=s.value}
 try{localStorage.setItem('bh-curmode',curMode);localStorage.setItem('bh-cur',curr)}catch(e){}fill();apply();
 if(curMode==='manual'&&curr!==payCur())toast(`<span>Showing prices in ${curr}. Checkout is charged in ${payCur()}, converted automatically by PayPal or your bank.</span>`)};
-const tb=()=>{const h=location.hash||'#/';const k=h.startsWith('#/shop')||h.startsWith('#/item')?'shop':h.startsWith('#/saved')?'saved':'home';document.querySelectorAll('.tabbar [data-tb]').forEach(e=>e.classList.toggle('on',e.dataset.tb===k));const bc=document.getElementById('bagc'),t=document.getElementById('tbc');if(bc&&t)t.textContent=bc.textContent==='0'?'':bc.textContent};
+const tb=()=>{const h=location.hash||'#/';const k=h.startsWith('#/shop')||h.startsWith('#/item')?'shop':h.startsWith('#/saved')?'saved':h.startsWith('#/spin')?'spin':'home';document.querySelectorAll('.tabbar [data-tb]').forEach(e=>e.classList.toggle('on',e.dataset.tb===k));const bc=document.getElementById('bagc'),t=document.getElementById('tbc');if(bc&&t)t.textContent=bc.textContent==='0'?'':bc.textContent};
 addEventListener('hashchange',tb);setInterval(tb,800);tb()})();
 const ANN=(XMAS?['🎄 Happy holidays from Bloxhype! Holiday deals on brainrots']:[]).concat(['🔥 Cheap brainrots, delivered in minutes','🎡 Free daily spin: win brainrots and discounts','🎁 Free brainrot on every order over $10','🔒 Secure checkout with PayPal or any card','We never ask for your password. Ever.','New in: Eviledon, Chipso and Queso, Mariachi Corazoni, Los Puggies']);
 $('#ann').innerHTML=ANN.map((a,i)=>`<span class="${i?'':'on'}">${a}</span>`).join('');
@@ -1889,15 +1896,16 @@ const load=()=>{a.src='music/'+order[i]+'.mp3'};
 const nextTrack=()=>{i++;if(i>=order.length){const lastT=order[order.length-1];order=shuf(T);if(order[0]===lastT)order.push(order.shift());i=0}load();if(!muted)a.play().catch(()=>{})};
 a.onended=nextTrack;a.onerror=()=>{if(++fails<T.length)nextTrack()};a.onplaying=()=>{playing=true;fails=0;draw()};a.onpause=()=>{playing=false;draw()};
 const b=document.createElement('button');b.id='mute';b.type='button';document.body.appendChild(b);
-function draw(){const on=!muted&&playing;b.innerHTML=on?'<span class="eq"><i></i><i></i><i></i></span>':(muted?'🔇':'🎵');b.classList.toggle('on',on);
+const hint=document.createElement('div');hint.id='mhint';hint.setAttribute('role','button');hint.textContent='🎄 Tap anywhere for music';document.body.appendChild(hint);hint.onclick=()=>start();
+function draw(){const on=!muted&&playing;hint.classList.toggle('show',!muted&&!playing&&!!window.__mhint);b.innerHTML=on?'<span class="eq"><i></i><i></i><i></i></span>':(muted?'🔇':'🎵');b.classList.toggle('on',on);
   b.setAttribute('aria-label',muted?'Turn music on':'Mute music');b.title=muted?'Music off: tap to play':'Mute music'}
 const start=()=>{if(muted||playing)return;if(!a.src)load();a.play().then(off).catch(()=>{})};
 const kick=e=>{if(e.target&&e.target.closest&&e.target.closest('#mute'))return;start()};
-const EV=['pointerdown','keydown','touchend'];const off=()=>EV.forEach(v=>removeEventListener(v,kick,true));
+const EV=['pointerdown','pointerup','click','keydown','touchstart','touchend'];const off=()=>EV.forEach(v=>removeEventListener(v,kick,true));
 EV.forEach(v=>addEventListener(v,kick,true));
-b.onclick=()=>{muted=!muted;try{localStorage.setItem('bh-mute',muted?'1':'0')}catch(e){}if(muted)a.pause();else{if(!a.src)load();a.play().then(off).catch(()=>{})}draw()};
+b.onclick=()=>{if(!muted&&!playing){start();return}muted=!muted;try{localStorage.setItem('bh-mute',muted?'1':'0')}catch(e){}if(muted)a.pause();else{if(!a.src)load();a.play().then(off).catch(()=>{})}draw()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing){a.pause();a.dataset.resume='1'}}else if(a.dataset.resume&&!muted){delete a.dataset.resume;a.play().catch(()=>{})}});
-load();draw();if(!muted)a.play().then(off).catch(()=>{})})();
+load();draw();if(!muted)a.play().then(off).catch(()=>{window.__mhint=1;draw()})})();
 </script>
 </body>
 </html>
